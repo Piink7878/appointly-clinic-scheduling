@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { isValidTimezone } from '../../shared/utils/timezone';
 
-export const ALLOWED_FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 60] as const;
+export const ALLOWED_FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 45, 60] as const;
 
 /**
  * Upper bound (one year) for hour-based settings. The contract only sets a lower
@@ -67,7 +67,7 @@ export const updateSettingsSchema = z.object({
         .refine(
           (val) => (ALLOWED_FIXED_START_INTERVALS as readonly number[]).includes(val),
           {
-            message: 'fixedStartIntervalMinutes must be one of: 5, 10, 15, 20, 30, 60',
+            message: 'fixedStartIntervalMinutes must be one of: 5, 10, 15, 20, 30, 45, 60',
           }
         )
     )

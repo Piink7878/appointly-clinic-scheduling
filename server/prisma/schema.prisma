@@ -173,7 +173,7 @@ model ClinicSetting {
   settingId                  String    @id @default(uuid()) @map("setting_id") @db.Uuid
   clinicName                 String    @map("clinic_name") @db.VarChar(150)
   timezone                   String    @default("Asia/Bangkok") @db.VarChar(64)
-  fixedStartIntervalMinutes  Int       @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 60))
+  fixedStartIntervalMinutes  Int       @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 45, 60))
   cancellationCutoffHours    Int       @default(24) @map("cancellation_cutoff_hours")     // CHECK (cancellation_cutoff_hours >= 0)
   reminderLeadHours          Int       @default(24) @map("reminder_lead_hours")           // CHECK (reminder_lead_hours > 0)
   updatedBy                  String?   @map("updated_by") @db.Uuid

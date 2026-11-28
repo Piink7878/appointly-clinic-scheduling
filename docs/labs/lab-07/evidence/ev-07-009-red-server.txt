@@ -1,0 +1,184 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "appointly", schema "public" at "localhost:5432"
+
+1 migration found in prisma/migrations
+
+Database schema is up to date!
+┌─────────────────────────────────────────────────────────┐
+│  Update available 5.22.0 -> 8.0.0-rc.36                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/server
+
+ × tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R1: ADMIN sets 45, persists it, and public GET returns 45
+   → expected 400 to be 200 // Object.is equality
+stdout | tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R4: allows 45 at the database level without going through API validation
+prisma:error
+Invalid `prisma.clinicSetting.update()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\tests\sprint-1\integration\fixed-interval-45.test.ts:125:28
+
+  122
+  123 it('R4: allows 45 at the database level without going through API validation', async () => {
+  124   await expect(
+→ 125     prisma.clinicSetting.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"clinic_settings\" violates check constraint \"chk_clinic_settings_interval\"", severity: "ERROR", detail: Some("Failing row contains (ff0c5453-618f-465f-b25a-d899aa842ce7, Appointly Clinic, Asia/Bangkok, 45, 24, 24, 39f8778d-d725-47c5-9301-3a52d721efa5, 2026-11-29 00:13:12.223+07)."), column: None, hint: None }), transient: false })
+
+ × tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R2: accepts numeric-string "45" and persists it as number 45
+   → expected 400 to be 200 // Object.is equality
+ × tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R3: records the previous/current interval and changed field in the admin audit row
+   → expected 400 to be 200 // Object.is equality
+ × tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R4: allows 45 at the database level without going through API validation
+   → promise rejected "PrismaClientUnknownRequestError{ …(5) }" instead of resolving
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 44 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 46 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 61 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 4.5 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 0 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 7 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval -45 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval abc and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 5
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 10
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 15
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 20
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 30
+stdout | tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P3: continues to reject unsupported value 7 at the database level
+prisma:error
+Invalid `prisma.clinicSetting.update()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\tests\sprint-1\integration\fixed-interval-45.test.ts:148:28
+
+  145
+  146 it('P3: continues to reject unsupported value 7 at the database level', async () => {
+  147   await expect(
+→ 148     prisma.clinicSetting.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"clinic_settings\" violates check constraint \"chk_clinic_settings_interval\"", severity: "ERROR", detail: Some("Failing row contains (ff0c5453-618f-465f-b25a-d899aa842ce7, Appointly Clinic, Asia/Bangkok, 7, 24, 24, 39f8778d-d725-47c5-9301-3a52d721efa5, 2026-11-29 00:13:13.049+07)."), column: None, hint: None }), transient: false })
+
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 60
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P3: continues to reject unsupported value 7 at the database level
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P4: rejects DOCTOR and PATIENT with 403, anonymous with 401, and preserves the setting
+ × tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R5: changing the interval does not change other clinic settings
+   → expected 400 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R1: ADMIN sets 45, persists it, and public GET returns 45
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:84:26
+     82|   it('R1: ADMIN sets 45, persists it, and public GET returns 45', asyn…
+     83|     const patch = await patchAsAdmin({ fixedStartIntervalMinutes: 45 }…
+     84|     expect(patch.status).toBe(200);
+       |                          ^
+     85|     expect(patch.body.data.fixedStartIntervalMinutes).toBe(45);
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R2: accepts numeric-string "45" and persists it as number 45
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:96:29
+     94|   it('R2: accepts numeric-string "45" and persists it as number 45', a…
+     95|     const response = await patchAsAdmin({ fixedStartIntervalMinutes: '…
+     96|     expect(response.status).toBe(200);
+       |                             ^
+     97|     expect(response.body.data.fixedStartIntervalMinutes).toBe(45);
+     98|     expect(typeof response.body.data.fixedStartIntervalMinutes).toBe('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R3: records the previous/current interval and changed field in the admin audit row
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:104:29
+    102|   it('R3: records the previous/current interval and changed field in t…
+    103|     const response = await patchAsAdmin({ fixedStartIntervalMinutes: 4…
+    104|     expect(response.status).toBe(200);
+       |                             ^
+    105|
+    106|     const audit = await prisma.auditLog.findFirst({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R4: allows 45 at the database level without going through API validation
+AssertionError: promise rejected "PrismaClientUnknownRequestError{ …(5) }" instead of resolving
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:129:5
+    127|         data: { fixedStartIntervalMinutes: 45 },
+    128|       })
+    129|     ).resolves.toMatchObject({ fixedStartIntervalMinutes: 45 });
+       |     ^
+    130|   });
+    131|
+
+Caused by: PrismaClientUnknownRequestError:
+Invalid `prisma.clinicSetting.update()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\tests\sprint-1\integration\fixed-interval-45.test.ts:125:28
+
+  122
+  123 it('R4: allows 45 at the database level without going through API validation', async () => {
+  124   await expect(
+→ 125     prisma.clinicSetting.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"clinic_settings\" violates check constraint \"chk_clinic_settings_interval\"", severity: "ERROR", detail: Some("Failing row contains (ff0c5453-618f-465f-b25a-d899aa842ce7, Appointly Clinic, Asia/Bangkok, 45, 24, 24, 39f8778d-d725-47c5-9301-3a52d721efa5, 2026-11-29 00:13:12.223+07)."), column: None, hint: None }), transient: false })
+ ❯ $n.handleRequestError ../node_modules/@prisma/client/runtime/library.js:121:7505
+ ❯ $n.handleAndLogRequestError ../node_modules/@prisma/client/runtime/library.js:121:6623
+ ❯ $n.request ../node_modules/@prisma/client/runtime/library.js:121:6307
+ ❯ l ../node_modules/@prisma/client/runtime/library.js:130:9633
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { clientVersion: '5.22.0', batchRequestIdx: undefined }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R5: changing the interval does not change other clinic settings
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/sprint-1/integration/fixed-interval-45.test.ts:175:29
+    173|   it('R5: changing the interval does not change other clinic settings'…
+    174|     const response = await patchAsAdmin({ fixedStartIntervalMinutes: 4…
+    175|     expect(response.status).toBe(200);
+       |                             ^
+    176|
+    177|     const setting = await prisma.clinicSetting.findUniqueOrThrow({ whe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 16 passed (21)
+   Start at  00:13:08
+   Duration  4.90s (transform 574ms, setup 0ms, collect 987ms, tests 3.29s, environment 0ms, prepare 76ms)

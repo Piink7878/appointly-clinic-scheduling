@@ -147,7 +147,7 @@
 - [x] Commit tests: `test(MNT-LAB7-01): RED — assert 45-min interval accepted (STS-S1-010)` → `0feee13` (EV-07-008).
 - [x] Run on **unmodified production code + unmigrated DB**: `cd server && npx vitest run tests/sprint-1/integration/fixed-interval-45.test.ts --reporter=verbose` and `cd client && npx vitest run tests/sprint-1/admin-settings.test.tsx`; saved to `evidence/ev-07-009-red-{server,client}.txt`. Prisma reports the existing database schema is up to date.
 - [x] **Verify** failures are exactly R1–R5 on the server and 45-acceptance/list expectations on the client; the P1–P4 server cases pass; no compile/import/connection failures. Server: 5 failed / 16 passed, with the direct DB write rejected by `chk_clinic_settings_interval`; client: 3 failed / 38 passed.
-- [x] Commit outputs: `docs(MNT-LAB7-01): record RED output` → see Progress Log.
+- [x] Commit outputs: `docs(MNT-LAB7-01): record RED output` → `ed59f69`.
 
 ### Step 5 — Implementation (Part B), small separate commits
 - [ ] **5a (server):** `validation.ts` add `45` to `ALLOWED_FIXED_START_INTERVALS` and to the error message; add migration (§3.1); update the CHECK comment in `schema.prisma:176`. Commit `feat(MNT-LAB7-01): allow 45-minute interval in API validator and DB CHECK`.
@@ -286,7 +286,7 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 1 Issue | ✅ | 2026-11-27 22:52 | [Issue #40](https://github.com/Piink7878/appointly-clinic-scheduling/issues/40) | Created `maint: allow 45-minute fixed start interval (MNT-LAB7-01)` (`lab7`, `maintenance`) with team/self-approval recorded |
 | 2 Impact analysis | ✅ | 2026-11-27 22:53 | `docs/labs/lab-07/impact-analysis.md` | Mapped exact SRS IDs, 6 dimensions (callers/validation/RBAC/persistence/history/migrations), and must-remain-unchanged matrix |
 | 3 Contract + ⛔ teammate review (`Kamonnatt23`) | ✅ | 2026-11-28 23:50 | `7ad1241`, `67dba80`, `6fbed34`, `evidence/contract-review.md`, [Draft PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), [Approval](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41#pullrequestreview-6091178665) | `Kamonnatt23` approved `67dba80`; the contract review evidence was recorded before Step 4. PR #41 remains a draft. |
-| 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
+| 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
 | 5 Implementation | ⬜ | | | |
 | 6 GREEN + regression | ⬜ | | | |
 | 7 Staging PR ⛔ | ⬜ | | | |

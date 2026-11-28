@@ -162,7 +162,7 @@
 - [x] **Full client suite:** `cd client && npm test` passed 322/322; `npm run build` passed. Evidence: `evidence/ev-07-015-client.txt` and `evidence/ev-07-015-client-build.txt`.
 - [x] Playwright e2e was not run locally because no disposable `_test` database is configured; the config refuses to run against the current non-test database.
 - [x] **Test-pollution check:** reran the new fixed-interval suite, then `admin-settings.test.ts`; the database query confirmed `fixedStartIntervalMinutes` returned to `15`. Evidence: `evidence/ev-07-015-pollution-*.txt`.
-- [x] Commit evidence: `docs(MNT-LAB7-01): record GREEN and regression results` → see Progress Log.
+- [x] Commit evidence: `docs(MNT-LAB7-01): record GREEN and regression results` → `75c000d`.
 
 ### Step 7 — PR to `staging` → ⛔ review/merge (Part B)
 - [ ] Mark draft PR ready; body links Issue (`Closes #n`), contract SHA, RED SHA, impl SHAs, RED/GREEN/regression summaries, version table.
@@ -288,7 +288,7 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 3 Contract + ⛔ teammate review (`Kamonnatt23`) | ✅ | 2026-11-28 23:50 | `7ad1241`, `67dba80`, `6fbed34`, `evidence/contract-review.md`, [Draft PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), [Approval](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41#pullrequestreview-6091178665) | `Kamonnatt23` approved `67dba80`; the contract review evidence was recorded before Step 4. PR #41 remains a draft. |
 | 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
 | 5 Implementation | ✅ | 2026-11-29 00:29 | `4530170`, `0423c08`, `ev-07-011-{migrate,lint,tsc}.txt`, `code-diff.patch` | Server validator and DB CHECK migration plus client options implemented in separate commits; migration applied; Prisma validation, lint, and server typecheck passed. |
-| 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
+| 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `75c000d`, `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
 | 7 Staging PR ⛔ | ⬜ | | | |
 | 8 Release PR + deploy ⛔ | ⬜ | | | |
 | 9 Post-deploy checks | ⬜ | | | |

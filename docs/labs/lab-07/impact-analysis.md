@@ -8,6 +8,8 @@
   * Actual pre-change commit (branch point = `staging`): `4c3b5d567ab52496c82d8a17548c005cda01973a`
 * **Fact Evidence:** `docs/labs/lab-07/evidence/ev-07-001-check-constraint.txt` (`EV-07-001`), `docs/labs/lab-07/evidence/ev-07-002-usages.txt` (`EV-07-002`)
 
+> **Baseline timing:** The main impact tables below capture the pre-implementation baseline as of Step 3, before the RED tests and implementation. They describe the expected impacts and planned work at that point; the post-implementation status at the end records what Steps 4–6 delivered.
+
 ---
 
 ## 1. Change Summary (Old vs. New Behavior)
@@ -63,3 +65,9 @@ Every repository usage of `fixedStartIntervalMinutes`, `fixed_start_interval_min
 ## 5. Pre-Existing Documentation Debt Observed (Resolved)
 
 * Prior to `MNT-LAB7-01`, `specs/03-system-level-sds.md:407` documented `fixed_start_interval_minutes` as `INTEGER (DEFAULT 15, CHECK > 0)`, which had drifted from the Sprint 1 v1.0 contract (`IN (5, 10, 15, 20, 30, 60)`) and the initial SQL migration `20261113172926_init_sprint1`. That pre-existing wording drift was aligned to `INTEGER (DEFAULT 15, CHECK IN (5, 10, 15, 20, 30, 45, 60))` in the Step 3 contract revision commit (`7ad1241`).
+
+---
+
+## 6. Post-Implementation Status (Steps 4–6)
+
+Steps 4–6 are complete. Step 4 captured the expected RED results against the unchanged validator and database constraint; Step 5 added 45 to the server and client and applied the forward Prisma migration locally. Step 6 passed the focused suites (21 server / 41 client tests), full server regression (569/569), full client regression (322/322), lint, server typecheck, and client build. The test-pollution check confirmed `fixedStartIntervalMinutes` returned to 15. CI `test-and-docker` passed on implementation head `ff02ec4`; Playwright was not run locally because no disposable `_test` database was configured.

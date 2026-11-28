@@ -1,7 +1,7 @@
 # Lab 07 — Execution Plan (Parts A–D)
 ## Appointly: Allow a 45-minute `fixedStartIntervalMinutes` (MNT-LAB7-01)
 
-> **Status:** 🟡 PART A APPROVED — `Kamonnatt23` approved PR #41 (`67dba80`); follow-up wording fix in `impact-analysis.md` §5 pushed in `6fbed34`. Waiting for your go-ahead before Step 4 (RED). No test or production code written yet.
+> **Status:** ✅ STEPS 0–6 COMPLETE — implementation and tests are pushed to [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41). The PR is ready for final `Kamonnatt23` review and merge at the Step 7 ⛔ gate; `test-and-docker` passed on implementation head `ff02ec4`. No merge has been performed.
 > **Prepared:** 2026-11-27 | **Due:** 2026-11-29 23:59 (Asia/Bangkok) | **Repo:** `Piink7878/appointly-clinic-scheduling`
 > **Spec:** `cpe334_lab_7_software_maintenance_metrics_and_release_readiness.md` (§3 work, §4 PDF, §5 checklist)
 > **Supersedes:** the first draft of this file. It assumed *"no SQL CHECK constraint exists → code-only change"*. That is **false** (see §1.2) and would have produced a `500` on deploy. Corrected here.

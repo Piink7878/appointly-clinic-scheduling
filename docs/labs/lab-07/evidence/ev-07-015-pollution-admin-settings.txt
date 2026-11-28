@@ -1,0 +1,22 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/server
+
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 1. AC-F007-01 (Positive — Admin Schedule Override & Clinic Settings Update + AuditLog) > Admin successfully updates doctor D1 schedule via PUT /api/v1/admin/doctors/:doctorId/schedule and records an AuditLog
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 1. AC-F007-01 (Positive — Admin Schedule Override & Clinic Settings Update + AuditLog) > Admin successfully adds an exception for doctor D1 via POST /api/v1/admin/doctors/:doctorId/exceptions and records an AuditLog
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 1. AC-F007-01 (Positive — Admin Schedule Override & Clinic Settings Update + AuditLog) > Admin successfully updates clinic settings via PATCH /api/v1/admin/settings, GET /api/v1/settings/public returns matching values, and records an AuditLog
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > DOCTOR attempting to call PATCH /api/v1/admin/settings is rejected with 403 Forbidden
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > DOCTOR attempting to call PUT /api/v1/admin/doctors/:doctorId/schedule is rejected with 403 Forbidden
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > PATIENT attempting to call PATCH /api/v1/admin/settings is rejected with 403 Forbidden
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > PATIENT attempting to call PUT /api/v1/admin/doctors/:doctorId/schedule is rejected with 403 Forbidden
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > Admin submitting timezone: "Invalid/Zone" is rejected with 400 Bad Request
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 2. AC-F007-02 (Negative — RBAC Privilege Escalation & Invalid Timezone) > Admin submitting fictional timezone "Mars/Olympus" is rejected with 400 Bad Request
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 3. AC-F007-03 (Boundary — Interval & Cancellation Cutoff Limits) > Submitting fixedStartIntervalMinutes as 0 returns 400 Bad Request
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 3. AC-F007-03 (Boundary — Interval & Cancellation Cutoff Limits) > Submitting fixedStartIntervalMinutes as unsupported value 7 returns 400 Bad Request
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 3. AC-F007-03 (Boundary — Interval & Cancellation Cutoff Limits) > Submitting cancellationCutoffHours as 0 succeeds (200 OK)
+ ✓ tests/sprint-1/integration/admin-settings.test.ts > F-007: Administrator Schedule & Clinic Configuration (STS-S1-009) > 3. AC-F007-03 (Boundary — Interval & Cancellation Cutoff Limits) > Submitting cancellationCutoffHours as -1 returns 400 Bad Request
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:34:31
+   Duration  1.49s (transform 268ms, setup 0ms, collect 651ms, tests 428ms, environment 0ms, prepare 72ms)

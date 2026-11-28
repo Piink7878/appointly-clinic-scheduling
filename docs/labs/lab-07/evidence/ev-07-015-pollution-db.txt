@@ -1,0 +1,1 @@
+{"fixedStartIntervalMinutes":15}

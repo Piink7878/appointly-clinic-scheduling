@@ -1,0 +1,42 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/server
+
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R1: ADMIN sets 45, persists it, and public GET returns 45
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R2: accepts numeric-string "45" and persists it as number 45
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R3: records the previous/current interval and changed field in the admin audit row
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R4: allows 45 at the database level without going through API validation
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 44 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 46 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 61 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 4.5 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 0 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval 7 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval -45 and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P1: rejects unsupported interval abc and leaves the row unchanged
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 5
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 10
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 15
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 20
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 30
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P2: continues to accept the existing interval 60
+stdout | tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P3: continues to reject unsupported value 7 at the database level
+prisma:error
+Invalid `prisma.clinicSetting.update()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\tests\sprint-1\integration\fixed-interval-45.test.ts:148:28
+
+  145
+  146 it('P3: continues to reject unsupported value 7 at the database level', async () => {
+  147   await expect(
+→ 148     prisma.clinicSetting.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"clinic_settings\" violates check constraint \"chk_clinic_settings_interval\"", severity: "ERROR", detail: Some("Failing row contains (ff0c5453-618f-465f-b25a-d899aa842ce7, Appointly Clinic, Asia/Bangkok, 7, 24, 24, 39f8778d-d725-47c5-9301-3a52d721efa5, 2026-11-29 00:34:29.548+07)."), column: None, hint: None }), transient: false })
+
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P3: continues to reject unsupported value 7 at the database level
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P4: rejects DOCTOR and PATIENT with 403, anonymous with 401, and preserves the setting
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > R5: changing the interval does not change other clinic settings
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  00:34:27
+   Duration  1.70s (transform 275ms, setup 0ms, collect 652ms, tests 586ms, environment 0ms, prepare 69ms)

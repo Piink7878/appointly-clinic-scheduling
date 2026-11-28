@@ -1,0 +1,398 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/server
+
+stdout | tests/sprint-1/integration/doctors.test.ts > Doctor Management System (F-003, F-005) > 5. F-005 Doctor-Service Assignment & Filtered Retrieval > should reject duplicate assignment with 409 Conflict (DUPLICATE_ASSIGNMENT) (AC-F005-02)
+prisma:error
+Invalid `tx.doctorService.create()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\src\modules\doctors\service.ts:505:53
+
+  502 const assignments = [];
+  503 for (const serviceId of serviceIds) {
+  504   const service = serviceById.get(serviceId)!;
+→ 505   const assignment = await tx.doctorService.create(
+Unique constraint failed on the fields: (`doctor_id`,`service_id`)
+
+ ✓ tests/sprint-1/integration/doctors.test.ts (27 tests) 4792ms
+   ✓ Doctor Management System (F-003, F-005) > 1. AC-F003-01 / STS-S1-005 (Positive — Doctor Creation & Visibility) > Admin successfully creates a new doctor with ACTIVE status via POST /api/v1/admin/doctors (201 Created), records exist in User, Doctor, and AuditLog tables, and Patient sees the doctor and their specialization via GET /api/v1/doctors 501ms
+   ✓ Doctor Management System (F-003, F-005) > 2. AC-F003-02 / STS-S1-005 (Negative — Deactivated Doctor Filtering & RBAC) > Admin updates status to INACTIVE via PATCH /api/v1/admin/doctors/:doctorId/status (200 OK) -> Patient cannot see the doctor, while Admin still sees them in the list 686ms
+   ✓ Doctor Management System (F-003, F-005) > 2. AC-F003-02 / STS-S1-005 (Negative — Deactivated Doctor Filtering & RBAC) > should restore visibility and login when Admin reactivates doctor 775ms
+   ✓ Doctor Management System (F-003, F-005) > 3. AC-F003-03 / STS-S1-005 (Boundary — Duplicate Email & Field Length) > Submitting a specialization with a length of 150 characters succeeds (201 Created) 682ms
+ ✓ tests/sprint-1/integration/services.test.ts (41 tests) 1675ms
+ ✓ tests/sprint-1/integration/schedules.test.ts (22 tests) 1692ms
+stdout | tests/sprint-1/integration/doctor-services.test.ts > Doctor-Service Assignment (F-005) > 2. AC-F005-02 (Negative — Duplicate Assignment, Missing Resources & RBAC) > re-submitting an existing (doctor, service) pair returns 409 DUPLICATE_ASSIGNMENT without a second row or audit entry
+prisma:error
+Invalid `tx.doctorService.create()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\src\modules\doctors\service.ts:505:53
+
+  502 const assignments = [];
+  503 for (const serviceId of serviceIds) {
+  504   const service = serviceById.get(serviceId)!;
+→ 505   const assignment = await tx.doctorService.create(
+Unique constraint failed on the fields: (`doctor_id`,`service_id`)
+
+stdout | tests/sprint-1/integration/doctor-services.test.ts > Doctor-Service Assignment (F-005) > 2. AC-F005-02 (Negative — Duplicate Assignment, Missing Resources & RBAC) > two concurrent identical requests: exactly one 201 and one 409 (database UNIQUE constraint / P2002)
+prisma:error
+Invalid `tx.doctorService.create()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\src\modules\doctors\service.ts:505:53
+
+  502 const assignments = [];
+  503 for (const serviceId of serviceIds) {
+  504   const service = serviceById.get(serviceId)!;
+→ 505   const assignment = await tx.doctorService.create(
+Unique constraint failed on the fields: (`doctor_id`,`service_id`)
+
+stdout | tests/sprint-1/integration/doctor-services.test.ts > Doctor-Service Assignment (F-005) > 2. AC-F005-02 (Negative — Duplicate Assignment, Missing Resources & RBAC) > a batch containing an already-assigned service fails with 409 and assigns nothing (atomic)
+prisma:error
+Invalid `tx.doctorService.create()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\src\modules\doctors\service.ts:505:53
+
+  502 const assignments = [];
+  503 for (const serviceId of serviceIds) {
+  504   const service = serviceById.get(serviceId)!;
+→ 505   const assignment = await tx.doctorService.create(
+Unique constraint failed on the fields: (`doctor_id`,`service_id`)
+
+ ✓ tests/sprint-1/integration/doctor-services.test.ts (30 tests) 4042ms
+   ✓ Doctor-Service Assignment (F-005) > 3. AC-F005-03 (Boundary — Zero Assigned Doctors, Inactive Doctor / Service) > an INACTIVE service returns [] for PATIENT/DOCTOR even when doctors are assigned, while ADMIN still sees them (BR-002) 311ms
+ ✓ tests/sprint-1/integration/api-robustness.test.ts (91 tests) 4597ms
+   ✓ API robustness & envelope consistency > envelope on representative successful responses > logout answers with the success envelope 576ms
+ ✓ tests/sprint-1/integration/patients.test.ts (19 tests) 1872ms
+ ✓ tests/sprint-1/integration/auth.test.ts (20 tests) 5080ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-01 / STS-S1-001 (Positive): Login, Identity Retrieval & Logout Lifecycle > should successfully authenticate PATIENT (patient@appointly.local), set HttpOnly cookies, verify role via /auth/me matching database, and revoke session upon logout 370ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-01 / STS-S1-001 (Positive): Login, Identity Retrieval & Logout Lifecycle > should successfully authenticate DOCTOR (doctor@appointly.local), set HttpOnly cookies, verify role via /auth/me matching database, and revoke session upon logout 322ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-01 / STS-S1-001 (Positive): Login, Identity Retrieval & Logout Lifecycle > should successfully authenticate ADMIN (admin@appointly.local), set HttpOnly cookies, verify role via /auth/me matching database, and revoke session upon logout 352ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-02 / STS-S1-002 (Negative): Invalid Credentials & Input Handling > should return 401 Unauthorized on invalid password without revealing account existence 377ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-02 / STS-S1-002 (Negative): Invalid Credentials & Input Handling > should return 401 Unauthorized on unknown email with identical generic error message 987ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-02 / STS-S1-002 (Negative): Invalid Credentials & Input Handling > should accept whitespace-padded and case-insensitive email 943ms
+   ✓ Auth & RBAC System (F-001) > AC-F001-04 / STS-S1-001 (Boundary): Inactive Account Login Rejection > should reject login with 403 Forbidden (ACCOUNT_INACTIVE) when an active account is updated to INACTIVE in PostgreSQL 343ms
+ ✓ tests/sprint-1/integration/admin-settings.test.ts (13 tests) 667ms
+stdout | tests/sprint-1/integration/schedule-exception-defects.test.ts > Schedule Exception Validation Defects (DEF-AP-02, DEF-AP-03) > DEF-AP-02 Concurrency — Simultaneous conflicting requests > serializes two concurrent overlapping partial-day requests on 2027-02-12: exactly one 201 and one 409
+prisma:error transaction failed to commit
+
+ ✓ tests/sprint-1/integration/schedule-exception-defects.test.ts (7 tests) 371ms
+ ✓ tests/sprint-1/integration/schedule-audit.test.ts (13 tests) 828ms
+stdout | tests/sprint-1/integration/audit-coverage.test.ts > AuditLog coverage for administrative actions > F-005 doctor-service assignment > assign writes DOCTOR_SERVICE_ASSIGNED once and unassign writes DOCTOR_SERVICE_UNASSIGNED once
+prisma:error
+Invalid `tx.doctorService.create()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\src\modules\doctors\service.ts:505:53
+
+  502 const assignments = [];
+  503 for (const serviceId of serviceIds) {
+  504   const service = serviceById.get(serviceId)!;
+→ 505   const assignment = await tx.doctorService.create(
+Unique constraint failed on the fields: (`doctor_id`,`service_id`)
+
+ ✓ tests/sprint-1/integration/audit-coverage.test.ts (11 tests) 476ms
+ ✓ tests/sprint-1/unit/scheduleValidator.test.ts (17 tests) 20ms
+stdout | tests/sprint-1/integration/fixed-interval-45.test.ts > 45-minute fixed start interval (STS-S1-010) > P3: continues to reject unsupported value 7 at the database level
+prisma:error
+Invalid `prisma.clinicSetting.update()` invocation in
+D:\modcom\CPE334_SE\lab05\toktickit-lab5-starter\server\tests\sprint-1\integration\fixed-interval-45.test.ts:148:28
+
+  145
+  146 it('P3: continues to reject unsupported value 7 at the database level', async () => {
+  147   await expect(
+→ 148     prisma.clinicSetting.update(
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"clinic_settings\" violates check constraint \"chk_clinic_settings_interval\"", severity: "ERROR", detail: Some("Failing row contains (ff0c5453-618f-465f-b25a-d899aa842ce7, Appointly Clinic, Asia/Bangkok, 7, 24, 24, 39f8778d-d725-47c5-9301-3a52d721efa5, 2026-11-29 00:32:02.277+07)."), column: None, hint: None }), transient: false })
+
+ ✓ tests/sprint-1/integration/fixed-interval-45.test.ts (21 tests) 899ms
+stderr | tests/sprint-1/integration/health.test.ts > Server Foundation & Health Checks > GET /api/v1/ready should return 503 and db disconnected when DB query fails
+[ERROR] 2026-11-28T17:32:03.059Z - PostgreSQL database readiness check failed: {
+  name: 'Error',
+  message: 'Connection lost',
+  stack: 'Error: Connection lost\n' +
+    '    at D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\server\\tests\\sprint-1\\integration\\health.test.ts:52:75\n' +
+    '    at file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:146:14\n' +
+    '    at file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:533:11\n' +
+    '    at runWithTimeout (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:39:7)\n' +
+    '    at runTest (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:1056:17)\n' +
+    '    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n' +
+    '    at runSuite (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:1205:15)\n' +
+    '    at runSuite (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:1205:15)\n' +
+    '    at runFiles (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:1262:5)\n' +
+    '    at startTests (file:///D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/node_modules/@vitest/runner/dist/index.js:1271:3)'
+}
+
+stderr | tests/sprint-1/integration/health.test.ts > Shared Middleware: Error Handling & Envelope > should format unexpected errors into 500 standardized error envelope without leaking stack
+[ERROR] 2026-11-28T17:32:03.087Z - Unhandled internal server error: {
+  name: 'Error',
+  message: 'Unexpected disk failure',
+  stack: 'Error: Unexpected disk failure\n' +
+    '    at D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\server\\tests\\sprint-1\\integration\\health.test.ts:94:13\n' +
+    '    at Layer.handle [as handle_request] (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\layer.js:95:5)\n' +
+    '    at next (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\route.js:149:13)\n' +
+    '    at Route.dispatch (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\route.js:119:3)\n' +
+    '    at Layer.handle [as handle_request] (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\layer.js:95:5)\n' +
+    '    at D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\index.js:284:15\n' +
+    '    at router.process_params (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\index.js:346:12)\n' +
+    '    at next (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\index.js:280:10)\n' +
+    '    at jsonParser (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\body-parser\\lib\\types\\json.js:117:7)\n' +
+    '    at Layer.handle [as handle_request] (D:\\modcom\\CPE334_SE\\lab05\\toktickit-lab5-starter\\node_modules\\express\\lib\\router\\layer.js:95:5)'
+}
+
+ ✓ tests/sprint-1/integration/health.test.ts (15 tests) 151ms
+ ✓ tests/sprint-1/integration/schedule-privacy.test.ts (9 tests) 1104ms
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Argon2 admin password hash generated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Seeded Service -> General Consultation (30m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI)
+Appointly database seed: Seeded Service -> Flu Vaccination (15m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > keeps an existing INACTIVE admin inactive (status and password untouched)
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > keeps an existing INACTIVE admin inactive (status and password untouched)
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (15m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Clinic Settings unchanged
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Clinic Settings unchanged
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Clinic Settings unchanged
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Clinic Settings unchanged
+Appointly database seed: Seeded Service -> Flu Vaccination (15m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Medical Services unchanged (status, duration, description)
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Medical Services unchanged (status, duration, description)
+Appointly database seed: Argon2 admin password hash generated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > leaves existing Medical Services unchanged (status, duration, description)
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > does not touch existing demo accounts when demo seeding is off
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > does not touch existing demo accounts when demo seeding is off
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > does not touch existing demo accounts when demo seeding is off
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > does not touch existing demo accounts when demo seeding is off
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > ADMIN_PASSWORD_RESET=true rotates the password hash only (role and status unchanged)
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > ADMIN_PASSWORD_RESET=true rotates the password hash only (role and status unchanged)
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: ADMIN_PASSWORD_RESET=true -> rotating admin password hash only.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > ADMIN_PASSWORD_RESET=true rotates the password hash only (role and status unchanged)
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > ADMIN_PASSWORD_RESET=true rotates the password hash only (role and status unchanged)
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > a later seed without the flag does not rotate again (flag is not sticky)
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > a later seed without the flag does not rotate again (flag is not sticky)
+Appointly database seed: Argon2 admin password hash generated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > a later seed without the flag does not rotate again (flag is not sticky)
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > a later seed without the flag does not rotate again (flag is not sticky)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Argon2 admin password hash generated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Existing ClinicSetting preserved (production).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Argon2 admin password hash generated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+Appointly database seed: Demo accounts skipped (production without SEED_DEMO_DATA=true).
+Appointly database seed: Existing ClinicSetting preserved (production).
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > running the production seed repeatedly overwrites nothing
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (20m)
+Appointly database seed: Doctor-Service assignments linked.
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Starting seeding process...
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Argon2 admin password hash generated.
+Appointly database seed: Seeded Admin user -> seed.policy.1795887125245@appointly.local
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Seeded Doctor user & profile -> doctor@appointly.local (Dr. Somchai Prasert)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Seeded secondary Doctor -> doctor.somchai@appointly.local
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Seeded Patient user & profile -> patient@appointly.local (Arisa Wongsuwan)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Seeded secondary Patient -> patient.arisa@appointly.local
+Appointly database seed: Seeded Inactive user -> inactive@appointly.local
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: ClinicSetting updated.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Seeded Service -> General Consultation (30m)
+Appointly database seed: Seeded Service -> Comprehensive Health Checkup (60m)
+Appointly database seed: Seeded Service -> Flu Vaccination (15m)
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Doctor-Service assignments linked.
+
+stdout | tests/sprint-1/integration/seed-production.test.ts > Seed policy (production vs dev/CI) > dev/CI seeding still resets the admin, clinic settings and services to defaults
+Appointly database seed: Successfully completed all seeding tasks! 🎉
+
+ ✓ tests/sprint-1/integration/seed-production.test.ts (9 tests) 1303ms
+ ✓ tests/sprint-1/unit/security.test.ts (14 tests) 1054ms
+   ✓ Argon2id password hashing > salts every hash: hashing the same password twice gives different hashes that both verify 559ms
+   ✓ Argon2id password hashing > verifies the right password and rejects the wrong one (case-sensitive) 404ms
+ ✓ tests/sprint-1/integration/route-guards.test.ts (67 tests) 1145ms
+ ✓ tests/sprint-1/integration/timezone-handling.test.ts (12 tests) 343ms
+ ❯ tests/sprint-1/integration/login-rate-limit.test.ts (7 tests | 1 failed) 8659ms
+   ✓ Login brute-force protection > locks an account with 429 TOO_MANY_REQUESTS after 10 failed attempts, with Retry-After 1150ms
+   ✓ Login brute-force protection > keeps a locked account locked even for the CORRECT password (otherwise guessing could simply continue) 1151ms
+   ✓ Login brute-force protection > a successful sign-in resets the count, so ordinary typos never accumulate 2410ms
+   ✓ Login brute-force protection > is case- and whitespace-insensitive about the e-mail (no bypass by changing the spelling) 1007ms
+   ✓ Login brute-force protection > answers a locked-out attempt in the standard error envelope, and does not extend the lock by itself 986ms
+   × Login brute-force protection > an unknown e-mail takes about as long as a wrong password (no account enumeration by timing) 1802ms
+     → expected 304.6096 to be greater than 469.9053200000001
+ ✓ tests/sprint-1/unit/shared-utils.test.ts (19 tests) 10ms
+ ✓ tests/sprint-1/unit/loginRateLimiter.test.ts (18 tests) 8ms
+ ✓ tests/sprint-1/unit/timezone.test.ts (35 tests) 24ms
+ ✓ tests/sprint-1/unit/seed-config.test.ts (14 tests) 5ms
+ ✓ tests/sprint-1/integration/settings-bounds.test.ts (4 tests) 761ms
+ ✓ tests/sprint-1/unit/seed-policy.test.ts (14 tests) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > an unknown e-mail takes about as long as a wrong password (no account enumeration by timing)
+AssertionError: expected 304.6096 to be greater than 469.9053200000001
+ ❯ tests/sprint-1/integration/login-rate-limit.test.ts:102:21
+    100|
+    101|     // an Argon2 verify takes tens of milliseconds; without the decoy …
+    102|     expect(unknown).toBeGreaterThan(known * 0.4);
+       |                     ^
+    103|     loginLimiter.reset();
+    104|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 25 passed (26)
+      Tests  1 failed | 568 passed (569)
+   Start at  00:31:24
+   Duration  58.23s (transform 1.65s, setup 0ms, collect 8.65s, tests 41.58s, environment 4ms, prepare 2.02s)

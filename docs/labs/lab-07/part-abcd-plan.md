@@ -150,19 +150,19 @@
 - [x] Commit outputs: `docs(MNT-LAB7-01): record RED output` → `ed59f69`.
 
 ### Step 5 — Implementation (Part B), small separate commits
-- [ ] **5a (server):** `validation.ts` add `45` to `ALLOWED_FIXED_START_INTERVALS` and to the error message; add migration (§3.1); update the CHECK comment in `schema.prisma:176`. Commit `feat(MNT-LAB7-01): allow 45-minute interval in API validator and DB CHECK`.
-- [ ] **5b (client):** `FIXED_START_INTERVALS` add `45`; update the header comments in `validation.ts`/`AdminSettingsPage.tsx`. Commit `feat(MNT-LAB7-01): offer 45-minute interval in admin settings UI`.
-- [ ] Apply migration locally: `cd server && npx prisma migrate deploy` (log → `evidence/ev-07-011-migrate.txt`).
-- [ ] Static gates: `npm run lint` (root) and `cd server && npx tsc --noEmit` → must be clean.
-- [ ] Capture the code diff (`git diff <RED-sha>..HEAD -- server/src server/prisma client/src > evidence/code-diff.patch`) for the PDF.
+- [x] **5a (server):** `validation.ts` adds `45` to `ALLOWED_FIXED_START_INTERVALS` and to the error message; adds migration (§3.1); updates the CHECK comment in `schema.prisma:176`. Commit `4530170` (`feat(MNT-LAB7-01): allow 45-minute interval in API validator and DB CHECK`).
+- [x] **5b (client):** `FIXED_START_INTERVALS` adds `45`; header comments updated in `validation.ts`/`AdminSettingsPage.tsx`. Commit `0423c08` (`feat(MNT-LAB7-01): offer 45-minute interval in admin settings UI`).
+- [x] Apply migration locally: `cd server && npx prisma migrate deploy`; log saved to `evidence/ev-07-011-migrate.txt`.
+- [x] Static gates: root `npm run lint` and `cd server && npx tsc --noEmit` both passed; outputs in `evidence/ev-07-011-lint.txt` and `evidence/ev-07-011-tsc.txt`. `npx prisma validate` also passed.
+- [x] Capture the code diff from RED commit `0feee13` to implementation HEAD (`git diff 0feee13..HEAD -- server/src server/prisma client/src`) in `evidence/code-diff.patch` for the PDF.
 
 ### Step 6 — GREEN + regression (Part B)
-- [ ] Same two commands as RED, now all pass → `evidence/ev-07-013-green-{server,client}.txt` (same test IDs and commit SHA noted).
-- [ ] **Full server suite:** `cd server && npx vitest run` (selected because it covers settings, audit, auth/route guards, seed, schedules, API robustness — all touch `ClinicSetting` or the settings endpoint). Record counts vs baseline (new total = baseline + new cases; **0 failed, 0 skipped** unless baseline already had skips — report honestly).
-- [ ] **Full client suite:** `cd client && npm test`; plus `npm run build` (type-check).
-- [ ] Playwright e2e (`client/tests/sprint-1/e2e`) only if the environment supports it locally; otherwise state "not run locally; CI result referenced" — no hiding.
-- [ ] **Test-pollution check:** re-run `admin-settings.test.ts` after the new file and confirm `SELECT fixed_start_interval_minutes` = original (`15`).
-- [ ] Commit evidence: `docs(MNT-LAB7-01): record GREEN and regression results`.
+- [x] Same two commands as RED, now all pass → `evidence/ev-07-013-green-{server,client}.txt` (server 21/21, client 41/41). The initial parallel server run hit the 10-second setup-hook timeout; the isolated rerun passed.
+- [x] **Full server suite:** `cd server && npx vitest run`; rerun passed 569/569 across 26 files. The first run had one unrelated timing-sensitive login-rate-limit assertion fail; the isolated retry passed and the full rerun was green.
+- [x] **Full client suite:** `cd client && npm test` passed 322/322; `npm run build` passed. Evidence: `evidence/ev-07-015-client.txt` and `evidence/ev-07-015-client-build.txt`.
+- [x] Playwright e2e was not run locally because no disposable `_test` database is configured; the config refuses to run against the current non-test database.
+- [x] **Test-pollution check:** reran the new fixed-interval suite, then `admin-settings.test.ts`; the database query confirmed `fixedStartIntervalMinutes` returned to `15`. Evidence: `evidence/ev-07-015-pollution-*.txt`.
+- [x] Commit evidence: `docs(MNT-LAB7-01): record GREEN and regression results` → see Progress Log.
 
 ### Step 7 — PR to `staging` → ⛔ review/merge (Part B)
 - [ ] Mark draft PR ready; body links Issue (`Closes #n`), contract SHA, RED SHA, impl SHAs, RED/GREEN/regression summaries, version table.
@@ -287,8 +287,8 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 2 Impact analysis | ✅ | 2026-11-27 22:53 | `docs/labs/lab-07/impact-analysis.md` | Mapped exact SRS IDs, 6 dimensions (callers/validation/RBAC/persistence/history/migrations), and must-remain-unchanged matrix |
 | 3 Contract + ⛔ teammate review (`Kamonnatt23`) | ✅ | 2026-11-28 23:50 | `7ad1241`, `67dba80`, `6fbed34`, `evidence/contract-review.md`, [Draft PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), [Approval](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41#pullrequestreview-6091178665) | `Kamonnatt23` approved `67dba80`; the contract review evidence was recorded before Step 4. PR #41 remains a draft. |
 | 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
-| 5 Implementation | ⬜ | | | |
-| 6 GREEN + regression | ⬜ | | | |
+| 5 Implementation | ✅ | 2026-11-29 00:29 | `4530170`, `0423c08`, `ev-07-011-{migrate,lint,tsc}.txt`, `code-diff.patch` | Server validator and DB CHECK migration plus client options implemented in separate commits; migration applied; Prisma validation, lint, and server typecheck passed. |
+| 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
 | 7 Staging PR ⛔ | ⬜ | | | |
 | 8 Release PR + deploy ⛔ | ⬜ | | | |
 | 9 Post-deploy checks | ⬜ | | | |

@@ -1,7 +1,7 @@
 # Lab 07 — Execution Plan (Parts A–D)
 ## Appointly: Allow a 45-minute `fixedStartIntervalMinutes` (MNT-LAB7-01)
 
-> **Status:** ✅ STEPS 0–6 COMPLETE — implementation and tests are pushed to [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41). The PR is ready for final `Kamonnatt23` review and merge at the Step 7 ⛔ gate; `test-and-docker` passed on implementation head `ff02ec4`. No merge has been performed.
+> **Status:** ✅ STEPS 0–7 COMPLETE — [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41) merged to `staging` via merge commit `047c9e1`; required review and `test-and-docker` passed on head `898cad8`. [Release PR #42](https://github.com/Piink7878/appointly-clinic-scheduling/pull/42) from `staging` to `main` is open and awaiting review/CI at the Step 8 ⛔ gate. No release merge or deployment has been performed.
 > **Prepared:** 2026-11-27 | **Due:** 2026-11-29 23:59 (Asia/Bangkok) | **Repo:** `Piink7878/appointly-clinic-scheduling`
 > **Spec:** `cpe334_lab_7_software_maintenance_metrics_and_release_readiness.md` (§3 work, §4 PDF, §5 checklist)
 > **Supersedes:** the first draft of this file. It assumed *"no SQL CHECK constraint exists → code-only change"*. That is **false** (see §1.2) and would have produced a `500` on deploy. Corrected here.
@@ -289,8 +289,8 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
 | 5 Implementation | ✅ | 2026-11-29 00:29 | `4530170`, `0423c08`, `ev-07-011-{migrate,lint,tsc}.txt`, `code-diff.patch` | Server validator and DB CHECK migration plus client options implemented in separate commits; migration applied; Prisma validation, lint, and server typecheck passed. |
 | 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `75c000d`, `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
-| 7 Staging PR ⛔ | ⛔ | 2026-11-29 00:38 | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41) | Completed branch pushed and PR marked ready; body includes implementation and evidence. Stop here for `Kamonnatt23`'s substantive implementation review and CI; do not merge until the gate passes. Merge-commit (not squash) remains required. |
-| 8 Release PR + deploy ⛔ | ⬜ | | | |
+| 7 Staging PR | ✅ | 2026-11-29 02:15 | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), merge `047c9e105dc311c09a32c18d57dee36b6959d91e`, CI run `46178612215` | `Kamonnatt23` approved the implementation; `test-and-docker` passed on `898cad8`. Merged to `staging` with a merge commit (not squash). |
+| 8 Release PR + deploy ⛔ | ⛔ | 2026-11-29 02:17 | [PR #42](https://github.com/Piink7878/appointly-clinic-scheduling/pull/42) | Release PR `staging` → `main` opened with scope and unrelated-commit statement; no unrelated commits identified. Awaiting required teammate approval and release CI. Do not merge or deploy until the gate passes. |
 | 9 Post-deploy checks | ⬜ | | | |
 | 10 Metrics | ⬜ | | | |
 | 11 Readiness + retro | ⬜ | | | |

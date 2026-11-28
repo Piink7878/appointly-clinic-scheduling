@@ -5,7 +5,7 @@
 // Mirrors server/src/modules/settings/validation.ts (Zod) and the database CHECKs:
 //   clinicName                 1..150 characters
 //   timezone                   a valid IANA identifier (Intl), default Asia/Bangkok
-//   fixedStartIntervalMinutes  one of 5, 10, 15, 20, 30, 60 (0 and 7 are rejected)
+//   fixedStartIntervalMinutes  one of 5, 10, 15, 20, 30, 45, 60 (0 and 7 are rejected)
 //   cancellationCutoffHours    whole number >= 0 (0 accepted, -1 rejected)
 // The server stays the authority; these checks give instant inline feedback.
 // ==============================================================================
@@ -13,7 +13,7 @@
 import { type ClinicSettings, type UpdateSettingsInput } from './types';
 
 export const DEFAULT_TIMEZONE = 'Asia/Bangkok';
-export const FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 60] as const;
+export const FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 45, 60] as const;
 export const CLINIC_NAME_MAX = 150;
 /** One year. Not in the contract; the server enforces the same cap (MAX_SETTING_HOURS) so a huge value is a 400, not a database overflow. */
 export const CUTOFF_HOURS_MAX = 8760;

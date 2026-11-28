@@ -1,0 +1,79 @@
+diff --git a/client/src/modules/settings/AdminSettingsPage.tsx b/client/src/modules/settings/AdminSettingsPage.tsx
+index 4b9edc8..2e2eff9 100644
+--- a/client/src/modules/settings/AdminSettingsPage.tsx
++++ b/client/src/modules/settings/AdminSettingsPage.tsx
+@@ -4,7 +4,7 @@
+ // Reference: Sprint 1 Contracts Section 1.7 (F-007); AC-F007-01/02/03;
+ //            SDS Sections 4.2 & 4.3
+ // - Loads GET /api/v1/settings/public, edits clinicName, timezone (default
+-//   Asia/Bangkok), fixedStartIntervalMinutes (5, 10, 15, 20, 30, 60) and
++//   Asia/Bangkok), fixedStartIntervalMinutes (5, 10, 15, 20, 30, 45, 60) and
+ //   cancellationCutoffHours, and saves with PATCH /api/v1/admin/settings.
+ // - Inline validation, success toast, backend error banner, skeleton, retry.
+ // ==============================================================================
+diff --git a/client/src/modules/settings/validation.ts b/client/src/modules/settings/validation.ts
+index bbcd671..80dc965 100644
+--- a/client/src/modules/settings/validation.ts
++++ b/client/src/modules/settings/validation.ts
+@@ -5,7 +5,7 @@
+ // Mirrors server/src/modules/settings/validation.ts (Zod) and the database CHECKs:
+ //   clinicName                 1..150 characters
+ //   timezone                   a valid IANA identifier (Intl), default Asia/Bangkok
+-//   fixedStartIntervalMinutes  one of 5, 10, 15, 20, 30, 60 (0 and 7 are rejected)
++//   fixedStartIntervalMinutes  one of 5, 10, 15, 20, 30, 45, 60 (0 and 7 are rejected)
+ //   cancellationCutoffHours    whole number >= 0 (0 accepted, -1 rejected)
+ // The server stays the authority; these checks give instant inline feedback.
+ // ==============================================================================
+@@ -13,7 +13,7 @@
+ import { type ClinicSettings, type UpdateSettingsInput } from './types';
+ 
+ export const DEFAULT_TIMEZONE = 'Asia/Bangkok';
+-export const FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 60] as const;
++export const FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 45, 60] as const;
+ export const CLINIC_NAME_MAX = 150;
+ /** One year. Not in the contract; the server enforces the same cap (MAX_SETTING_HOURS) so a huge value is a 400, not a database overflow. */
+ export const CUTOFF_HOURS_MAX = 8760;
+diff --git a/server/prisma/migrations/20261127120000_lab7_allow_45min_interval/migration.sql b/server/prisma/migrations/20261127120000_lab7_allow_45min_interval/migration.sql
+new file mode 100644
+index 0000000..cb10213
+--- /dev/null
++++ b/server/prisma/migrations/20261127120000_lab7_allow_45min_interval/migration.sql
+@@ -0,0 +1,3 @@
++ALTER TABLE "clinic_settings" DROP CONSTRAINT "chk_clinic_settings_interval";
++ALTER TABLE "clinic_settings" ADD CONSTRAINT "chk_clinic_settings_interval"
++  CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 45, 60));
+diff --git a/server/prisma/schema.prisma b/server/prisma/schema.prisma
+index d8a893d..efa1bfe 100644
+--- a/server/prisma/schema.prisma
++++ b/server/prisma/schema.prisma
+@@ -173,7 +173,7 @@ model ClinicSetting {
+   settingId                  String    @id @default(uuid()) @map("setting_id") @db.Uuid
+   clinicName                 String    @map("clinic_name") @db.VarChar(150)
+   timezone                   String    @default("Asia/Bangkok") @db.VarChar(64)
+-  fixedStartIntervalMinutes  Int       @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 60))
++  fixedStartIntervalMinutes  Int       @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 45, 60))
+   cancellationCutoffHours    Int       @default(24) @map("cancellation_cutoff_hours")     // CHECK (cancellation_cutoff_hours >= 0)
+   reminderLeadHours          Int       @default(24) @map("reminder_lead_hours")           // CHECK (reminder_lead_hours > 0)
+   updatedBy                  String?   @map("updated_by") @db.Uuid
+diff --git a/server/src/modules/settings/validation.ts b/server/src/modules/settings/validation.ts
+index 54f8f8d..0ab9430 100644
+--- a/server/src/modules/settings/validation.ts
++++ b/server/src/modules/settings/validation.ts
+@@ -8,7 +8,7 @@
+ import { z } from 'zod';
+ import { isValidTimezone } from '../../shared/utils/timezone';
+ 
+-export const ALLOWED_FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 60] as const;
++export const ALLOWED_FIXED_START_INTERVALS = [5, 10, 15, 20, 30, 45, 60] as const;
+ 
+ /**
+  * Upper bound (one year) for hour-based settings. The contract only sets a lower
+@@ -67,7 +67,7 @@ export const updateSettingsSchema = z.object({
+         .refine(
+           (val) => (ALLOWED_FIXED_START_INTERVALS as readonly number[]).includes(val),
+           {
+-            message: 'fixedStartIntervalMinutes must be one of: 5, 10, 15, 20, 30, 60',
++            message: 'fixedStartIntervalMinutes must be one of: 5, 10, 15, 20, 30, 45, 60',
+           }
+         )
+     )

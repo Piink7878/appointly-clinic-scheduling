@@ -83,11 +83,12 @@ describe('Settings validation (AC-F007-02 / AC-F007-03)', () => {
     expect(DEFAULT_TIMEZONE).toBe('Asia/Bangkok');
   });
 
-  it.each(['5', '10', '15', '20', '30', '60'])('accepts interval %s', (value) => {
+  // MNT-LAB7-01 / contract v1.1: 45 is now valid (was rejected under v1.0).
+  it.each(['5', '10', '15', '20', '30', '45', '60'])('accepts interval %s', (value) => {
     expect(validateSettingsForm({ ...valid, fixedStartIntervalMinutes: value }).fixedStartIntervalMinutes).toBeUndefined();
   });
 
-  it.each(['0', '7', '45', '61', '-5', 'abc', ''])('rejects interval "%s" (only 5, 10, 15, 20, 30, 60)', (value) => {
+  it.each(['0', '7', '44', '46', '61', '-5', 'abc', ''])('rejects interval "%s" (only 5, 10, 15, 20, 30, 45, 60)', (value) => {
     expect(validateSettingsForm({ ...valid, fixedStartIntervalMinutes: value }).fixedStartIntervalMinutes).toBeDefined();
   });
 
@@ -134,7 +135,7 @@ describe('Settings validation (AC-F007-02 / AC-F007-03)', () => {
     const options = getTimezoneOptions();
     expect(options[0]).toBe('Asia/Bangkok');
     expect(options).toContain('UTC');
-    expect(FIXED_START_INTERVALS).toEqual([5, 10, 15, 20, 30, 60]);
+    expect(FIXED_START_INTERVALS).toEqual([5, 10, 15, 20, 30, 45, 60]);
   });
 });
 
@@ -162,7 +163,7 @@ describe('Admin Clinic Settings page (/admin/settings)', () => {
     expect(input('Timezone').value).toBe('Asia/Bangkok');
   });
 
-  it('offers exactly 5, 10, 15, 20, 30 and 60 minutes for the start interval', async () => {
+  it('offers exactly 5, 10, 15, 20, 30, 45 and 60 minutes for the start interval', async () => {
     await load();
     const options = within(screen.getByLabelText('Fixed start interval')).getAllByRole('option');
     expect(options.map((o) => o.textContent)).toEqual([
@@ -171,6 +172,7 @@ describe('Admin Clinic Settings page (/admin/settings)', () => {
       '15 minutes',
       '20 minutes',
       '30 minutes',
+      '45 minutes',
       '60 minutes',
     ]);
   });

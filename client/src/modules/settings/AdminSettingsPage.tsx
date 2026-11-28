@@ -4,7 +4,7 @@
 // Reference: Sprint 1 Contracts Section 1.7 (F-007); AC-F007-01/02/03;
 //            SDS Sections 4.2 & 4.3
 // - Loads GET /api/v1/settings/public, edits clinicName, timezone (default
-//   Asia/Bangkok), fixedStartIntervalMinutes (5, 10, 15, 20, 30, 60) and
+//   Asia/Bangkok), fixedStartIntervalMinutes (5, 10, 15, 20, 30, 45, 60) and
 //   cancellationCutoffHours, and saves with PATCH /api/v1/admin/settings.
 // - Inline validation, success toast, backend error banner, skeleton, retry.
 // ==============================================================================

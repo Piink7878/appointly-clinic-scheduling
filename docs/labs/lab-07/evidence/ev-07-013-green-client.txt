@@ -1,0 +1,53 @@
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/client
+
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts the default settings
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 5
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 10
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 15
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 20
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 30
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 45
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > accepts interval 60
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "0" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "7" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "44" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "46" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "61" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "-5" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "abc" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects interval "" (only 5, 10, 15, 20, 30, 45, 60)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > boundary: cutoff 0 is accepted, -1 is rejected
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff "1.5"
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff "abc"
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff ""
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff "  "
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff "1e2"
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > rejects non-integer cutoff "+3"
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > caps the cutoff so it fits the database integer
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > validates the timezone as an IANA identifier
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > boundary: clinic name 150 passes, 151 and blank fail
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > builds a numeric, trimmed PATCH body
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > dirty check ignores surrounding whitespace
+ ✓ tests/sprint-1/admin-settings.test.tsx > Settings validation (AC-F007-02 / AC-F007-03) > timezone suggestions start with Asia/Bangkok and include UTC
+stderr | tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > shows a loading skeleton, then the current values from GET /settings/public
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > shows a loading skeleton, then the current values from GET /settings/public
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > defaults the timezone to Asia/Bangkok when the server returns none
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > offers exactly 5, 10, 15, 20, 30, 45 and 60 minutes for the start interval
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > Save is disabled until something changes
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > PATCHes the four fields as numbers and shows a success toast, then re-bases on the response (AC-F007-01)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > accepts a cancellation cutoff of 0 (AC-F007-03)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > shows inline errors for an invalid timezone and a negative cutoff, without calling the API (AC-F007-02/03)
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > a blank clinic name is rejected inline
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > a backend 400 is shown in an error banner and the form keeps its values 1951ms
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > Discard changes restores the saved values 1225ms
+ ✓ tests/sprint-1/admin-settings.test.tsx > Admin Clinic Settings page (/admin/settings) > shows a load error with Retry that refetches 999ms
+ ✓ tests/sprint-1/admin-settings.test.tsx > Router wiring & navigation (F-007 settings) > /admin/settings renders the page and both navs link to it 2013ms
+
+ Test Files  1 passed (1)
+      Tests  41 passed (41)
+   Start at  00:30:09
+   Duration  34.68s (transform 1.84s, setup 0ms, collect 1.06s, tests 6.98s, environment 20.07s, prepare 2.20s)

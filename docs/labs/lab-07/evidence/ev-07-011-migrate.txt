@@ -1,0 +1,15 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "appointly", schema "public" at "localhost:5432"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261127120000_lab7_allow_45min_interval`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261127120000_lab7_allow_45min_interval/
+    └─ migration.sql
+
+All migrations have been successfully applied.

@@ -1,0 +1,16 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 D:/modcom/CPE334_SE/lab05/toktickit-lab5-starter/server
+
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > locks an account with 429 TOO_MANY_REQUESTS after 10 failed attempts, with Retry-After 1093ms
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > keeps a locked account locked even for the CORRECT password (otherwise guessing could simply continue) 825ms
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > does not affect other accounts
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > a successful sign-in resets the count, so ordinary typos never accumulate 1853ms
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > is case- and whitespace-insensitive about the e-mail (no bypass by changing the spelling) 1018ms
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > answers a locked-out attempt in the standard error envelope, and does not extend the lock by itself 938ms
+ ✓ tests/sprint-1/integration/login-rate-limit.test.ts > Login brute-force protection > an unknown e-mail takes about as long as a wrong password (no account enumeration by timing) 786ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:32:40
+   Duration  7.70s (transform 261ms, setup 0ms, collect 612ms, tests 6.78s, environment 0ms, prepare 83ms)

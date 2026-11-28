@@ -165,8 +165,8 @@
 - [x] Commit evidence: `docs(MNT-LAB7-01): record GREEN and regression results` → `75c000d`.
 
 ### Step 7 — PR to `staging` → ⛔ review/merge (Part B)
-- [ ] Mark draft PR ready; body links Issue (`Closes #n`), contract SHA, RED SHA, impl SHAs, RED/GREEN/regression summaries, version table.
-- [ ] Verify `git log --oneline --reverse staging..HEAD` order = contract → RED → RED-out → impl → GREEN-out. Fix before requesting review if not.
+- [x] Push the completed branch, update PR #41 body with Issue #40, contract/RED/implementation SHAs, version table, and GREEN/regression summaries; mark PR ready for review.
+- [x] Verify `git log --oneline --reverse staging..HEAD` order = contract/review → RED → RED-out → implementation → GREEN/regression; the final progress-log-only commit does not change this functional order.
 - [ ] ⛔ Teammate **substantive** review (not just "LGTM"); CI `test-and-docker` green; **merge commit** (not squash). Record PR #, merge SHA, CI run ID + counts (EV-07-017).
 
 ### Step 8 — Release PR `staging → main` → ⛔ deploy (Part B)
@@ -289,7 +289,7 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
 | 5 Implementation | ✅ | 2026-11-29 00:29 | `4530170`, `0423c08`, `ev-07-011-{migrate,lint,tsc}.txt`, `code-diff.patch` | Server validator and DB CHECK migration plus client options implemented in separate commits; migration applied; Prisma validation, lint, and server typecheck passed. |
 | 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `75c000d`, `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
-| 7 Staging PR ⛔ | ⬜ | | | |
+| 7 Staging PR ⛔ | ⛔ | 2026-11-29 00:38 | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41) | Completed branch pushed and PR marked ready; body includes implementation and evidence. Stop here for `Kamonnatt23`'s substantive implementation review and CI; do not merge until the gate passes. Merge-commit (not squash) remains required. |
 | 8 Release PR + deploy ⛔ | ⬜ | | | |
 | 9 Post-deploy checks | ⬜ | | | |
 | 10 Metrics | ⬜ | | | |

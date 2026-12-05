@@ -12,7 +12,7 @@ import { prisma } from '../../shared/database';
 import { AppError } from '../../shared/middleware/errorHandler';
 import { type AuthUserPayload } from '../../shared/types';
 import { isValidUuid } from '../../shared/utils/uuid';
-import { parseClinicCalendarDate, toZonedDateString, zonedLocalToUtc, addDaysToDateString } from '../../shared/utils/timezone';
+import { toZonedDateString, zonedLocalToUtc, addDaysToDateString } from '../../shared/utils/timezone';
 import { classifyRequestedStart, computeAvailableSlots, type AvailabilityParams, type StartRejection } from './slotEngine';
 import { assertConfirmed, assertStatusUpdateAllowed, decideCutoff, isExclusionViolation, isSameBookingRequest } from './policy';
 import type {
@@ -63,7 +63,7 @@ export class AppointmentService {
     const dayEnd = zonedLocalToUtc(addDaysToDateString(date, 1), 0, policy.timezone);
     const [shifts, exceptions, booked] = await Promise.all([
       tx.doctorSchedule.findMany({ where: { doctorId, isActive: true } }),
-      tx.scheduleException.findMany({ where: { doctorId, exceptionDate: parseClinicCalendarDate(date) ?? undefined } }),
+      tx.scheduleException.findMany({ where: { doctorId, exceptionDate: new Date(`${date}T00:00:00.000Z`) } }),
       tx.appointment.findMany({
         where: {
           doctorId, status: 'CONFIRMED',

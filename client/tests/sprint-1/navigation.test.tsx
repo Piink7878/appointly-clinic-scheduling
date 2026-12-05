@@ -170,7 +170,7 @@ describe('public and fallback routes', () => {
 
 describe('placeholder entries are honest', () => {
   it.each([
-    ['PATIENT', '/patient/appointments'],
+    // PATIENT /patient/appointments is a real page since Sprint 2 (tests/sprint-2/appointments.test.tsx).
     ['DOCTOR', '/doctor/appointments'],
   ] as const)('%s %s says it is coming soon instead of showing unrelated content', async (role, href) => {
     visit(href, role);

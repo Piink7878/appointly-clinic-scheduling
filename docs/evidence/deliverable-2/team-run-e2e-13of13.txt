@@ -1,0 +1,18 @@
+# Playwright E2E, team machine (Windows, PostgreSQL 16, database appointly_test), 5 Dec 2026
+# Command (in client/): npm run test:e2e   (build, then playwright test; output pasted by the team)
+# Terminal encoding artefacts (mojibake) in the pasted output were removed; test names are unchanged.
+
+## Run A, 22:26 (before the Sprint 2 UI was on the branch): 11 passed (Sprint 1 journeys only)
+
+## Run B, 22:34 (Sprint 2 UI present): 12 passed, 1 failed
+  FAILED  tests/sprint-2/e2e/booking.spec.ts:98  the patient cancels the appointment through the UI
+          expected the cancelled row to disappear from "Upcoming"; received 1 row.
+  Cause:  GET /appointments?scope=upcoming filters by start time only, so a cancelled future visit stays in
+          the list (marked CANCELLED, actions hidden). The expectation in the test was wrong; the UI and API were right.
+  Fix:    test corrected to expect the CANCELLED row without Reschedule/Cancel; component test added.
+
+## Run C, 22:36 (after the fix): 13 passed (20.8s)
+  1-11  tests/sprint-1/e2e/sprint-1.spec.ts   (Journeys 1-3, F-001...F-007)           passed
+  12    tests/sprint-2/e2e/booking.spec.ts:68  STS-S2-020: the patient books through the UI and the appointment survives a reload   passed (1.1s)
+  13    tests/sprint-2/e2e/booking.spec.ts:98  the patient cancels the appointment through the UI   passed (724ms)
+  13 passed (20.8s)

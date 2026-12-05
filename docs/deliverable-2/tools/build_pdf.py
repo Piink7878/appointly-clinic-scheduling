@@ -192,7 +192,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Proposed — needs team/instructor approval** | — | — |
 | CHG-005 | Lab 7 follow-up | F-009 | 45-minute interval added to the slot-engine test set (DEC-018) | Applied | candidate `{SHORT}` | `slotEngine.test.ts` PASS (interval 45 cases) |
 | TD-01 | Lab 7 | F-009 | BR-013 45-min slot generation had no automated test | **Closed** by the executed slot-engine unit tests | candidate `{SHORT}` | PASS |
-| TD-02 | Lab 7 | all | Playwright E2E never run | **Open** | — | — |
+| TD-02 | Lab 7 | all | Playwright E2E never run | **Closed** (team run 5 Dec 22:36: 13/13 incl. Sprint 2 booking journey) | candidate | PASS: `team-run-e2e-13of13.txt` |
 | TD-03 | Lab 7 | F-001 | Timing-sensitive login rate-limit test is flaky | **Open** | — | — |
 | TD-04 | Lab 7 | process | Release PR must say `Closes #id` so Issues close automatically | **Open** (process) | — | — |
 
@@ -209,7 +209,7 @@ The Sprint 2 contract (features, acceptance criteria, test specification) was co
     A(f"""
 ## B2. Working increment and completion table
 
-The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking was not built** (see Part C and E5). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
+The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking** (`/patient/book`, `/patient/appointments`) and its Playwright E2E were added in a follow-up branch, `feat/sprint-2-booking-ui` (PR number: TEAM TO COMPLETE; not yet merged; PR #46 was backend only). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
 
 {completion_table()}
 
@@ -315,7 +315,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
-| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | Minimal booking page + one E2E | 10 Dec |
+| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done 5 Dec on branch `feat/sprint-2-booking-ui`: E2E 13/13 (team run).** Remaining: Issue/PR numbers, review, merge, CI | 10 Dec |
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
@@ -360,9 +360,9 @@ Result summary over the 110 rows:
 
 * The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
 * AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) and were run by the team on PostgreSQL 16 at 21:07: **10/10 passed** (39/39 for the whole integration folder, `team-run-integration-39of39.txt`).
-* **Sprint 2 UI and Playwright E2E (STS-S2-020) are not built** and are not part of PR #46; they need a separate PR (C4 row 5, owner Kamonnat, proposed 10 Dec). Feature status above reflects backend only.
+* **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in the follow-up branch `feat/sprint-2-booking-ui` and passed in the team run of 22:36 (13/13); they count as delivered only after that PR is reviewed and merged (PR number: TEAM TO COMPLETE). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
-* NFR-019…022 and NFR-026 (UI) have no Sprint 2 UI and no E2E run.
+* NFR-019…022 and NFR-026 (UI): only the patient booking journey is covered (component tests and one Chromium E2E); no usability review and no other browser.
 * NFR-005 (HTTPS) was not re-checked on a live URL.
 * FR-005 is half delivered: password change is in the candidate, reset is proposed for Sprint 3.
 * F-016, F-017 (worker), CHG-004 are not built.
@@ -407,7 +407,7 @@ Final run excerpt:
 | Sprint 1 client tests | 322 / 322 on the candidate | No regression found |
 | Migrations stack (Sprint 1 ×2 + Sprint 2) on clean PostgreSQL 16 | applied without error, SQL test 19/19 | No regression found |
 | Sprint 1 server suite, unit + database integration (26 files, 575 tests), team machine, 5 Dec 20:09 | `npx vitest run tests/sprint-1` | **574 passed, 1 failed**: the route-classification guard did not know the 10 new Sprint 2 routes (DEF-S2-03). The other 574 — including the login rate-limit suite — passed. Fixed by classifying the routes (`86c9ffc`); **re-run of that file at 20:13: 91 / 91 passed**. The other 25 files were not re-run after the fix (the fix touched only that test file) |
-| Playwright E2E | **not run** (TD-02) | Unknown |
+| Playwright E2E | **13 / 13 passed**, team machine, 5 Dec 22:36 (Sprint 1 journeys 11 + Sprint 2 booking 2) | `team-run-e2e-13of13.txt` |
 
 ## E4. Disclosure: failed, skipped and unrun work
 
@@ -418,10 +418,11 @@ Final run excerpt:
 * **Failed run 4 (20:09, Sprint 1 suite, team machine):** 574 of 575 passed; 1 failed — the Sprint 1 route-classification guard (`route-guards.test.ts`) did not know the 10 new Sprint 2 routes (DEF-S2-03). Fixed by classifying them (`86c9ffc`).
 * **Run 5 (20:13, `route-guards.test.ts` only, team machine):** **91 / 91 passed.**
 * **Current state:** no executed test is known to be failing.
-* **Not run anywhere yet:** Playwright E2E; and the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
+* **Failed run 6 (22:34, Playwright, team machine):** 12 of 13 passed; the cancel journey expected the cancelled row to vanish from Upcoming, but the API lists by start time and the row stays marked CANCELLED. Test expectation corrected, component test added. **Run 7 (22:36): 13 / 13 passed.**
+* **Not run anywhere yet:** GitHub Actions for the UI branch; and the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests. `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
-* **Not built:** booking UI, F-016, F-017 worker, CHG-004.
+* **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI exists on `feat/sprint-2-booking-ui`, not yet merged.)
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
 ## E5. GCP deployment (matched to tag, commit and CI run)
@@ -477,7 +478,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | CI green on the candidate | **Unknown** | No CI run exists |
 | Reviewed PRs with teammate approval | **No** | To be created |
 | Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards |
-| UI for booking | **No** | Not built |
+| UI for booking | **On a branch** | Built and E2E-tested on `feat/sprint-2-booking-ui` (13/13); PR not yet merged |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
 **Verdict: not release-ready.** The code is a coherent candidate and its pure rules and database constraint are verified, but it must not be called a release until the integration tests, CI, review and deployment in the plan below have produced evidence.
@@ -489,7 +490,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | 6 Dec | Integration tests run locally; Issues and PRs opened; teammate review | Test output; PR links |
 | 7 Dec | CI green, release PR, tag `{TAG_PLANNED}`, deploy, post-deploy checks, demos D1/B8 | Run URL, revision, screenshots |
 | 6 Dec | `list-and-access.test.ts` run by the team; PR #46 review items closed | Passing tests |
-| 10 Dec | Booking UI + Playwright E2E | E2E report |
+| 5 Dec | Booking UI + Playwright E2E (done on branch; PR pending) | `team-run-e2e-13of13.txt` |
 | 11–12 Dec | F-016 and F-017 worker; F-018/F-019 integration tests | Passing tests |
 | 13 Dec | CHG-004 decision; flaky test fixed; final regression; refreshed PDF | Final run output |
 
@@ -507,6 +508,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | E-11 | `docs/evidence/deliverable-2/team-run-sprint1-regression.txt` | Sprint 1 suite on the candidate: 574/575, the 1 failure and its cause |
 | E-10 | `docs/evidence/deliverable-2/team-run-integration-29of29.txt` | 29/29 API+DB tests on the team's machine, with the history of the 3 runs |
 | E-12 | `docs/evidence/deliverable-2/team-run-integration-39of39.txt` | 39/39 after adding `list-and-access.test.ts`, team machine 21:07 |
+| E-13 | `docs/evidence/deliverable-2/team-run-e2e-13of13.txt` | Playwright E2E 13/13, team machine 22:36 (with the failed 12/13 run 22:34) |
 | E-8 | `docs/deliverable-2/traceability-matrix.md` | Matrix source |
 | E-9 | `scripts/collect-deliverable-2-evidence.sh`, `docs/deliverable-2/RUN-ME.md` | What the team must run |
 """)
@@ -566,8 +568,8 @@ def cover(head_pages=None):
 <div class="banner"><b>Status of this document — read first.</b><br>
 <b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
-<b>Not run anywhere:</b> Playwright E2E, and no GitHub Actions run exists for the candidate yet.<br>
-<b>Not built:</b> booking UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
+<b>Playwright E2E:</b> 13/13 on the team machine. <b>Not run anywhere:</b> GitHub Actions for the UI branch.<br>
+<b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
 <b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>
 """

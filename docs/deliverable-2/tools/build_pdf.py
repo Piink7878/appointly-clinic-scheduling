@@ -242,7 +242,7 @@ The authoring environment cannot read GitHub (it has no API access to this repos
 | Staging deployment | {tbc("TEAM TO COMPLETE")} | PR page: "This branch has not been deployed — No deployments"; {tbc("TEAM TO COMPLETE: staging check, if any")} |
 | Release PR into `main` and tag | Pending: the release PR and `{TAG_PLANNED}` are created after PR #49 is merged | same release |
 
-The course asks for a review by the **other** teammate: PR #46 and PR #48 were authored by `Kamonnatt23` and reviewed, approved and merged by `Piink7878`, which satisfies that rule.
+The course asks for a review by the **other** teammate: every pull request (#46, #48 and #49) was authored by `Kamonnatt23` and reviewed by `Piink7878`, which satisfies that rule; #46 and #48 were also approved and merged by `Piink7878`.
 
 **Provenance.** The Issue, PR, author, review and CI-run values in this section were supplied by the team from the GitHub pages; the author of this document could not open GitHub and has not independently verified them. The merge SHAs `c1d8689` and `6dd26d6` also appear in pasted `git log` output.
 
@@ -252,8 +252,8 @@ The course asks for a review by the **other** teammate: PR #46 and PR #48 were a
 | :-- | :-- |
 | Branch | `docs/deliverable-2-final` |
 | PR | **#49**, into `staging` |
-| PR author | `Piink7878` |
-| Review | Comments and change requests by `Piink7878` — the **same login as the author**, so for PR #49 the "other teammate" rule is not met on GitHub (documentation and tooling only; no product code) |
+| PR author | `Kamonnatt23` |
+| Review | `Piink7878` (requested changes; approval pending at the time of writing) |
 | CI (GitHub Actions) | **Passed** — run `47551679031`; reviewer reports backend 758/758, Sprint 2 integration 39/39, client 344/344 and a successful Docker build |
 | Note | This CI run belongs to the documentation PR. It must **not** be read as the CI run of the final Sprint 2 release candidate |
 
@@ -514,7 +514,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | GitHub Actions on PR #46 | Yes | Run 47528984171 passed |
 | GitHub Actions on PR #48 | Yes | Run 47546758736 passed |
 | GitHub Actions on PR #49 | Yes | Run 47551679031 passed; documentation PR, not the release candidate |
-| Teammate review | Yes for #46 and #48 | Authored by `Kamonnatt23`, approved by `Piink7878`. PR #49: author and reviewer are the same login |
+| Teammate review | Yes | PR #46, #48, #49 authored by `Kamonnatt23`, reviewed by `Piink7878`; #46 and #48 approved |
 | Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards by the team (CI backend 758/758 on PR #49 covers it) |
 | Candidate on `main` | **No** | Still requires the release PR |
 | Immutable tag | **No** | `v0.2.0-sprint2` not yet created |

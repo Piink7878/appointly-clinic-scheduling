@@ -73,13 +73,13 @@ AC_MAP = {  # AC -> (tests, result)
  "AC-F011-03": ("unit/policy.test.ts (replay comparison); integration/concurrency.test.ts", "PASS (unit + team run)"),
  "AC-F012-01": ("integration/booking.test.ts", "PASS (team run)"),
  "AC-F012-02": ("integration/booking.test.ts; gates/route-guards.test.ts (401)", "PASS (gate + team run)"),
- "AC-F013-01": ("integration/list-and-access.test.ts (scoping, filters, pagination, scope, invalid params)", "WRITTEN, NOT RUN (added after PR #46 review; team to run)"),
+ "AC-F013-01": ("integration/list-and-access.test.ts (scoping, filters, pagination, scope, invalid params)", "PASS (team run 21:07; added after PR #46 review)"),
  "AC-F013-02": ("integration/booking.test.ts; gates/route-guards.test.ts (limit=101, page=0 → 400)", "PASS (gate + team run)"),
  "AC-F014-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
  "AC-F014-02": ("integration/lifecycle.test.ts; unit/policy.test.ts", "PASS (unit + team run)"),
  "AC-F014-03": ("unit/policy.test.ts (exactly 24 h, 1 min less, admin reason); integration/lifecycle.test.ts", "PASS (unit + team run)"),
  "AC-F015-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
- "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts; integration/lifecycle.test.ts", "PASS (unit + gate + team run); unassigned-doctor 404: WRITTEN, NOT RUN (list-and-access.test.ts)"),
+ "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts; integration/lifecycle.test.ts", "PASS (unit + gate + team run); unassigned-doctor 404 PASS (list-and-access.test.ts, team run 21:07)"),
  "AC-F015-03": ("integration/lifecycle.test.ts (snapshot, NFR-014)", "PASS (team run)"),
  "AC-F016-01": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
  "AC-F016-02": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
@@ -221,7 +221,7 @@ Every acceptance criterion from the contracts is listed with the tests that cove
 
 {ac_table()}
 
-Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 29 integration tests executed by the team (29/29).
+Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 39 integration tests executed by the team (39/39; the first 29 on 5 Dec 19:5x–20:0x, the 10 added after the PR #46 review at 21:07).
 
 ## B4. Issue → branch → pull request → staging → release chains
 
@@ -311,7 +311,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | # | Feature / AC / defect | Owner | Depends on | Next action | Complete by |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | STS-S2-010…019 (29 integration tests) | both | — | **Done 5 Dec: 29/29 on the team's PostgreSQL 16.** Remaining: re-run in CI; Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
+| 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** Remaining: re-run in CI; Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
@@ -319,7 +319,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
-| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Written 5 Dec (`list-and-access.test.ts`), not yet run**: team runs them on PostgreSQL 16 and records the result | 6 Dec |
+| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** Remaining: confirm in CI | 6 Dec |
 | 10 | CHG-004 password reset decision | both | instructor | Approve or drop; if approved implement after #6 | 13 Dec |
 | 11 | TD-03 flaky rate-limit test, TD-04 release-PR rule | Benyapha | — | Make test deterministic with fake timers; add `Closes #id` to the template | 13 Dec |
 | 12 | NFR-009/010 timing tests (not yet written) | Kamonnat | #1 | Timed availability + list calls, record p95 | 13 Dec |
@@ -358,8 +358,8 @@ Result summary over the 110 rows:
 
 ## D3. Coverage gaps and honesty notes
 
-* The 29 Sprint 2 API+database tests were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
-* AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) but are **NOT RUN** until the team runs them on PostgreSQL.
+* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
+* AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) and were run by the team on PostgreSQL 16 at 21:07: **10/10 passed** (39/39 for the whole integration folder, `team-run-integration-39of39.txt`).
 * **Sprint 2 UI and Playwright E2E (STS-S2-020) are not built** and are not part of PR #46; they need a separate PR (C4 row 5, owner Kamonnat, proposed 10 Dec). Feature status above reflects backend only.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
 * NFR-019…022 and NFR-026 (UI) have no Sprint 2 UI and no E2E run.
@@ -420,7 +420,7 @@ Final run excerpt:
 * **Current state:** no executed test is known to be failing.
 * **Not run anywhere yet:** Playwright E2E; and the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
-* **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests. **Written, not run:** `list-and-access.test.ts` (AC-F013-01, AC-F015-02).
+* **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests. `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
 * **Not built:** booking UI, F-016, F-017 worker, CHG-004.
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
@@ -472,7 +472,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | :-- | :-- | :-- |
 | Contracts and AC written before code | Yes | `f965360` precedes all code |
 | Sprint 2 rules covered by executed tests | Yes | Slot engine, policy, validation, timezone, DB constraint, route gates |
-| Sprint 2 API behaviour verified on a database | **Yes, once** | 29/29 on the team's PostgreSQL 16, 5 Dec 2026; not yet reproduced in CI |
+| Sprint 2 API behaviour verified on a database | **Yes, once** | 39/39 on the team's PostgreSQL 16, 5 Dec 2026 (29 at first, 39 after the review additions); not yet reproduced in CI |
 | Candidate on `main`, tagged, deployed | **No** | Branch only |
 | CI green on the candidate | **Unknown** | No CI run exists |
 | Reviewed PRs with teammate approval | **No** | To be created |
@@ -506,6 +506,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | E-7 | `docs/evidence/deliverable-2/final-run.txt`, `build-and-client.txt`, `lint-full.txt` | Final build/test run |
 | E-11 | `docs/evidence/deliverable-2/team-run-sprint1-regression.txt` | Sprint 1 suite on the candidate: 574/575, the 1 failure and its cause |
 | E-10 | `docs/evidence/deliverable-2/team-run-integration-29of29.txt` | 29/29 API+DB tests on the team's machine, with the history of the 3 runs |
+| E-12 | `docs/evidence/deliverable-2/team-run-integration-39of39.txt` | 39/39 after adding `list-and-access.test.ts`, team machine 21:07 |
 | E-8 | `docs/deliverable-2/traceability-matrix.md` | Matrix source |
 | E-9 | `scripts/collect-deliverable-2-evidence.sh`, `docs/deliverable-2/RUN-ME.md` | What the team must run |
 """)
@@ -563,7 +564,7 @@ def cover(head_pages=None):
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
-<b>Executed and passing (output saved):</b> 119 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
+<b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
 <b>Not run anywhere:</b> Playwright E2E, and no GitHub Actions run exists for the candidate yet.<br>
 <b>Not built:</b> booking UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>

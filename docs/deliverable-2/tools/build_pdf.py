@@ -187,6 +187,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | DEF-S2-01 | Sprint 2 first real run (5 Dec) | F-009/F-010 | Major: availability and booking returned HTTP 500 — a string was passed to a `@db.Date` column | **Fixed** | candidate `b978502` | PASS: 29/29 team run |
 | DEF-S2-03 | Sprint 1 regression run (5 Dec) | F-001 guard test | Minor: Sprint 1 route-protection matrix did not list the 10 new Sprint 2 routes | **Fixed** (routes classified in `route-guards.test.ts`) | candidate `86c9ffc` | PASS: `route-guards.test.ts` 91/91, team run 5 Dec 20:13 |
 | DEF-S2-04 | PR #46 review (5 Dec) | F-019 | Minor: report range check `from + 366 < to` let a 367-day inclusive range through (AC-F019-02 allows at most 366) | **Fixed** (`reportRangeError`, limit `from + 365`) | candidate `cc036cf` | PASS: `reportRange.test.ts` 7/7; the 367-day case fails on the old rule (checked) |
+| DEF-S2-05 | PR #48 review (5 Dec) | F-010 UI | Major (UI): the booking page kept one Idempotency-Key when the patient chose another time, so a lost reply for time A followed by a request for time B could reach the server as one key with two payloads | **Fixed**: one key per exact request (a retry of the same time reuses its key; a different time gets a new key; changing service, doctor or date starts over) | see commit log of PR #48 | PASS: 2 new component tests (the key test fails on the old code, checked); Playwright re-run: TEAM TO COMPLETE |
 | DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
 | CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Approved by the team, 5 Dec 2026** (approver Benyapha Rattanakhunodom); instructor confirmation not recorded | — | Decision text in D1 |
@@ -392,7 +393,7 @@ Everything in this section was produced by running the command in the authoring 
 | Server type check and build | `npx tsc --noEmit`; `npx tsc --outDir …` | exit 0 |
 | Server lint | `npm run lint` (`eslint . && tsc -p tsconfig.lint.json`) | exit 0 |
 | Client type check | `npx tsc --noEmit` | exit 0 |
-| Client tests (Sprint 1 UI, regression) | `npx vitest run` | **322 / 322 passed** (10 files) |
+| Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **338 / 338 passed** (11 files; 321 Sprint 1 + 17 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
 | CI (GitHub Actions) on the candidate | — | {tbc("TEAM TO COMPLETE: run URL and conclusion")} |
 
@@ -566,7 +567,7 @@ def cover(head_pages=None):
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
-<b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
+<b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 338 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
 <b>Playwright E2E:</b> 13/13 on the team machine. <b>Not run anywhere:</b> GitHub Actions for the UI branch.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>

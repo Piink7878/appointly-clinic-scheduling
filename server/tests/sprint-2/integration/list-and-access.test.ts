@@ -1,6 +1,6 @@
 // AC-F013-01 (list scoping, filters, pagination, scope) and AC-F015-02 (unassigned doctor -> 404).
-// Added after the PR #46 review. STATUS: written, NOT RUN in the authoring sandbox (no Prisma engine);
-// the team must run it on PostgreSQL 16: npx vitest run tests/sprint-2/integration/list-and-access.test.ts
+// Added after the PR #46 review. STATUS: run by the team on PostgreSQL 16, 5 Dec 2026 21:07: 10/10 passed
+// (39/39 for the whole integration folder). Command: npx vitest run tests/sprint-2/integration
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/shared/database';
 import { app, at, createFixture, destroyFixture, futureDate, key, login, request, type Fixture } from './fixtures';

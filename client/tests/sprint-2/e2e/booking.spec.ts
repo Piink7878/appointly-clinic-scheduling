@@ -7,8 +7,10 @@
 // Real browser -> real API -> real PostgreSQL. The journey creates its own doctor, service,
 // schedule and patient (it does not depend on Sprint 1 data) and removes them in `afterAll`,
 // which Playwright runs even when a test fails, so the suite can be re-run.
-// STATUS: written, NOT RUN until the team runs it (see client/tests/sprint-1/e2e/README.md
-// for the environment; DATABASE_URL must point at a database whose name ends in "_test").
+// STATUS: run by the team on Windows + PostgreSQL 16, 5 Dec 2026 22:36: 13/13 passed with the Sprint 1
+// journeys (evidence: docs/evidence/deliverable-2/team-run-e2e-13of13.txt). See
+// client/tests/sprint-1/e2e/README.md for the environment; DATABASE_URL must point at a database
+// whose name ends in "_test".
 // ==============================================================================
 
 import { test, expect } from '@playwright/test';

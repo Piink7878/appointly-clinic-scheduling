@@ -1,4 +1,4 @@
-// Shared fixtures for Sprint 2 API+DB integration tests. NOT RUN in the authoring sandbox (no Prisma engine):
+// Shared fixtures for Sprint 2 API+DB integration tests. Run by the team on PostgreSQL 16, 5 Dec 2026 (39/39); not runnable in the authoring sandbox (no Prisma engine):
 // they run in CI / on a developer machine with PostgreSQL 16 (see docs/evidence/deliverable-2/RUN-ME.md).
 import request from 'supertest';
 import { app } from '../../../src/app';

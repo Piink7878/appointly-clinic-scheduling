@@ -3,9 +3,12 @@
 // ==============================================================================
 // Reference: Sprint 2 Contracts F-009 (availability) and F-010 (booking), STS-S2-020.
 // Flow: choose a service -> choose a doctor who provides it -> choose a date -> choose a
-// time -> confirm. POST /appointments carries an Idempotency-Key that is reused for a
-// retry of the same choice and renewed when the choice changes. A 409 SLOT_UNAVAILABLE
-// (someone else took the time) reloads the times and asks for another one.
+// time -> confirm. POST /appointments carries an Idempotency-Key. The key belongs to one exact
+// request (service, doctor, date and time): a retry of the same time reuses its key, so a
+// request whose answer was lost can never book twice; choosing a different time uses a
+// different key, so the server never sees one key with two different payloads. Changing the
+// service, doctor or date starts over. A 409 SLOT_UNAVAILABLE (someone else took the time)
+// reloads the times and asks for another one.
 // ==============================================================================
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -46,7 +49,16 @@ export const BookingPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const keyRef = useRef<string>(newIdempotencyKey());
+  // One Idempotency-Key per slot start for the current service/doctor/date (see header).
+  const keysRef = useRef<Map<string, string>>(new Map());
+  const keyFor = (slotStart: string): string => {
+    let key = keysRef.current.get(slotStart);
+    if (!key) {
+      key = newIdempotencyKey();
+      keysRef.current.set(slotStart, key);
+    }
+    return key;
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,11 +78,11 @@ export const BookingPage: React.FC = () => {
     return () => controller.abort();
   }, [serviceId]);
 
-  // A different choice is a different booking attempt: renew the idempotency key.
+  // A different service, doctor or date is a different request: forget every key.
   const resetAttempt = () => {
     setSlot(null);
     setError(null);
-    keyRef.current = newIdempotencyKey();
+    keysRef.current.clear();
   };
 
   const canPickTime = Boolean(serviceId && doctorId && date);
@@ -81,13 +93,13 @@ export const BookingPage: React.FC = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      await createAppointment({ serviceId, doctorId, startDatetime: slot.startDatetime }, keyRef.current);
+      await createAppointment({ serviceId, doctorId, startDatetime: slot.startDatetime }, keyFor(slot.startDatetime));
       navigate('/patient/appointments', { state: { booked: true } });
     } catch (err) {
       setError(bookingErrorMessage(err));
       if (err instanceof ApiClientError && err.code === 'SLOT_UNAVAILABLE') {
         setSlot(null);
-        keyRef.current = newIdempotencyKey();
+        keysRef.current.delete(slot.startDatetime); // that attempt is settled (rejected); a later try is a new request
         setReloadKey((k) => k + 1);
       }
       setIsSubmitting(false);

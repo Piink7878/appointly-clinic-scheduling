@@ -26,7 +26,7 @@ vi.mock('../../src/modules/services/api', () => ({ listServices: vi.fn() }));
 vi.mock('../../src/modules/doctors/api', () => ({ listDoctors: vi.fn() }));
 vi.mock('../../src/modules/settings/api', () => ({ getPublicSettings: vi.fn() }));
 
-import { getAvailability, createAppointment, listAppointments, cancelAppointment, rescheduleAppointment } from '../../src/modules/appointments/api';
+import { getAvailability, createAppointment, listAppointments, cancelAppointment, rescheduleAppointment, newIdempotencyKey } from '../../src/modules/appointments/api';
 import { listServices } from '../../src/modules/services/api';
 import { listDoctors } from '../../src/modules/doctors/api';
 import { getPublicSettings } from '../../src/modules/settings/api';
@@ -63,6 +63,7 @@ const renderList = (state?: unknown) =>
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.mocked(newIdempotencyKey).mockImplementation(() => 'test-idempotency-key-1');
   vi.mocked(listServices).mockResolvedValue([
     { serviceId: 's-1', serviceName: 'General Consultation', description: null, durationMinutes: 30, serviceStatus: 'ACTIVE' },
     { serviceId: 's-2', serviceName: 'Old Service', description: null, durationMinutes: 30, serviceStatus: 'INACTIVE' },
@@ -114,6 +115,55 @@ describe('BookingPage (F-009, F-010)', () => {
       )
     );
     expect(await screen.findByRole('heading', { name: 'Appointments landing' })).toBeDefined();
+  });
+
+  it('uses a different Idempotency-Key for a different slot, and the same key when the same slot is retried', async () => {
+    let n = 0;
+    vi.mocked(newIdempotencyKey).mockImplementation(() => `key-${++n}-abcdefgh`);
+    // Every attempt fails with an unknown outcome (network error): the request may have reached the server.
+    vi.mocked(createAppointment).mockRejectedValue(new Error('Network error'));
+    renderBooking();
+    await chooseServiceDoctorDate();
+    const book = () => fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: '09:00' }));
+    book();
+    await waitFor(() => expect(createAppointment).toHaveBeenCalledTimes(1));
+    await screen.findByText('Network error');
+
+    // Slot B: a different payload must never reuse A's key.
+    fireEvent.click(screen.getByRole('button', { name: '09:30' }));
+    book();
+    await waitFor(() => expect(createAppointment).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Confirm booking' }) as HTMLButtonElement).disabled).toBe(false));
+
+    // Retry slot A: the key of the first A attempt is reused.
+    fireEvent.click(screen.getByRole('button', { name: '09:00' }));
+    book();
+    await waitFor(() => expect(createAppointment).toHaveBeenCalledTimes(3));
+
+    const calls = vi.mocked(createAppointment).mock.calls;
+    expect(calls[0][0].startDatetime).toBe('2030-01-10T09:00:00+07:00');
+    expect(calls[1][0].startDatetime).toBe('2030-01-10T09:30:00+07:00');
+    expect(calls[1][1]).not.toBe(calls[0][1]);
+    expect(calls[2][0].startDatetime).toBe(calls[0][0].startDatetime);
+    expect(calls[2][1]).toBe(calls[0][1]);
+  });
+
+  it('starts over with new keys when the date changes', async () => {
+    let n = 0;
+    vi.mocked(newIdempotencyKey).mockImplementation(() => `key-${++n}-abcdefgh`);
+    vi.mocked(createAppointment).mockRejectedValue(new Error('Network error'));
+    renderBooking();
+    await chooseServiceDoctorDate();
+    fireEvent.click(await screen.findByRole('button', { name: '09:00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await screen.findByText('Network error');
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2030-01-11' } });
+    fireEvent.click(await screen.findByRole('button', { name: '09:00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+    await waitFor(() => expect(createAppointment).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(createAppointment).mock.calls[1][1]).not.toBe(vi.mocked(createAppointment).mock.calls[0][1]);
   });
 
   it('shows a clear message and reloads the times when the slot was just taken (409)', async () => {

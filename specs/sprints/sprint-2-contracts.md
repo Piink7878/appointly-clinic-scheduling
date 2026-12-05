@@ -176,6 +176,7 @@
 | STS-S2-018 | API+DB | AC-F001-05..08 | Register, duplicate, weak pw, change pw | As in AC | `…/account.test.ts` |
 | STS-S2-019 | API+DB | AC-F002-04, AC-F002-05 | Admin toggles patient | Login blocked/restored, audit | `…/patient-status.test.ts` |
 | STS-S2-020 | E2E (Playwright) | NFR-019, NFR-021 | Patient books through the UI and reloads | Appointment persisted and shown | `client/tests/sprint-2/e2e/booking.spec.ts` |
+| STS-S2-021 | API gate (no DB) | AC-F010-03, AC-F012-02, AC-F015-02, AC-F002-05, AC-F018-02, AC-F019-02, NFR-002, NFR-025 | Anonymous / wrong-role / tampered-token calls and malformed bodies against Sprint 2–3 routes through the real Express app (database module stubbed) | `401`, `403`, `400` before any query | `tests/sprint-2/gates/route-guards.test.ts` |
 
 ---
 
@@ -203,3 +204,4 @@
 | R6 | Not specified: may a doctor mark an appointment COMPLETED before it starts? | **Allowed** (BR-032 has no time condition); a first draft added an `APPOINTMENT_NOT_STARTED` rule, which was removed again because the SRS does not require it | Contract/SRS are the baseline; the code must not invent rules |
 | R7 | STS-S2-020 Playwright E2E | **Not written, not run** | No browser UI for booking exists yet; see Deliverable 2 Part C remaining-work plan |
 | R8 | DoD item 5 (Issue → branch → teammate-reviewed PR → CI → tag) | Cannot be produced by the authoring sandbox (no GitHub access); the chain is left as a clearly marked **TEAM TO COMPLETE** table in the deliverable | An invented PR number would be fabricated evidence |
+| R9 | STS-S2-021 did not exist in v0.1 | Added after implementation: 22 gate tests (401/403/400) that run without PostgreSQL | Gives an *executed* access-restriction proof in an environment where Prisma engines cannot be downloaded; ownership (`404`) still needs the database and stays in `booking.test.ts` (not run) |

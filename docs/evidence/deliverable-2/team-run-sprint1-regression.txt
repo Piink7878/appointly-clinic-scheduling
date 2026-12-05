@@ -20,8 +20,15 @@
  Meaning: the Sprint 1 guard test works as designed — a new endpoint cannot ship until its allowed roles are
  declared. The 10 new Sprint 2 routes were not yet in its table. This is a Sprint 2 omission (DEF-S2-03), not a
  Sprint 1 defect. Fix: the 10 routes were classified in the test (see the fix commit after 258e41a).
- The fix has NOT yet been re-run on the team machine at the time this file was written.
+ Fix commit: 86c9ffc.
 
  Notes on tests that print errors but PASS (expected negative cases): duplicate doctor-service assignment (409),
  concurrent schedule exception (one 409), CHECK constraint 23514 for interval 7, health/readiness failure paths.
  The timing-sensitive login rate-limit suite (TD-03) passed in this run (7/7).
+
+# Re-run after the fix (same machine, 2026-12-05 20:13:20 local), file only:
+#   npx vitest run tests/sprint-1/integration/route-guards.test.ts
+#   Test Files  1 passed (1)
+#        Tests  91 passed (91)
+#   Duration  3.18s
+# The other 25 files were not re-run after the fix; the fix changed only that test file.

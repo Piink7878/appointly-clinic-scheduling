@@ -408,12 +408,11 @@ Final run excerpt:
 
 ## E4. Disclosure: failed, skipped and unrun work
 
-* **Failed tests, found and fixed:**
-  1. First real run of the API+database tests (5 Dec, 19:52): **17 of 29 failed and 4 did not start** — HTTP 500 on availability and booking. Cause: the availability query passed the string `"2026-12-15"` to a `@db.Date` column and Prisma rejects strings. **A real product defect (DEF-S2-01), invisible to the unit tests**, fixed in `b978502`.
-  2. Second run (19:58): 28 passed, **1 failed** (AC-F008-04, 409 instead of 201). Cause: test-order dependency — AC-F008-02 left a BREAK on the same date and the Sprint 1 rule (DEF-AP-02) correctly refused a second exception that day. A defect in the test, not the product; fixed in `56df50f`.
-  3. Third run (20:00): **29 / 29 passed**.
-  4. Earlier, in the authoring environment: a SQL test syntax error and one unit expectation for the 45-minute shift were fixed; a Prisma dummy-engine rejection during the first gate-test run was removed by stubbing the database module in that file.
-  No executed test is failing in the final runs.
+* **Failed run 1 (5 Dec, 19:52, team machine):** First real run of the API+database tests: **17 of 29 failed and 4 did not start** — HTTP 500 on availability and booking. Cause: the availability query passed the string `"2026-12-15"` to a `@db.Date` column and Prisma rejects strings. **A real product defect (DEF-S2-01), invisible to the unit tests**, fixed in `b978502`.
+* **Failed run 2 (19:58):** 28 passed, **1 failed** (AC-F008-04, 409 instead of 201). Cause: test-order dependency — AC-F008-02 left a BREAK on the same date and the Sprint 1 rule (DEF-AP-02) correctly refused a second exception that day. A defect in the test, not the product; fixed in `56df50f`.
+* **Run 3 (20:00):** **29 / 29 passed**.
+* **Earlier, in the authoring environment:** a SQL test syntax error and one unit expectation for the 45-minute shift were fixed; a Prisma dummy-engine rejection during the first gate-test run was removed by stubbing the database module in that file.
+* **Current state:** no executed test is failing.
 * **Not run anywhere yet:** the ~438 Sprint 1 database integration tests and Playwright E2E. (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests, AC-F013-01 test.

@@ -317,7 +317,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | # | Feature / AC / defect | Owner | Depends on | Next action | Complete by |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** Remaining: re-run in CI; Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
+| 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** CI: reviewer reports 39/39 on PR #49 (run URL TEAM TO COMPLETE). Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
@@ -325,7 +325,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
-| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** Remaining: confirm in CI | 6 Dec |
+| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** CI: reviewer reports 39/39 on PR #49 (run URL TEAM TO COMPLETE) | 6 Dec |
 | 10 | CHG-004 password reset | Benyapha | #6 | **Approved by the team 5 Dec 2026**; implement after #6 (Sprint 3). Optional: ask the instructor to confirm | 13 Dec |
 | 11 | TD-03 flaky rate-limit test, TD-04 release-PR rule | Benyapha | — | Make test deterministic with fake timers; add `Closes #id` to the template | 13 Dec |
 | 12 | NFR-009/010 timing tests (not yet written) | Kamonnat | #1 | Timed availability + list calls, record p95 | 13 Dec |
@@ -364,7 +364,7 @@ Result summary over the 110 rows:
 
 ## D3. Coverage gaps and honesty notes
 
-* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
+* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run. The suite later grew to 39 (same machine, 21:07). **GitHub Actions on PR #49** now also shows the backend suite and the Sprint 2 integration tests green: the reviewer reports **758 / 758 backend tests** and **39 / 39 Sprint 2 integration tests** (reviewer's report of the check on that PR; this author has not opened the run itself and the run URL is {tbc("TEAM TO COMPLETE: run URL")}). The two sources are kept apart in this document: *team machine* = Windows + PostgreSQL 16, output saved as evidence files; *GitHub Actions* = reviewer-reported, no saved log.
 * AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) and were run by the team on PostgreSQL 16 at 21:07: **10/10 passed** (39/39 for the whole integration folder, `team-run-integration-39of39.txt`).
 * **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in the follow-up branch `feat/sprint-2-booking-ui` and passed in the team run of 22:36 (13/13); they count as delivered only after that PR is reviewed and merged (PR number: TEAM TO COMPLETE). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
@@ -400,7 +400,8 @@ Everything in this section was produced by running the command in the authoring 
 | Client type check | `npx tsc --noEmit` | exit 0 |
 | Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **344 / 344 passed** (11 files; 321 Sprint 1 + 23 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
-| CI (GitHub Actions) on the candidate | — | PR #46 and PR #48 pages show the check passed (reviewer also reports TypeScript, build, Docker build and client tests green); {tbc("TEAM TO COMPLETE: run URLs")} |
+| CI (GitHub Actions) — PR #46 and PR #48 | — | PR pages show the check passed (reviewer also reports TypeScript, build, Docker build and client tests green); {tbc("TEAM TO COMPLETE: run URLs")} |
+| CI (GitHub Actions) — PR #49 (docs and tooling only) | — | **Reviewer-reported:** backend **758 / 758** and Sprint 2 integration **39 / 39** passed; not seen by this author, no saved log; {tbc("TEAM TO COMPLETE: run URL")} |
 
 Final run excerpt:
 {code(chr(10).join(l for l in read("docs/evidence/deliverable-2/final-run.txt").split(chr(10)) if l.startswith((" ✓", " Test Files", "      Tests", "commit", "date", "node", "exit")))[:2500])}
@@ -426,6 +427,7 @@ Final run excerpt:
 * **Current state:** no executed test is known to be failing.
 * **Failed run 6 (22:34, Playwright, team machine):** 12 of 13 passed; the cancel journey expected the cancelled row to vanish from Upcoming, but the API lists by start time and the row stays marked CANCELLED. Test expectation corrected, component test added. **Run 7 (22:36): 13 / 13 passed.**
 * **CI on PR #48:** the reviewer reports GitHub Actions green (TypeScript, production build, Docker build, client tests); the run URL is TEAM TO COMPLETE and this author has not seen the run itself.
+* **CI on PR #49:** the reviewer reports GitHub Actions green with 758/758 backend tests and 39/39 Sprint 2 integration tests. This is the first CI evidence for the integration tests and it agrees with the team-machine run (39/39). Run URL: TEAM TO COMPLETE. PR #49 changes only documentation and the generator scripts, so that run tests the code as merged, not new behaviour. CI does not run `build_pdf.py` or `build_docx.py`; the `.docx` was generated and opened (rendered to PDF with LibreOffice) by the author, not tested in CI.
 * **Not run anywhere yet:** the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S3-004/005/006, timing tests. (STS-S2-020, the booking E2E, is written and passed 13/13 in the team run.) `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
@@ -480,12 +482,12 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | :-- | :-- | :-- |
 | Contracts and AC written before code | Yes | `f965360` precedes all code |
 | Sprint 2 rules covered by executed tests | Yes | Slot engine, policy, validation, timezone, DB constraint, route gates |
-| Sprint 2 API behaviour verified on a database | **Yes, once** | 39/39 on the team's PostgreSQL 16, 5 Dec 2026 (29 at first, 39 after the review additions); not yet reproduced in CI |
-| Candidate on `main`, tagged, deployed | **No** | Branch only |
-| CI green on the candidate | **Unknown** | No CI run exists |
-| Reviewed PRs with teammate approval | **No** | To be created |
+| Sprint 2 API behaviour verified on a database | **Yes, once** | 39/39 on the team's PostgreSQL 16, 5 Dec 2026 (29 at first, 39 after the review additions); CI (PR #49, reviewer-reported): 39/39 and 758/758 backend tests, no saved log |
+| Candidate on `main`, tagged, deployed | **No** | Merged into `staging` (PR #46, #48, #49); not on `main`, not tagged, not deployed |
+| CI green on the candidate | **Reported, not verified by the author** | Reviewer reports green on PR #49 (758/758 backend, 39/39 Sprint 2 integration); run URL missing; the release PR into `main` has no CI run yet |
+| Reviewed PRs with teammate approval | **Yes for #46 and #48; #49 reviewed** | See B4; links to the approving reviews are TEAM TO COMPLETE |
 | Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards |
-| UI for booking | **On a branch** | Built and E2E-tested on `feat/sprint-2-booking-ui` (13/13); PR not yet merged |
+| UI for booking | **Yes, in `staging`** | Built and E2E-tested (13/13, team machine); merged by PR #48 (`6dd26d6`) |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
 **Verdict: not release-ready.** The code is a coherent candidate and its pure rules and database constraint are verified, but it must not be called a release until the integration tests, CI, review and deployment in the plan below have produced evidence.
@@ -575,7 +577,7 @@ def cover(head_pages=None):
 <div class="banner"><b>Status of this document — read first.</b><br>
 <b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 344 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
-<b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI on PR #48:</b> reported green by the reviewer; run URL TEAM TO COMPLETE.<br>
+<b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI (GitHub Actions):</b> reported green by the reviewer on PR #48 and PR #49 (PR #49: backend 758/758, Sprint 2 integration 39/39); the author has not seen the runs and the URLs are TEAM TO COMPLETE.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
 <b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>

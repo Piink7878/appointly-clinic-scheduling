@@ -22,10 +22,13 @@ describe('Appointments: availability, booking, ownership (F-009, F-010, F-012, F
     expect(res.body.data.slots[0].localTime).toBe('09:00');
   });
 
-  it('AC-F009-04: an inactive service is not bookable (422)', async () => {
+  it('AC-F009-04: an inactive service gives bookable=false and no slots; a malformed date is 400; an unknown doctor is 404', async () => {
     const res = await request(app).get(`/api/v1/doctors/${f.doctorId}/availability`).query({ serviceId: f.inactiveServiceId, date: day }).set('Cookie', pa);
-    expect(res.status).toBe(422);
-    expect(res.body.error.code).toBe('SERVICE_NOT_BOOKABLE');
+    expect(res.status).toBe(200);
+    expect(res.body.data.bookable).toBe(false);
+    expect(res.body.data.slots).toEqual([]);
+    expect((await request(app).get(`/api/v1/doctors/${f.doctorId}/availability`).query({ serviceId: f.serviceId, date: '2026-02-30' }).set('Cookie', pa)).status).toBe(400);
+    expect((await request(app).get('/api/v1/doctors/00000000-0000-0000-0000-000000000000/availability').query({ serviceId: f.serviceId, date: day }).set('Cookie', pa)).status).toBe(404);
   });
 
   it('AC-F010-01: a patient books a slot; row persisted with snapshots and a CREATED history entry', async () => {
@@ -44,10 +47,10 @@ describe('Appointments: availability, booking, ownership (F-009, F-010, F-012, F
     expect(res.body.error.code).toBe('SLOT_UNAVAILABLE');
   });
 
-  it('AC-F010-02: a past time is rejected with 422 SLOT_IN_PAST', async () => {
+  it('AC-F010-02: a past time is rejected with 422 PAST_APPOINTMENT', async () => {
     const res = await book(pa, await at(await futureDate(-3), '09:00'));
     expect(res.status).toBe(422);
-    expect(res.body.error.code).toBe('SLOT_IN_PAST');
+    expect(res.body.error.code).toBe('PAST_APPOINTMENT');
   });
 
   it('AC-F010-03: an off-grid start (09:07) is rejected with 422 INVALID_SLOT', async () => {
@@ -56,10 +59,16 @@ describe('Appointments: availability, booking, ownership (F-009, F-010, F-012, F
     expect(res.body.error.code).toBe('INVALID_SLOT');
   });
 
-  it('missing Idempotency-Key is 400', async () => {
-    const res = await request(app).post('/api/v1/appointments').set('Cookie', pa).send({ serviceId: f.serviceId, doctorId: f.doctorId, startDatetime: await at(day, '10:00') });
-    expect(res.status).toBe(400);
-    expect(res.body.error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
+  it('the Idempotency-Key header is optional, but a malformed one is 400', async () => {
+    const ok = await request(app).post('/api/v1/appointments').set('Cookie', pa).send({ serviceId: f.serviceId, doctorId: f.doctorId, startDatetime: await at(day, '10:00') });
+    expect(ok.status).toBe(201);
+    const bad = await book(pa, await at(day, '10:15'), {}, 'short');
+    expect(bad.status).toBe(400);
+  });
+
+  it('AC-F010-02: an inactive service is rejected with 422 and no row is written', async () => {
+    const inactive = await request(app).post('/api/v1/appointments').set('Cookie', pa).set('Idempotency-Key', key()).send({ serviceId: f.inactiveServiceId, doctorId: f.doctorId, startDatetime: await at(day, '16:00') });
+    expect(inactive.status).toBe(422); expect(inactive.body.error.code).toBe('INACTIVE_SERVICE');
   });
 
   it('role matrix (access restriction): a doctor cannot book (403) and an anonymous caller gets 401', async () => {

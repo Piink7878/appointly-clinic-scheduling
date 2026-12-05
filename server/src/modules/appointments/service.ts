@@ -6,6 +6,7 @@
 // database GiST exclusion constraint `no_overlapping_confirmed_appointments` is the final guard.
 // ==============================================================================
 
+import { randomUUID } from 'node:crypto';
 import { Prisma, type Appointment } from '@prisma/client';
 import { prisma } from '../../shared/database';
 import { AppError } from '../../shared/middleware/errorHandler';
@@ -24,7 +25,7 @@ type Tx = Prisma.TransactionClient;
 interface ClinicPolicy { timezone: string; intervalMinutes: number; cutoffHours: number }
 
 const REJECTION_ERRORS: Record<StartRejection, () => AppError> = {
-  PAST: () => AppError.unprocessable('The requested start time is in the past.', 'SLOT_IN_PAST'),
+  PAST: () => AppError.unprocessable('The requested start time is in the past.', 'PAST_APPOINTMENT'),
   NOT_A_CANDIDATE: () => AppError.unprocessable('The requested start time is not an offered slot for this doctor.', 'INVALID_SLOT'),
   BLOCKED_BY_SCHEDULE: () => AppError.unprocessable('The doctor is unavailable at the requested time.', 'DOCTOR_UNAVAILABLE'),
   BOOKED: () => AppError.conflict('The requested time slot is no longer available.', 'SLOT_UNAVAILABLE'),
@@ -32,7 +33,7 @@ const REJECTION_ERRORS: Record<StartRejection, () => AppError> = {
 
 const appointmentInclude = {
   doctor: { select: { doctorId: true, fullName: true, specialization: true } },
-  patient: { select: { patientId: true, fullName: true } },
+  patient: { select: { patientId: true, fullName: true, phoneNumber: true } },
 } satisfies Prisma.AppointmentInclude;
 
 export class AppointmentService {
@@ -79,18 +80,33 @@ export class AppointmentService {
     };
   }
 
+  /**
+   * Resolves the doctor/service pair. Unknown ids are 404 (DOCTOR_NOT_FOUND / SERVICE_NOT_FOUND); a pair that exists but
+   * cannot be booked carries a `problem` so booking can answer 422 and availability can answer bookable=false (AC-F009-04).
+   */
+  private async resolveBookingTarget(tx: Tx | typeof prisma, doctorId: string, serviceId: string) {
+    const doctor = isValidUuid(doctorId) ? await tx.doctor.findUnique({ where: { doctorId }, include: { user: true } }) : null;
+    if (!doctor) throw AppError.notFound('Doctor not found.', 'DOCTOR_NOT_FOUND');
+    const service = isValidUuid(serviceId) ? await tx.medicalService.findUnique({ where: { serviceId } }) : null;
+    if (!service) throw AppError.notFound('Service not found.', 'SERVICE_NOT_FOUND');
+    let problem: 'INACTIVE_DOCTOR' | 'INACTIVE_SERVICE' | 'DOCTOR_NOT_ASSIGNED' | null = null;
+    if (doctor.profileStatus !== 'ACTIVE' || doctor.user.accountStatus !== 'ACTIVE') problem = 'INACTIVE_DOCTOR';
+    else if (service.serviceStatus !== 'ACTIVE') problem = 'INACTIVE_SERVICE';
+    else if (!(await tx.doctorService.findUnique({ where: { doctorId_serviceId: { doctorId, serviceId } } }))) problem = 'DOCTOR_NOT_ASSIGNED';
+    return { doctor, service, problem };
+  }
+
   private async loadBookableDoctorAndService(tx: Tx | typeof prisma, doctorId: string, serviceId: string) {
-    const doctor = await tx.doctor.findUnique({ where: { doctorId }, include: { user: true } });
-    if (!doctor || doctor.profileStatus !== 'ACTIVE' || doctor.user.accountStatus !== 'ACTIVE') {
-      throw AppError.unprocessable('The selected doctor is not available for booking.', 'DOCTOR_NOT_BOOKABLE');
+    const target = await this.resolveBookingTarget(tx, doctorId, serviceId);
+    if (target.problem) {
+      const messages = {
+        INACTIVE_DOCTOR: 'The selected doctor is not active.',
+        INACTIVE_SERVICE: 'The selected service is not active.',
+        DOCTOR_NOT_ASSIGNED: 'This doctor does not provide the selected service.',
+      } as const;
+      throw AppError.unprocessable(messages[target.problem], target.problem);
     }
-    const service = await tx.medicalService.findUnique({ where: { serviceId } });
-    if (!service || service.serviceStatus !== 'ACTIVE') {
-      throw AppError.unprocessable('The selected service is not available for booking.', 'SERVICE_NOT_BOOKABLE');
-    }
-    const link = await tx.doctorService.findUnique({ where: { doctorId_serviceId: { doctorId, serviceId } } });
-    if (!link) throw AppError.unprocessable('This doctor does not provide the selected service.', 'DOCTOR_SERVICE_MISMATCH');
-    return { doctor, service };
+    return target;
   }
 
   /** Re-checks the full rule set at the instant of writing (SDS 1.5: the backend is the authority). */
@@ -145,22 +161,26 @@ export class AppointmentService {
   // F-009 availability
   // --------------------------------------------------------------------------
   async getAvailability(doctorId: string, query: AvailabilityQueryInput, now = new Date()) {
-    if (!isValidUuid(doctorId)) throw AppError.notFound('Doctor profile not found.', 'DOCTOR_NOT_FOUND');
-    const { doctor, service } = await this.loadBookableDoctorAndService(prisma, doctorId, query.serviceId);
+    const { doctor, service, problem } = await this.resolveBookingTarget(prisma, doctorId, query.serviceId);
     const policy = await this.loadClinicPolicy(prisma);
-    const params = await this.loadAvailability(prisma, doctor.doctorId, query.date, policy, service.durationMinutes, now);
-    const slots = computeAvailableSlots(params);
-    return {
-      doctorId, serviceId: service.serviceId, date: query.date, timezone: policy.timezone,
+    const base = {
+      doctorId: doctor.doctorId, serviceId: service.serviceId, date: query.date, timezone: policy.timezone,
       durationMinutes: service.durationMinutes, intervalMinutes: policy.intervalMinutes,
-      slots: slots.map((s) => ({ start: s.start.toISOString(), end: s.end.toISOString(), localTime: s.localTime })),
+    };
+    if (problem) return { ...base, bookable: false, slots: [] };
+    const params = await this.loadAvailability(prisma, doctor.doctorId, query.date, policy, service.durationMinutes, now);
+    return {
+      ...base, bookable: true,
+      slots: computeAvailableSlots(params).map((s) => ({ startDatetime: s.start.toISOString(), endDatetime: s.end.toISOString(), localTime: s.localTime })),
     };
   }
 
   // --------------------------------------------------------------------------
   // F-010 create (idempotent)
   // --------------------------------------------------------------------------
-  async create(actor: AuthUserPayload, input: CreateAppointmentInput, idempotencyKey: string, now = new Date()) {
+  async create(actor: AuthUserPayload, input: CreateAppointmentInput, providedKey: string | undefined, now = new Date()) {
+    // The header is optional (S2-F011): without it every request is a distinct booking attempt.
+    const idempotencyKey = providedKey ?? `auto-${randomUUID()}`;
     const policy = await this.loadClinicPolicy(prisma);
     const patientId = await this.resolvePatientId(prisma, actor, input.patientId);
 
@@ -261,17 +281,14 @@ export class AppointmentService {
     });
   }
 
-  /** F-014 (doctor, own appointments) and F-015 (admin, any): mark COMPLETED or NO_SHOW once the appointment has started. */
-  async updateStatus(actor: AuthUserPayload, appointmentId: string, input: UpdateAppointmentStatusInput, now = new Date()) {
+  /** F-015: the assigned doctor or an admin marks a CONFIRMED appointment COMPLETED or NO_SHOW (BR-030, BR-032). */
+  async updateStatus(actor: AuthUserPayload, appointmentId: string, input: UpdateAppointmentStatusInput) {
     if (actor.role === 'PATIENT') throw AppError.forbidden('Patients cannot update appointment status.', 'FORBIDDEN');
     return prisma.$transaction(async (tx) => {
       const current = await this.loadVisible(tx, appointmentId, actor);
       await this.lockDoctorCalendar(tx, current.doctorId);
       const fresh = await tx.appointment.findUniqueOrThrow({ where: { appointmentId } });
       assertStatusUpdateAllowed(fresh.status, input.status);
-      if (fresh.startDatetime.getTime() > now.getTime()) {
-        throw AppError.unprocessable('An appointment that has not started cannot be marked COMPLETED or NO_SHOW.', 'APPOINTMENT_NOT_STARTED');
-      }
       const updated = await tx.appointment.update({ where: { appointmentId }, data: { status: input.status }, include: appointmentInclude });
       await this.recordHistory(tx, {
         appointmentId, action: 'STATUS_UPDATED', actorUserId: actor.userId, actorRole: actor.role, fromStatus: 'CONFIRMED', toStatus: input.status,
@@ -287,12 +304,15 @@ export class AppointmentService {
     return this.present(await this.loadVisible(prisma, appointmentId, actor));
   }
 
+  /** Owner and assigned doctor see the trail; `changedBy` and `overrideReason` are administrator-only (AC-F015-03). */
   async getHistory(actor: AuthUserPayload, appointmentId: string) {
     await this.loadVisible(prisma, appointmentId, actor);
-    return prisma.appointmentHistory.findMany({
-      where: { appointmentId }, orderBy: { createdAt: 'asc' },
-      select: { historyId: true, action: true, actorRole: true, fromStatus: true, toStatus: true, oldStart: true, newStart: true, reason: true, createdAt: true },
-    });
+    const rows = await prisma.appointmentHistory.findMany({ where: { appointmentId }, orderBy: { createdAt: 'asc' } });
+    return rows.map((h) => ({
+      historyId: h.historyId, actionType: h.action, previousStatus: h.fromStatus, newStatus: h.toStatus,
+      previousStartDatetime: h.oldStart, newStartDatetime: h.newStart, changedAt: h.createdAt,
+      ...(actor.role === 'ADMIN' ? { changedBy: h.actorUserId, changedByRole: h.actorRole, overrideReason: h.reason } : {}),
+    }));
   }
 
   async list(actor: AuthUserPayload, q: ListAppointmentsQueryInput, now = new Date()) {

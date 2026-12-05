@@ -141,7 +141,8 @@ export class ScheduleService {
             details: {
               reason: adminOverrideReason || 'ADMIN_SCHEDULE_UPDATE',
               shiftsCount: shifts.length,
-              acknowledgedConflictAppointmentIds: affectedAppointmentIds,
+              conflictOverride: affectedAppointmentIds.length > 0,
+              affectedAppointmentIds,
             },
           },
         });
@@ -237,7 +238,8 @@ export class ScheduleService {
                     exceptionDate: dateStr,
                     exceptionType: input.exceptionType,
                     reason: input.reason || null,
-                    acknowledgedConflictAppointmentIds: affectedAppointmentIds,
+                    conflictOverride: affectedAppointmentIds.length > 0,
+              affectedAppointmentIds,
                   },
                 },
               });
@@ -361,7 +363,7 @@ export class ScheduleService {
             actionType: 'ADMIN_SCHEDULE_EXCEPTION_DELETED',
             entityType: 'ScheduleException',
             entityId: exceptionId,
-            details: { doctorId: exception.doctorId, acknowledgedConflictAppointmentIds: affectedAppointmentIds },
+            details: { doctorId: exception.doctorId, conflictOverride: affectedAppointmentIds.length > 0, affectedAppointmentIds },
           },
         });
       }

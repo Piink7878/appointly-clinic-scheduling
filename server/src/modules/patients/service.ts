@@ -197,10 +197,10 @@ export class PatientService {
       await tx.auditLog.create({
         data: {
           userId: adminUserId, actionType: 'PATIENT_STATUS_UPDATED', entityType: 'Patient', entityId: patientId,
-          details: { from: previous, to: input.status },
+          details: { previousStatus: previous, newStatus: input.status },
         },
       });
-      return { patientId, accountStatus: input.status };
+      return { patientId, status: input.status, changed: previous !== input.status };
     });
   }
 }

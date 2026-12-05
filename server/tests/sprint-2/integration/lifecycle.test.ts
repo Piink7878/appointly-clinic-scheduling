@@ -55,16 +55,16 @@ describe('Appointment lifecycle (F-011, F-014, F-015)', () => {
     await bookAt(day, '09:00', pb);
   });
 
-  it('AC-F015: status update needs a started appointment; only CONFIRMED may move; terminal is final', async () => {
+  it('AC-F015: doctor/admin mark COMPLETED/NO_SHOW; patient 403; terminal status is final; CONFIRMED as a target is 400', async () => {
     const day = await futureDate(25); const id = await bookAt(day, '09:00');
-    expect((await request(app).patch(`/api/v1/appointments/${id}/status`).set('Cookie', doc).send({ status: 'COMPLETED' })).body.error.code).toBe('APPOINTMENT_NOT_STARTED');
-    const past = new Date(Date.now() - 60 * 60_000);
-    await prisma.appointment.update({ where: { appointmentId: id }, data: { startDatetime: past, endDatetime: new Date(past.getTime() + 30 * 60_000) } });
     expect((await request(app).patch(`/api/v1/appointments/${id}/status`).set('Cookie', pa).send({ status: 'COMPLETED' })).status).toBe(403);
+    expect((await request(app).patch(`/api/v1/appointments/${id}/status`).set('Cookie', doc).send({ status: 'CONFIRMED' })).status).toBe(400);
     const done = await request(app).patch(`/api/v1/appointments/${id}/status`).set('Cookie', doc).send({ status: 'COMPLETED' });
     expect(done.status).toBe(200);
     const again = await request(app).patch(`/api/v1/appointments/${id}/status`).set('Cookie', admin).send({ status: 'NO_SHOW' });
     expect(again.status).toBe(422); expect(again.body.error.code).toBe('INVALID_STATUS_TRANSITION');
+    const history = await prisma.appointmentHistory.findMany({ where: { appointmentId: id }, orderBy: { createdAt: 'asc' } });
+    expect(history.map((h) => h.action)).toEqual(['CREATED', 'STATUS_UPDATED']);
   });
 
   it('NFR-014: editing the service afterwards does not change the appointment snapshot', async () => {

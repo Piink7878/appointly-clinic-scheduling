@@ -24,8 +24,7 @@ export class AppointmentController {
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const keyHeader = req.header('Idempotency-Key');
-      if (!keyHeader) throw AppError.badRequest('The Idempotency-Key header is required.', 'IDEMPOTENCY_KEY_REQUIRED');
-      const key = idempotencyKeySchema.parse(keyHeader);
+      const key = keyHeader === undefined ? undefined : idempotencyKeySchema.parse(keyHeader);
       const input = createAppointmentSchema.parse(req.body);
       const { replayed, appointment } = await appointmentService.create(actorOf(req), input, key);
       sendSuccess(res, appointment, replayed ? 'Appointment already created (idempotent replay).' : 'Appointment booked successfully.', replayed ? 200 : 201);

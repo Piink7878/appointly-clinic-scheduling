@@ -39,7 +39,7 @@ describe('Schedule changes vs confirmed appointments (F-008)', () => {
     const ok = await request(app).post(`/api/v1/admin/doctors/${f.doctorId}/exceptions`).set('Cookie', admin).send({ ...body, acknowledgeConflicts: true });
     expect(ok.status).toBe(201);
     const audit = await prisma.auditLog.findFirstOrThrow({ where: { entityId: ok.body.data.exceptionId, actionType: 'ADMIN_SCHEDULE_EXCEPTION_CREATED' } });
-    expect((audit.details as { acknowledgedConflictAppointmentIds: string[] }).acknowledgedConflictAppointmentIds).toContain(apptId);
+    expect((audit.details as { affectedAppointmentIds: string[] }).affectedAppointmentIds).toContain(apptId);
     expect((await prisma.appointment.findUniqueOrThrow({ where: { appointmentId: apptId } })).status).toBe('CONFIRMED');
   });
 });

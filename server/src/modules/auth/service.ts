@@ -34,16 +34,15 @@ export class AuthService {
   async register(input: RegisterInput) {
     const passwordHash = await hashPassword(input.password);
     try {
-      const user = await prisma.$transaction(async (tx) => {
+      return await prisma.$transaction(async (tx) => {
         const created = await tx.user.create({
           data: { email: input.email, passwordHash, role: 'PATIENT', accountStatus: AccountStatus.ACTIVE },
         });
-        await tx.patient.create({
+        const patient = await tx.patient.create({
           data: { userId: created.userId, fullName: input.fullName, phoneNumber: input.phoneNumber, dateOfBirth: input.dateOfBirth ?? null },
         });
-        return created;
+        return { userId: created.userId, patientId: patient.patientId, email: created.email, role: created.role };
       });
-      return { userId: user.userId, email: user.email, role: user.role };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw AppError.conflict('An account with this email already exists.', 'EMAIL_ALREADY_EXISTS');
@@ -60,7 +59,7 @@ export class AuthService {
     const user = await prisma.user.findUnique({ where: { userId } });
     if (!user) throw AppError.unauthorized('Authentication token is required.', 'UNAUTHORIZED');
     if (!(await verifyPassword(user.passwordHash, input.currentPassword))) {
-      throw AppError.unprocessable('The current password is incorrect.', 'CURRENT_PASSWORD_INCORRECT');
+      throw AppError.unprocessable('The current password is incorrect.', 'INVALID_CURRENT_PASSWORD');
     }
     if (input.currentPassword === input.newPassword) {
       throw AppError.unprocessable('The new password must differ from the current password.', 'PASSWORD_UNCHANGED');

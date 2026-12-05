@@ -1,0 +1,6 @@
+$ npm run lint  (eslint . && tsc -p tsconfig.lint.json)
+
+> appointly-server@1.0.0 lint
+> eslint . && tsc -p tsconfig.lint.json
+
+exit=0

@@ -1,0 +1,10 @@
+# SQL gist-exclusion test, rerun at 8fa260c on clean PG16 built from all 3 migrations
+ 19 | PASS   | doctor with appointments cannot be deleted              | 23503 fk        | 23503 fk
+(19 rows)
+
+ passed | failed | total 
+--------+--------+-------
+     19 |      0 |    19
+(1 row)
+
+ROLLBACK

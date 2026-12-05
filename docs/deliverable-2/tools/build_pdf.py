@@ -227,18 +227,22 @@ Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests +
 
 ## B4. Issue → branch → pull request → staging → release chains
 
-The authoring environment has no access to GitHub, so **no Issue or PR number below is filled in**. Inventing one would be fabricated evidence. The branch and commits already exist locally; the team opens the Issues, pushes, has the *other* student review, and records the real numbers.
+The authoring environment cannot read GitHub (it has no API access to this repository), so every value below that comes from GitHub was **read by the team from the GitHub pages and given to the author in the working session** (screenshots of the PR pages and pasted terminal output). Nothing is invented; what is still unknown stays a TEAM TO COMPLETE box. The two backend chains were delivered together in one pull request, PR #46, because the work was one branch; the UI was a second PR, #48.
 
-| Link | Chain 1 — F-011 double-booking prevention | Chain 2 — F-014 reschedule / cancel cutoff |
+| Link | Chains 1 and 2 — backend: F-011 double-booking prevention and F-014 reschedule / cancel cutoff (one PR) | Chain 3 — patient booking UI and Playwright E2E (STS-S2-020) |
 | :-- | :-- | :-- |
-| Issue | {tbc("TEAM TO COMPLETE: Issue #")} | {tbc("TEAM TO COMPLETE: Issue #")} |
-| Branch | {tbc("TEAM TO COMPLETE: e.g. feat/11-double-booking")} | {tbc("TEAM TO COMPLETE: e.g. feat/14-reschedule-cancel")} |
-| Commits (exist locally) | `0118fc8` schema + migration + SQL test, `4f0774d` service | `ef428cb` policy rules, `4f0774d` service, `5978513` integration tests |
-| PR into staging | {tbc("TEAM TO COMPLETE: PR #")} | {tbc("TEAM TO COMPLETE: PR #")} |
-| Reviewed by (the **other** teammate) | {tbc("TEAM TO COMPLETE: name + approval link")} | {tbc("TEAM TO COMPLETE: name + approval link")} |
-| CI run on the PR | {tbc("TEAM TO COMPLETE: run URL")} | {tbc("TEAM TO COMPLETE: run URL")} |
-| Staging deployment / check | {tbc("TEAM TO COMPLETE")} | {tbc("TEAM TO COMPLETE")} |
-| Release PR into `main` and tag | {tbc("TEAM TO COMPLETE: PR # and `" + TAG_PLANNED + "`")} | same release |
+| Issue | #44 and #45 (closed by PR #46 as shown on the PR page); {tbc("TEAM TO COMPLETE: which of #44 / #45 is F-011 and which is F-014")} | {tbc("TEAM TO COMPLETE: Issue # (the Issue that PR #48 closes)")} |
+| Branch | `feat/sprint-2-appointments` | `feat/sprint-2-booking-ui` |
+| Commits | `0118fc8` schema + migration + SQL test, `ef428cb` policy rules, `4f0774d` service, `5978513` integration tests, and the later fixes `b978502`, `56df50f`, `86c9ffc`, `cc036cf`; the PR was fast-forwarded to `1b17fc6` | `7b2e7d9`…`c20c980` on top of `1b17fc6`: feature, E2E fix, CHG-004 record, Idempotency-Key fix, clinic-timezone fix and evidence; the PR page shows 9 commits |
+| PR into `staging` | **#46**, merged as `c1d8689` | **#48**, merged as `6dd26d6` |
+| PR author | {tbc("TEAM TO COMPLETE: GitHub login")} | {tbc("TEAM TO COMPLETE: GitHub login")} |
+| Review | `Piink7878` (Benyapha Rattanakhunodom): requested changes once (F-019 boundary, missing tests), then **approved** after the fixes | `Piink7878`: requested changes twice (Idempotency-Key per request; clinic timezone for "today"), then **approved** |
+| Merged by | `Piink7878` | `Piink7878` |
+| CI on the PR | PR page shows the check passed; {tbc("TEAM TO COMPLETE: run URL")} | PR page shows 1 check passed after the final fix; {tbc("TEAM TO COMPLETE: run URL")} |
+| Staging deployment | {tbc("TEAM TO COMPLETE")} | PR page: "This branch has not been deployed — No deployments"; {tbc("TEAM TO COMPLETE: staging check, if any")} |
+| Release PR into `main` and tag | {tbc("TEAM TO COMPLETE: PR # and `" + TAG_PLANNED + "`")} (not created yet) | same release |
+
+The course asks for a review by the **other** teammate. The review and merge above are by `Piink7878`; {tbc("TEAM TO COMPLETE: confirm that the PR author was the other teammate (Kamonnatt23)")}. Review comments and approvals are on the PR pages; {tbc("TEAM TO COMPLETE: paste the links to the approving reviews")}.
 
 ## B5. TDD evidence
 
@@ -396,7 +400,7 @@ Everything in this section was produced by running the command in the authoring 
 | Client type check | `npx tsc --noEmit` | exit 0 |
 | Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **344 / 344 passed** (11 files; 321 Sprint 1 + 23 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
-| CI (GitHub Actions) on the candidate | — | {tbc("TEAM TO COMPLETE: run URL and conclusion")} |
+| CI (GitHub Actions) on the candidate | — | PR #46 and PR #48 pages show the check passed (reviewer also reports TypeScript, build, Docker build and client tests green); {tbc("TEAM TO COMPLETE: run URLs")} |
 
 Final run excerpt:
 {code(chr(10).join(l for l in read("docs/evidence/deliverable-2/final-run.txt").split(chr(10)) if l.startswith((" ✓", " Test Files", "      Tests", "commit", "date", "node", "exit")))[:2500])}

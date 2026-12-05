@@ -24,13 +24,13 @@ FEAT = {
  "F-010": ("AC-F010-01..03", "STS-S2-003/008/011/021", f"{UNIT}slotEngine.test.ts; {UNIT}timezone-validation.test.ts; {GATE}", f"{INT}booking.test.ts (AC-F010-01..03)", "PASS"),
  "F-011": ("AC-F011-01..03", "STS-S2-006/009/012", f"server/tests/sprint-2/sql/gist-exclusion.sql (19/19, PG16); {UNIT}policy.test.ts", f"{INT}concurrency.test.ts (3)", "PASS"),
  "F-012": ("AC-F012-01..02", "STS-S2-013/021", GATE + " (401/403)", f"{INT}booking.test.ts (AC-F012-01/02)", "PASS"),
- "F-013": ("AC-F013-01..02", "STS-S2-014/021", GATE + " (401, list validation)", f"{INT}booking.test.ts (AC-F013-02 ownership)", "PARTIAL: ownership/404 and validation PASS; AC-F013-01 (list filters, pagination) has no dedicated test"),
+ "F-013": ("AC-F013-01..02", "STS-S2-014/021", GATE + " (401, list validation)", f"{INT}booking.test.ts (AC-F013-02 ownership)", "PARTIAL: ownership/404 and validation PASS (team run); AC-F013-01 test WRITTEN in list-and-access.test.ts, NOT RUN"),
  "F-014": ("AC-F014-01..03", "STS-S2-004/015", f"{UNIT}policy.test.ts (cutoff); {GATE}", f"{INT}lifecycle.test.ts (AC-F014-01/02)", "PASS"),
- "F-015": ("AC-F015-01..03", "STS-S2-005/016/021", f"{UNIT}policy.test.ts (transitions); {GATE}", f"{INT}lifecycle.test.ts", "PASS (unassigned-doctor 404 not asserted)"),
+ "F-015": ("AC-F015-01..03", "STS-S2-005/016/021", f"{UNIT}policy.test.ts (transitions); {GATE}", f"{INT}lifecycle.test.ts", "PASS (team run); unassigned-doctor 404 test WRITTEN in list-and-access.test.ts, NOT RUN"),
  "F-016": ("AC-F016-01..03", "STS-S3-006", "—", "—", "NOT BUILT (planned)"),
  "F-017": ("AC-F017-01..03", "STS-S3-001/002", f"{S3U}reminderPolicy.test.ts (18)", "—", "PARTIAL: due/backoff rules PASS; worker NOT BUILT"),
  "F-018": ("AC-F018-01..03", "STS-S3-003/004", f"{S3U}reportAggregate.test.ts (6); {GATE} (403)", "—", "PARTIAL: aggregation + gate PASS; API test PLANNED"),
- "F-019": ("AC-F019-01..03", "STS-S3-003/005", f"{S3U}reportAggregate.test.ts (6); {GATE} (403)", "—", "PARTIAL: aggregation + gate PASS; API test PLANNED"),
+ "F-019": ("AC-F019-01..03", "STS-S3-003/005", f"{S3U}reportAggregate.test.ts (6); {S3U}reportRange.test.ts (7); {GATE} (403)", "—", "PARTIAL: aggregation, 366/367-day boundary (unit) and gate PASS; API test PLANNED"),
 }
 NFR = {
  "NFR-002": ("Gate tests extended to Sprint 2/3 routes", "STS-S2-021", GATE, "PASS (Sprint 2/3 routes); S1 PASS"),

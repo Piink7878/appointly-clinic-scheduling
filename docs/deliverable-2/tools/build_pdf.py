@@ -73,13 +73,13 @@ AC_MAP = {  # AC -> (tests, result)
  "AC-F011-03": ("unit/policy.test.ts (replay comparison); integration/concurrency.test.ts", "PASS (unit + team run)"),
  "AC-F012-01": ("integration/booking.test.ts", "PASS (team run)"),
  "AC-F012-02": ("integration/booking.test.ts; gates/route-guards.test.ts (401)", "PASS (gate + team run)"),
- "AC-F013-01": ("— (list scoping is only touched inside booking.test.ts AC-F013-02)", "GAP: no dedicated test"),
+ "AC-F013-01": ("integration/list-and-access.test.ts (scoping, filters, pagination, scope, invalid params)", "WRITTEN, NOT RUN (added after PR #46 review; team to run)"),
  "AC-F013-02": ("integration/booking.test.ts; gates/route-guards.test.ts (limit=101, page=0 → 400)", "PASS (gate + team run)"),
  "AC-F014-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
  "AC-F014-02": ("integration/lifecycle.test.ts; unit/policy.test.ts", "PASS (unit + team run)"),
  "AC-F014-03": ("unit/policy.test.ts (exactly 24 h, 1 min less, admin reason); integration/lifecycle.test.ts", "PASS (unit + team run)"),
  "AC-F015-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
- "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts; integration/lifecycle.test.ts", "PASS (unit + gate + team run); unassigned-doctor 404 not asserted"),
+ "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts; integration/lifecycle.test.ts", "PASS (unit + gate + team run); unassigned-doctor 404: WRITTEN, NOT RUN (list-and-access.test.ts)"),
  "AC-F015-03": ("integration/lifecycle.test.ts (snapshot, NFR-014)", "PASS (team run)"),
  "AC-F016-01": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
  "AC-F016-02": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
@@ -91,7 +91,7 @@ AC_MAP = {  # AC -> (tests, result)
  "AC-F018-02": ("gates/route-guards.test.ts (patient 403, anonymous 401)", "PARTIAL: gate PASS, doctor-own scoping PLANNED"),
  "AC-F018-03": ("sprint-3/unit/reportAggregate.test.ts", "PASS (aggregation)"),
  "AC-F019-01": ("STS-S3-005 (planned)", "PLANNED — API written, no integration test"),
- "AC-F019-02": ("gates/route-guards.test.ts (403; impossible date 400)", "PARTIAL: gate PASS; from>to and 367-day range PLANNED"),
+ "AC-F019-02": ("gates/route-guards.test.ts (403; impossible date 400); sprint-3/unit/reportRange.test.ts (366 ok, 367 rejected, leap year, from>to)", "PARTIAL: gate PASS; boundary rule PASS (unit); HTTP-level 400 PLANNED"),
  "AC-F019-03": ("sprint-3/unit/reportAggregate.test.ts", "PASS (aggregation)"),
 }
 
@@ -186,6 +186,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | MNT-LAB7-01 | Lab 7 maintenance | F-007 | Add 45-minute fixed start interval. Issue #40 → PR #41 (staging, `047c9e1`) → PR #42 (main, `8963357`) | **Closed** (closed manually after deploy) | `89633578` (rev `…00007-6g2`) | Lab 7 CI |
 | DEF-S2-01 | Sprint 2 first real run (5 Dec) | F-009/F-010 | Major: availability and booking returned HTTP 500 — a string was passed to a `@db.Date` column | **Fixed** | candidate `b978502` | PASS: 29/29 team run |
 | DEF-S2-03 | Sprint 1 regression run (5 Dec) | F-001 guard test | Minor: Sprint 1 route-protection matrix did not list the 10 new Sprint 2 routes | **Fixed** (routes classified in `route-guards.test.ts`) | candidate `86c9ffc` | PASS: `route-guards.test.ts` 91/91, team run 5 Dec 20:13 |
+| DEF-S2-04 | PR #46 review (5 Dec) | F-019 | Minor: report range check `from + 366 < to` let a 367-day inclusive range through (AC-F019-02 allows at most 366) | **Fixed** (`reportRangeError`, limit `from + 365`) | candidate `cc036cf` | PASS: `reportRange.test.ts` 7/7; the 367-day case fails on the old rule (checked) |
 | DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
 | CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Proposed — needs team/instructor approval** | — | — |
@@ -220,7 +221,7 @@ Every acceptance criterion from the contracts is listed with the tests that cove
 
 {ac_table()}
 
-Counts: 97 unit tests (73 Sprint 2 + 24 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 29 integration tests executed by the team (29/29).
+Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 29 integration tests executed by the team (29/29).
 
 ## B4. Issue → branch → pull request → staging → release chains
 
@@ -318,7 +319,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
-| 9 | AC-F013-01 gap (no dedicated list test) | Kamonnat | #1 | Add test for scoping, filters, pagination | 8 Dec |
+| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Written 5 Dec (`list-and-access.test.ts`), not yet run**: team runs them on PostgreSQL 16 and records the result | 6 Dec |
 | 10 | CHG-004 password reset decision | both | instructor | Approve or drop; if approved implement after #6 | 13 Dec |
 | 11 | TD-03 flaky rate-limit test, TD-04 release-PR rule | Benyapha | — | Make test deterministic with fake timers; add `Closes #id` to the template | 13 Dec |
 | 12 | NFR-009/010 timing tests (not yet written) | Kamonnat | #1 | Timed availability + list calls, record p95 | 13 Dec |
@@ -337,7 +338,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | Sprint 3 contracts | 0.1 | New |
 | OpenAPI | 1.1.0 | 41 paths |
 
-Baseline changes that need a **decision from the team**: CHG-004 (password reset moved to Sprint 3). All others follow from the approved plan or from Lab 7.
+Baseline changes that need a **decision from the team**: CHG-004 (password reset moved to Sprint 3). **The PR #46 review asked for confirmation of this approval; none is recorded in any document available to the author. TEAM TO COMPLETE: approver, date, and where it is recorded (PR comment or contracts revision log).** All others follow from the approved plan or from Lab 7.
 
 ## D2. Traceability matrix
 
@@ -358,7 +359,8 @@ Result summary over the 110 rows:
 ## D3. Coverage gaps and honesty notes
 
 * The 29 Sprint 2 API+database tests were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
-* AC-F013-01 (list scoping, filters, pagination) has no dedicated test.
+* AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) but are **NOT RUN** until the team runs them on PostgreSQL.
+* **Sprint 2 UI and Playwright E2E (STS-S2-020) are not built** and are not part of PR #46; they need a separate PR (C4 row 5, owner Kamonnat, proposed 10 Dec). Feature status above reflects backend only.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
 * NFR-019…022 and NFR-026 (UI) have no Sprint 2 UI and no E2E run.
 * NFR-005 (HTTPS) was not re-checked on a live URL.
@@ -384,7 +386,7 @@ Everything in this section was produced by running the command in the authoring 
 
 | Check | Command | Result |
 | :-- | :-- | :-- |
-| Server unit + gate tests (Sprint 2 and 3) | `npx vitest run tests/sprint-2/unit tests/sprint-2/gates tests/sprint-3/unit` | **119 / 119 passed** (6 files) |
+| Server unit + gate tests (Sprint 2 and 3) | `npx vitest run tests/sprint-2/unit tests/sprint-2/gates tests/sprint-3/unit` | **126 / 126 passed** (7 files) |
 | Sprint 1 unit regression | `npx vitest run tests/sprint-1/unit` | **131 / 131 passed** (7 files) |
 | SQL integrity on PostgreSQL 16 | `psql -f tests/sprint-2/sql/gist-exclusion.sql` after the 3 migrations | **19 / 19 passed**, constraint `no_overlapping_confirmed_appointments` present |
 | Server type check and build | `npx tsc --noEmit`; `npx tsc --outDir …` | exit 0 |
@@ -418,7 +420,7 @@ Final run excerpt:
 * **Current state:** no executed test is known to be failing.
 * **Not run anywhere yet:** Playwright E2E; and the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
-* **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests, AC-F013-01 test.
+* **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests. **Written, not run:** `list-and-access.test.ts` (AC-F013-01, AC-F015-02).
 * **Not built:** booking UI, F-016, F-017 worker, CHG-004.
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
@@ -486,7 +488,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | :-- | :-- | :-- |
 | 6 Dec | Integration tests run locally; Issues and PRs opened; teammate review | Test output; PR links |
 | 7 Dec | CI green, release PR, tag `{TAG_PLANNED}`, deploy, post-deploy checks, demos D1/B8 | Run URL, revision, screenshots |
-| 8 Dec | AC-F013-01 test added; defects from the first run fixed | Passing tests |
+| 6 Dec | `list-and-access.test.ts` run by the team; PR #46 review items closed | Passing tests |
 | 10 Dec | Booking UI + Playwright E2E | E2E report |
 | 11–12 Dec | F-016 and F-017 worker; F-018/F-019 integration tests | Passing tests |
 | 13 Dec | CHG-004 decision; flaky test fixed; final regression; refreshed PDF | Final run output |

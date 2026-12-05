@@ -120,7 +120,7 @@ def completion_table():
     }
     for f, (files, acs) in impl.items():
         ex, wr, res = T.FEAT[f][2], T.FEAT[f][3], T.FEAT[f][4]
-        rows.append(f"| {f} | {acs} | {files} | {ex.replace('server/tests/', '')} | {res} | not released: candidate `{SHORT}` on `{BRANCH}`; target `{TAG_PLANNED}` |")
+        rows.append(f"| {f} | {acs} | {files} | {ex.replace('server/tests/', '')} | {res} | not released |")
     return "\n".join(rows)
 
 def tdd_log():
@@ -209,7 +209,7 @@ The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 ex
 
 {completion_table()}
 
-Release column: nothing from Sprint 2 is merged into `main`, tagged or deployed yet. The last deployed code is Lab 7 (`89633578`).
+Release column: every row reads *not released* because the candidate (`{SHORT}`) lives on branch `{BRANCH}` and the target tag is `{TAG_PLANNED}`. Nothing from Sprint 2 is merged into `main`, tagged or deployed yet. The last deployed code is Lab 7 (`89633578`).
 
 ## B3. Acceptance criteria → tests
 

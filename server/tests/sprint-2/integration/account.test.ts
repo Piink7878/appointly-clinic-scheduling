@@ -1,4 +1,4 @@
-// STS-S2-018, STS-S2-019 — register, change password, admin patient status (NOT RUN in sandbox)
+// STS-S2-018, STS-S2-019 — register, change password, admin patient status (run by the team on PostgreSQL 16, 5 Dec 2026: 29/29; see Deliverable 2 section E2)
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/shared/database';
 import { app, createFixture, destroyFixture, login, request, PASSWORD, type Fixture } from './fixtures';

@@ -13,9 +13,11 @@ This file separates three kinds of statements. Nothing in the second or third gr
 | SQL integrity test on **real PostgreSQL 16** | `psql -f tests/sprint-2/sql/gist-exclusion.sql` on a database built by the three migrations | 19 / 19 passed | `sql-gist-exclusion.txt` |
 | Type check + ESLint | `tsc --noEmit`, `eslint src tests/sprint-2 tests/sprint-3` | 0 errors | (re-run by the script below) |
 
-## 2. Written but NOT executed (the sandbox cannot download Prisma's engine binaries)
+## 2. Run by the team on their own machine (not in the sandbox)
 
-`server/tests/sprint-2/integration/*.test.ts` — 29 API+DB cases for STS-S2-010 … 019 — and the 438 Sprint 1 integration tests that need the database. **They must be reported as "not run" until the team runs them.**
+`server/tests/sprint-2/integration/*.test.ts` — 29 API+DB cases — **29/29 passed** on 5 Dec 2026 20:00 (Windows, PostgreSQL 16). Output saved as `team-run-integration-29of29.txt`. The first run failed 17/29 (a real defect, fixed in `b978502`) and the second failed 1/29 (a test-order bug, fixed in `56df50f`) — both disclosed in the PDF, section E4.
+
+**Still not run anywhere:** the ~438 Sprint 1 database integration tests and Playwright E2E.
 
 ## 3. Only the team can produce
 

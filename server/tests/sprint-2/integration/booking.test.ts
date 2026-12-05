@@ -1,4 +1,4 @@
-// STS-S2-010, STS-S2-011, STS-S2-013, STS-S2-014 — availability, booking, admin booking, viewing/ownership (NOT RUN in sandbox)
+// STS-S2-010, STS-S2-011, STS-S2-013, STS-S2-014 — availability, booking, admin booking, viewing/ownership (run by the team on PostgreSQL 16, 5 Dec 2026: 29/29; see Deliverable 2 section E2)
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/shared/database';
 import { app, at, createFixture, destroyFixture, futureDate, key, login, request, type Fixture } from './fixtures';

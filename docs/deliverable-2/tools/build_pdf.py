@@ -51,36 +51,36 @@ def tbc(text="TEAM TO COMPLETE"):
 
 # ---------------------------------------------------------------- Part B helpers
 AC_MAP = {  # AC -> (tests, result)
- "AC-F001-05": ("integration/account.test.ts", "NOT RUN"),
- "AC-F001-06": ("unit/timezone-validation.test.ts (password/e-mail schema); integration/account.test.ts (409)", "PARTIAL: validation PASS, duplicate-409 NOT RUN"),
- "AC-F001-07": ("integration/account.test.ts", "NOT RUN"),
- "AC-F001-08": ("integration/account.test.ts", "NOT RUN"),
- "AC-F002-04": ("integration/account.test.ts", "NOT RUN"),
- "AC-F002-05": ("gates/route-guards.test.ts (401/403, malformed status 400); integration/account.test.ts", "PARTIAL: gate PASS, persistence NOT RUN"),
- "AC-F008-01": ("integration/schedule-conflicts.test.ts", "NOT RUN"),
- "AC-F008-02": ("integration/schedule-conflicts.test.ts", "NOT RUN"),
- "AC-F008-03": ("integration/schedule-conflicts.test.ts", "NOT RUN"),
- "AC-F008-04": ("integration/schedule-conflicts.test.ts", "NOT RUN"),
- "AC-F009-01": ("unit/slotEngine.test.ts; integration/booking.test.ts", "PARTIAL: engine PASS, API NOT RUN"),
+ "AC-F001-05": ("integration/account.test.ts", "PASS (team run)"),
+ "AC-F001-06": ("unit/timezone-validation.test.ts (schema); integration/account.test.ts (409)", "PASS (unit + team run)"),
+ "AC-F001-07": ("integration/account.test.ts", "PASS (team run)"),
+ "AC-F001-08": ("integration/account.test.ts", "PASS (team run)"),
+ "AC-F002-04": ("integration/account.test.ts", "PASS (team run)"),
+ "AC-F002-05": ("gates/route-guards.test.ts (401/403, 400); integration/account.test.ts", "PASS (gate + team run)"),
+ "AC-F008-01": ("integration/schedule-conflicts.test.ts", "PASS (team run)"),
+ "AC-F008-02": ("integration/schedule-conflicts.test.ts", "PASS (team run)"),
+ "AC-F008-03": ("integration/schedule-conflicts.test.ts", "PASS (team run)"),
+ "AC-F008-04": ("integration/schedule-conflicts.test.ts", "PASS (team run, after test fix 56df50f)"),
+ "AC-F009-01": ("unit/slotEngine.test.ts; integration/booking.test.ts", "PASS (unit + team run)"),
  "AC-F009-02": ("unit/slotEngine.test.ts", "PASS"),
  "AC-F009-03": ("unit/slotEngine.test.ts (180/181 min, interval 45, custom hours)", "PASS"),
- "AC-F009-04": ("integration/booking.test.ts", "NOT RUN"),
- "AC-F010-01": ("integration/booking.test.ts", "NOT RUN"),
- "AC-F010-02": ("unit/slotEngine.test.ts (past/off-grid/booked); unit/timezone-validation.test.ts; integration/booking.test.ts", "PARTIAL: rules PASS, API NOT RUN"),
- "AC-F010-03": ("gates/route-guards.test.ts; integration/booking.test.ts", "PARTIAL: role gate PASS, ownership NOT RUN"),
- "AC-F011-01": ("integration/concurrency.test.ts", "NOT RUN"),
+ "AC-F009-04": ("integration/booking.test.ts", "PASS (team run)"),
+ "AC-F010-01": ("integration/booking.test.ts", "PASS (team run)"),
+ "AC-F010-02": ("unit/slotEngine.test.ts; unit/timezone-validation.test.ts; integration/booking.test.ts", "PASS (unit + team run)"),
+ "AC-F010-03": ("gates/route-guards.test.ts; integration/booking.test.ts", "PASS (gate + team run)"),
+ "AC-F011-01": ("integration/concurrency.test.ts", "PASS (team run)"),
  "AC-F011-02": ("sql/gist-exclusion.sql (19 scenarios on PG16)", "PASS"),
- "AC-F011-03": ("unit/policy.test.ts (replay comparison); integration/concurrency.test.ts", "PARTIAL: comparison PASS, API NOT RUN"),
- "AC-F012-01": ("integration/booking.test.ts", "NOT RUN"),
- "AC-F012-02": ("integration/booking.test.ts; gates/route-guards.test.ts (401)", "PARTIAL: gate PASS, API NOT RUN"),
+ "AC-F011-03": ("unit/policy.test.ts (replay comparison); integration/concurrency.test.ts", "PASS (unit + team run)"),
+ "AC-F012-01": ("integration/booking.test.ts", "PASS (team run)"),
+ "AC-F012-02": ("integration/booking.test.ts; gates/route-guards.test.ts (401)", "PASS (gate + team run)"),
  "AC-F013-01": ("— (list scoping is only touched inside booking.test.ts AC-F013-02)", "GAP: no dedicated test"),
- "AC-F013-02": ("integration/booking.test.ts; gates/route-guards.test.ts (limit=101, page=0 → 400)", "PARTIAL: validation PASS, 404 ownership NOT RUN"),
- "AC-F014-01": ("integration/lifecycle.test.ts", "NOT RUN"),
- "AC-F014-02": ("integration/lifecycle.test.ts; unit/policy.test.ts", "PARTIAL: rule PASS, rollback NOT RUN"),
- "AC-F014-03": ("unit/policy.test.ts (exactly 24 h, 1 min less, admin reason); integration/lifecycle.test.ts", "PARTIAL: rule PASS, ADMIN_OVERRIDE history NOT RUN"),
- "AC-F015-01": ("integration/lifecycle.test.ts", "NOT RUN"),
- "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts (patient 403, CONFIRMED/CANCELLED 400)", "PASS (rule + gate); unassigned-doctor 404 NOT RUN"),
- "AC-F015-03": ("integration/lifecycle.test.ts (snapshot, NFR-014)", "NOT RUN"),
+ "AC-F013-02": ("integration/booking.test.ts; gates/route-guards.test.ts (limit=101, page=0 → 400)", "PASS (gate + team run)"),
+ "AC-F014-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
+ "AC-F014-02": ("integration/lifecycle.test.ts; unit/policy.test.ts", "PASS (unit + team run)"),
+ "AC-F014-03": ("unit/policy.test.ts (exactly 24 h, 1 min less, admin reason); integration/lifecycle.test.ts", "PASS (unit + team run)"),
+ "AC-F015-01": ("integration/lifecycle.test.ts", "PASS (team run)"),
+ "AC-F015-02": ("unit/policy.test.ts (all status pairs); gates/route-guards.test.ts; integration/lifecycle.test.ts", "PASS (unit + gate + team run); unassigned-doctor 404 not asserted"),
+ "AC-F015-03": ("integration/lifecycle.test.ts (snapshot, NFR-014)", "PASS (team run)"),
  "AC-F016-01": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
  "AC-F016-02": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
  "AC-F016-03": ("STS-S3-006 (planned)", "PLANNED — feature not built"),
@@ -139,14 +139,14 @@ def count_results(L):
     from collections import Counter
     c = Counter()
     for r in L:
-        res = r[6]
-        if res.startswith("S1 PASS"): c["Sprint 1 (Lab 6/7 evidence)"] += 1
+        parts = [x for x in r[6].split(" / ") if not x.startswith("S1 PASS")]
+        res = " / ".join(parts) if parts else r[6]
+        if not parts: c["Sprint 1 only (Lab 6/7 evidence)"] += 1
         elif "NOT BUILT" in res: c["Not built"] += 1
-        elif "PLANNED" in res and "PASS" not in res: c["Planned, no test yet"] += 1
-        elif res.startswith("PASS"): c["Executed PASS"] += 1
-        elif "PARTIAL" in res: c["Partly executed PASS, remainder not run"] += 1
-        elif "NOT RUN" in res: c["Written, not run"] += 1
-        else: c["Other (review/team verify)"] += 1
+        elif "PARTIAL" in res: c["Partly verified (see row)"] += 1
+        elif "PLANNED" in res: c["Planned, no test yet"] += 1
+        elif "PASS" in res: c["Executed PASS"] += 1
+        else: c["Other (review / team to verify)"] += 1
     return c
 
 # ---------------------------------------------------------------- the document
@@ -184,7 +184,9 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | BLK-AP-02, -03, -05 | Lab 6 UAT | test plan | Plan weaknesses E-1…E-6 corrected | Closed | `10d4a3c6` | PASS |
 | BLK-AP-04 | Lab 6 UAT | test plan | Not re-run | Open, limitation L-1 | — | not re-run |
 | MNT-LAB7-01 | Lab 7 maintenance | F-007 | Add 45-minute fixed start interval. Issue #40 → PR #41 (staging, `047c9e1`) → PR #42 (main, `8963357`) | **Closed** (closed manually after deploy) | `89633578` (rev `…00007-6g2`) | Lab 7 CI |
-| CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; API NOT RUN |
+| DEF-S2-01 | Sprint 2 first real run (5 Dec) | F-009/F-010 | Major: availability and booking returned HTTP 500 — a string was passed to a `@db.Date` column | **Fixed** | candidate `b978502` | PASS: 29/29 team run |
+| DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
+| CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Proposed — needs team/instructor approval** | — | — |
 | CHG-005 | Lab 7 follow-up | F-009 | 45-minute interval added to the slot-engine test set (DEC-018) | Applied | candidate `{SHORT}` | `slotEngine.test.ts` PASS (interval 45 cases) |
 | TD-01 | Lab 7 | F-009 | BR-013 45-min slot generation had no automated test | **Closed** by the executed slot-engine unit tests | candidate `{SHORT}` | PASS |
@@ -192,7 +194,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | TD-03 | Lab 7 | F-001 | Timing-sensitive login rate-limit test is flaky | **Open** | — | — |
 | TD-04 | Lab 7 | process | Release PR must say `Closes #id` so Issues close automatically | **Open** (process) | — | — |
 
-No new Sprint 1 defect was found while writing Sprint 2. The Sprint 1 unit suite (131 tests) was re-run on the candidate and passed (E3); the ~438 Sprint 1 database integration tests were **not** re-run in the authoring environment (see E5).
+No new Sprint 1 defect was found while writing Sprint 2 (DEF-S2-01/02 are defects in Sprint 2 code and tests). The Sprint 1 unit suite (131 tests) was re-run on the candidate and passed (E3); the ~438 Sprint 1 database integration tests were **not** re-run in the authoring environment (see E5).
 
 # Part B — Sprint 2: contracts, implementation and verification
 
@@ -205,7 +207,7 @@ The Sprint 2 contract (features, acceptance criteria, test specification) was co
     A(f"""
 ## B2. Working increment and completion table
 
-The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking was not built** (see Part C and E5). "Executed" below means *actually run in the authoring environment with the output saved as evidence*; "NOT RUN" means the test exists but could not be run there (Prisma engine binaries cannot be downloaded in that environment, so no test that needs the database through Prisma could start).
+The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking was not built** (see Part C and E5). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
 
 {completion_table()}
 
@@ -213,11 +215,11 @@ Release column: every row reads *not released* because the candidate (`{SHORT}`)
 
 ## B3. Acceptance criteria → tests
 
-Every acceptance criterion from the contracts is listed with the tests that cover it and what actually happened. Result words: **PASS** = executed and passed; **NOT RUN** = written, not executed; **PLANNED** = no test exists; **GAP** = no test is written for this criterion.
+Every acceptance criterion from the contracts is listed with the tests that cover it and what actually happened. Result words: **PASS** = executed and passed (*team run* = on the team's machine, 5 Dec 2026); **NOT RUN** = written, not executed; **PLANNED** = no test exists; **GAP** = no test is written for this criterion.
 
 {ac_table()}
 
-Counts: 97 unit tests (73 Sprint 2 + 24 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 29 integration tests written and not run.
+Counts: 97 unit tests (73 Sprint 2 + 24 Sprint 3 rules) + 22 route-gate tests + 19 SQL scenarios executed and passed; 29 integration tests executed by the team (29/29).
 
 ## B4. Issue → branch → pull request → staging → release chains
 
@@ -252,15 +254,15 @@ A limit of this evidence: the whole Sprint 2 work was done in one session on 5 D
 {code(chr(10).join(read("server/tests/sprint-2/unit/policy.test.ts").split(chr(10))[22:37]), "ts")}
 **Excerpt 2 — access restriction: forbidden role and anonymous caller (AC-F010-03, NFR-002)**. File `server/tests/sprint-2/gates/route-guards.test.ts`, run through the real Express app with the database module stubbed (authGuard → roleGuard reject before any query). Executed, passing (22/22).
 {code(chr(10).join(read("server/tests/sprint-2/gates/route-guards.test.ts").split(chr(10))[37:48]), "ts")}
-**Excerpt 3 — ownership (not run)**. `booking.test.ts`, test "AC-F013-02 (ownership): another patient gets 404 for a foreign appointment". It needs PostgreSQL through Prisma and has **not** been executed; it is shown so the team knows what to run, not as evidence of a pass.
+**Excerpt 3 — ownership**. `booking.test.ts`, test "AC-F013-02 (ownership): another patient gets 404 for a foreign appointment, and lists are scoped". It needs PostgreSQL, so it was run by the team on their machine (29/29 in `team-run-integration-29of29.txt`, 5 Dec 2026), not in the authoring environment.
 
 ## B7. Demonstrations
 
 | # | Required demo | Evidence in this document | Status |
 | :-- | :-- | :-- | :-- |
 | D1 | Retrieval of saved data (book, reload, see it again) | Needs the running system and a browser or `curl` against the deployed URL | {tbc("TEAM TO COMPLETE: screenshot + caption")} |
-| D2 | A rule rejection | **Database-level overlap rejection executed on PostgreSQL 16**: overlapping `CONFIRMED` rows raise `23P01` (excerpt below). The API-level `409 SLOT_UNAVAILABLE` is not yet run | Executed (DB level) |
-| D3 | Backend evidence for forbidden role / ownership | **Executed**: `DOCTOR → POST /appointments = 403`, anonymous = 401, patient on admin routes = 403 (excerpt below). Ownership `404` is written, not run | Executed (role); ownership NOT RUN |
+| D2 | A rule rejection | **Database-level overlap rejection executed on PostgreSQL 16**: overlapping `CONFIRMED` rows raise `23P01` (excerpt below). The API-level `409 SLOT_UNAVAILABLE` (booking.test.ts, AC-F010-02) and the 10-parallel-request test passed in the team run | Executed (DB level and API level) |
+| D3 | Backend evidence for forbidden role / ownership | **Executed**: `DOCTOR → POST /appointments = 403`, anonymous = 401, patient on admin routes = 403 (excerpt below). Ownership `404` (booking.test.ts AC-F013-02) passed in the team run | Executed (role gate; ownership in team run) |
 
 *Caption D2 — PostgreSQL rejects a second CONFIRMED appointment that overlaps the same doctor's time, while back-to-back, another doctor, and re-booking after cancellation are allowed. Output of `psql -f server/tests/sprint-2/sql/gist-exclusion.sql` on a clean database built from the three migrations, commit `{SHORT}`:*
 {code(evid("docs/evidence/deliverable-2/sql-gist-exclusion-final.txt", tail=24))}
@@ -307,7 +309,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | # | Feature / AC / defect | Owner | Depends on | Next action | Complete by |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | STS-S2-010…019 (29 integration tests) | Kamonnat | Local PostgreSQL, `DATABASE_URL` | Run `scripts/collect-deliverable-2-evidence.sh`, fix real failures, keep output | 6 Dec |
+| 1 | STS-S2-010…019 (29 integration tests) | both | — | **Done 5 Dec: 29/29 on the team's PostgreSQL 16.** Remaining: re-run in CI and run the ~438 Sprint 1 integration tests | 6 Dec |
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
@@ -354,7 +356,7 @@ Result summary over the 110 rows:
 
 ## D3. Coverage gaps and honesty notes
 
-* **Not one Sprint 2 API+database test has been run.** Every Sprint 2 API result that says NOT RUN is a statement about this environment, not a prediction that the test passes. The team's first job is to run them (Part C, item 1).
+* The 29 Sprint 2 API+database tests were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
 * AC-F013-01 (list scoping, filters, pagination) has no dedicated test.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
 * NFR-019…022 and NFR-026 (UI) have no Sprint 2 UI and no E2E run.
@@ -388,6 +390,7 @@ Everything in this section was produced by running the command in the authoring 
 | Server lint | `npm run lint` (`eslint . && tsc -p tsconfig.lint.json`) | exit 0 |
 | Client type check | `npx tsc --noEmit` | exit 0 |
 | Client tests (Sprint 1 UI, regression) | `npx vitest run` | **322 / 322 passed** (10 files) |
+| Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
 | CI (GitHub Actions) on the candidate | — | {tbc("TEAM TO COMPLETE: run URL and conclusion")} |
 
 Final run excerpt:
@@ -400,13 +403,18 @@ Final run excerpt:
 | Sprint 1 server unit tests | 131 / 131 on the candidate | No regression found |
 | Sprint 1 client tests | 322 / 322 on the candidate | No regression found |
 | Migrations stack (Sprint 1 ×2 + Sprint 2) on clean PostgreSQL 16 | applied without error, SQL test 19/19 | No regression found |
-| Sprint 1 server database integration tests (~438) | **not run** here | Unknown — the team must run them |
+| Sprint 1 server database integration tests (~438) | **not run** | Unknown — the team must run them on the same database (the 29 Sprint 2 tests share it and did not disturb the seed data they use, but that is not a regression result) |
 | Playwright E2E | **not run** (TD-02) | Unknown |
 
 ## E4. Disclosure: failed, skipped and unrun work
 
-* **Failed tests:** none of the executed tests failed in the final run. Two earlier failures were fixed during development (a SQL test syntax error; one unit expectation for the 45-minute shift) and the Prisma dummy-engine rejection that appeared during the first gate-test run was removed by stubbing the database module in that test file.
-* **Not run (cannot be executed in the authoring environment):** the 29 Sprint 2 integration tests, the ~438 Sprint 1 database integration tests, Playwright E2E. Cause: Prisma engine downloads are blocked there. No workaround that bypasses the block was used.
+* **Failed tests, found and fixed:**
+  1. First real run of the API+database tests (5 Dec, 19:52): **17 of 29 failed and 4 did not start** — HTTP 500 on availability and booking. Cause: the availability query passed the string `"2026-12-15"` to a `@db.Date` column and Prisma rejects strings. **A real product defect (DEF-S2-01), invisible to the unit tests**, fixed in `b978502`.
+  2. Second run (19:58): 28 passed, **1 failed** (AC-F008-04, 409 instead of 201). Cause: test-order dependency — AC-F008-02 left a BREAK on the same date and the Sprint 1 rule (DEF-AP-02) correctly refused a second exception that day. A defect in the test, not the product; fixed in `56df50f`.
+  3. Third run (20:00): **29 / 29 passed**.
+  4. Earlier, in the authoring environment: a SQL test syntax error and one unit expectation for the 45-minute shift were fixed; a Prisma dummy-engine rejection during the first gate-test run was removed by stubbing the database module in that file.
+  No executed test is failing in the final runs.
+* **Not run anywhere yet:** the ~438 Sprint 1 database integration tests and Playwright E2E. (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests, AC-F013-01 test.
 * **Not built:** booking UI, F-016, F-017 worker, CHG-004.
@@ -459,12 +467,12 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | Criterion | Met? | Note |
 | :-- | :-- | :-- |
 | Contracts and AC written before code | Yes | `f965360` precedes all code |
-| Sprint 2 rules covered by executed tests | Yes, for rules | Slot engine, policy, validation, timezone, DB constraint |
-| Sprint 2 API behaviour verified on a database | **No** | 29 tests not run |
+| Sprint 2 rules covered by executed tests | Yes | Slot engine, policy, validation, timezone, DB constraint, route gates |
+| Sprint 2 API behaviour verified on a database | **Yes, once** | 29/29 on the team's PostgreSQL 16, 5 Dec 2026; not yet reproduced in CI |
 | Candidate on `main`, tagged, deployed | **No** | Branch only |
 | CI green on the candidate | **Unknown** | No CI run exists |
 | Reviewed PRs with teammate approval | **No** | To be created |
-| Regression of Sprint 1 integration suite | **Unknown** | Not run |
+| Regression of Sprint 1 integration suite | **Unknown** | Not run (~438 tests) |
 | UI for booking | **No** | Not built |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
@@ -492,6 +500,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | E-5 | `docs/evidence/deliverable-2/sql-gist-exclusion-final.txt` | 19/19 SQL scenarios on PG16 |
 | E-6 | `docs/evidence/deliverable-2/regression-sprint1-unit.txt` | 131/131 Sprint 1 unit |
 | E-7 | `docs/evidence/deliverable-2/final-run.txt`, `build-and-client.txt`, `lint-full.txt` | Final build/test run |
+| E-10 | `docs/evidence/deliverable-2/team-run-integration-29of29.txt` | 29/29 API+DB tests on the team's machine, with the history of the 3 runs |
 | E-8 | `docs/deliverable-2/traceability-matrix.md` | Matrix source |
 | E-9 | `scripts/collect-deliverable-2-evidence.sh`, `docs/deliverable-2/RUN-ME.md` | What the team must run |
 """)
@@ -549,8 +558,8 @@ def cover(head_pages=None):
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
-<b>Executed and passing (output saved):</b> 119 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build.<br>
-<b>Written but NOT run:</b> 29 Sprint 2 API+database integration tests (the authoring environment cannot start Prisma). They are not counted as passing anywhere.<br>
+<b>Executed and passing (output saved):</b> 119 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
+<b>Not run anywhere:</b> ~438 Sprint 1 database integration tests, Playwright E2E, and no GitHub Actions run exists for the candidate yet.<br>
 <b>Not built:</b> booking UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
 <b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>

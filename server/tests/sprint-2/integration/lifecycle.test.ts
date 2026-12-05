@@ -1,4 +1,4 @@
-// STS-S2-015, STS-S2-016 — reschedule, cancel (cutoff), status updates, history, snapshots (NOT RUN in sandbox)
+// STS-S2-015, STS-S2-016 — reschedule, cancel (cutoff), status updates, history, snapshots (run by the team on PostgreSQL 16, 5 Dec 2026: 29/29; see Deliverable 2 section E2)
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/shared/database';
 import { app, at, createFixture, destroyFixture, futureDate, key, login, request, type Fixture } from './fixtures';

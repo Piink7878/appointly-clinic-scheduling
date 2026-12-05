@@ -1,7 +1,7 @@
 """Builds the Deliverable 2 traceability matrix from specs/02-feature-inventory-traceability.md.
 Result labels are deliberately conservative:
-  PASS            executed in the authoring environment and passed (evidence file named)
-  NOT RUN         test is written but could not be executed there (needs PostgreSQL via Prisma)
+  PASS            executed and passed (authoring environment: unit, gate, SQL; team machine: 29 API+DB tests, 5 Dec 2026)
+  NOT RUN         written but not executed anywhere yet
   PLANNED         no test written yet
   NOT BUILT       feature code does not exist yet
   S1 PASS         Sprint 1 requirement, passed in Lab 6/7 CI (team evidence); unit part re-run here
@@ -17,16 +17,16 @@ S3U = "server/tests/sprint-3/unit/"
 
 # feature -> (AC range, planned STS, executed evidence, written-not-run evidence, result)
 FEAT = {
- "F-001": ("AC-F001-05..08", "STS-S2-018/021", f"{UNIT}timezone-validation.test.ts (register/password schemas); {GATE}", f"{INT}account.test.ts (3 tests)", "PARTIAL: validation PASS; persistence NOT RUN"),
- "F-002": ("AC-F002-04..05", "STS-S2-019/021", GATE + " (patient-status route 401/403)", f"{INT}account.test.ts (status toggle)", "PARTIAL: access gate PASS; toggle NOT RUN"),
- "F-008": ("AC-F008-01..04", "STS-S2-017", "—", f"{INT}schedule-conflicts.test.ts (4)", "NOT RUN"),
- "F-009": ("AC-F009-01..04", "STS-S2-001/002/010", f"{UNIT}slotEngine.test.ts (34)", f"{INT}booking.test.ts (AC-F009-01, -04)", "PARTIAL: slot engine PASS; API NOT RUN"),
- "F-010": ("AC-F010-01..03", "STS-S2-003/008/011/021", f"{UNIT}slotEngine.test.ts; {UNIT}timezone-validation.test.ts; {GATE}", f"{INT}booking.test.ts (AC-F010-01..03)", "PARTIAL: rules + gates PASS; persistence NOT RUN"),
- "F-011": ("AC-F011-01..03", "STS-S2-006/009/012", f"server/tests/sprint-2/sql/gist-exclusion.sql (19/19, PG16); {UNIT}policy.test.ts", f"{INT}concurrency.test.ts (3)", "PARTIAL: DB constraint PASS; API concurrency NOT RUN"),
- "F-012": ("AC-F012-01..02", "STS-S2-013/021", GATE + " (401/403)", f"{INT}booking.test.ts (AC-F012-01/02)", "PARTIAL: access gate PASS; booking NOT RUN"),
- "F-013": ("AC-F013-01..02", "STS-S2-014/021", GATE + " (401, list validation)", f"{INT}booking.test.ts (AC-F013-02 ownership)", "PARTIAL: gate PASS; ownership NOT RUN"),
- "F-014": ("AC-F014-01..03", "STS-S2-004/015", f"{UNIT}policy.test.ts (cutoff); {GATE}", f"{INT}lifecycle.test.ts (AC-F014-01/02)", "PARTIAL: cutoff rule PASS; API NOT RUN"),
- "F-015": ("AC-F015-01..03", "STS-S2-005/016/021", f"{UNIT}policy.test.ts (transitions); {GATE}", f"{INT}lifecycle.test.ts", "PARTIAL: transition rule + gate PASS; API NOT RUN"),
+ "F-001": ("AC-F001-05..08", "STS-S2-018/021", f"{UNIT}timezone-validation.test.ts (register/password schemas); {GATE}", f"{INT}account.test.ts (3 tests)", "PASS"),
+ "F-002": ("AC-F002-04..05", "STS-S2-019/021", GATE + " (patient-status route 401/403)", f"{INT}account.test.ts (status toggle)", "PASS"),
+ "F-008": ("AC-F008-01..04", "STS-S2-017", "—", f"{INT}schedule-conflicts.test.ts (4)", "PASS"),
+ "F-009": ("AC-F009-01..04", "STS-S2-001/002/010", f"{UNIT}slotEngine.test.ts (34)", f"{INT}booking.test.ts (AC-F009-01, -04)", "PASS"),
+ "F-010": ("AC-F010-01..03", "STS-S2-003/008/011/021", f"{UNIT}slotEngine.test.ts; {UNIT}timezone-validation.test.ts; {GATE}", f"{INT}booking.test.ts (AC-F010-01..03)", "PASS"),
+ "F-011": ("AC-F011-01..03", "STS-S2-006/009/012", f"server/tests/sprint-2/sql/gist-exclusion.sql (19/19, PG16); {UNIT}policy.test.ts", f"{INT}concurrency.test.ts (3)", "PASS"),
+ "F-012": ("AC-F012-01..02", "STS-S2-013/021", GATE + " (401/403)", f"{INT}booking.test.ts (AC-F012-01/02)", "PASS"),
+ "F-013": ("AC-F013-01..02", "STS-S2-014/021", GATE + " (401, list validation)", f"{INT}booking.test.ts (AC-F013-02 ownership)", "PARTIAL: ownership/404 and validation PASS; AC-F013-01 (list filters, pagination) has no dedicated test"),
+ "F-014": ("AC-F014-01..03", "STS-S2-004/015", f"{UNIT}policy.test.ts (cutoff); {GATE}", f"{INT}lifecycle.test.ts (AC-F014-01/02)", "PASS"),
+ "F-015": ("AC-F015-01..03", "STS-S2-005/016/021", f"{UNIT}policy.test.ts (transitions); {GATE}", f"{INT}lifecycle.test.ts", "PASS (unassigned-doctor 404 not asserted)"),
  "F-016": ("AC-F016-01..03", "STS-S3-006", "—", "—", "NOT BUILT (planned)"),
  "F-017": ("AC-F017-01..03", "STS-S3-001/002", f"{S3U}reminderPolicy.test.ts (18)", "—", "PARTIAL: due/backoff rules PASS; worker NOT BUILT"),
  "F-018": ("AC-F018-01..03", "STS-S3-003/004", f"{S3U}reportAggregate.test.ts (6); {GATE} (403)", "—", "PARTIAL: aggregation + gate PASS; API test PLANNED"),
@@ -34,20 +34,20 @@ FEAT = {
 }
 NFR = {
  "NFR-002": ("Gate tests extended to Sprint 2/3 routes", "STS-S2-021", GATE, "PASS (Sprint 2/3 routes); S1 PASS"),
- "NFR-003": ("Ownership on appointments", "STS-S2-014", f"{INT}booking.test.ts", "NOT RUN (S1 PASS)"),
- "NFR-004": ("No enumeration of foreign appointments (404)", "STS-S2-014", f"{INT}booking.test.ts", "NOT RUN (S1 PASS)"),
+ "NFR-003": ("Ownership on appointments", "STS-S2-014", f"{INT}booking.test.ts", "PASS"),
+ "NFR-004": ("No enumeration of foreign appointments (404)", "STS-S2-014", f"{INT}booking.test.ts", "PASS"),
  "NFR-005": ("HTTPS on deployed URL", "Lab 5 check", "—", "TEAM TO VERIFY on deployed URL"),
- "NFR-006": ("History/audit rows hide internals; no stack traces", "STS-S2-016", f"{INT}lifecycle.test.ts", "NOT RUN (S1 PASS)"),
+ "NFR-006": ("History/audit rows hide internals; no stack traces", "STS-S2-016", f"{INT}lifecycle.test.ts", "PARTIAL: history/audit rows PASS; redaction of Sprint 2 logs and error bodies not asserted"),
  "NFR-009": ("p95 < 2 s timing test", "not yet written", "—", "PLANNED (no measurement taken)"),
  "NFR-010": ("Timed availability query", "not yet written", "—", "PLANNED (no measurement taken)"),
- "NFR-011": ("10 parallel POSTs, one winner", "STS-S2-012/009", f"{INT}concurrency.test.ts; sql/gist-exclusion.sql", "PARTIAL: DB constraint PASS; API NOT RUN"),
+ "NFR-011": ("10 parallel POSTs, one winner", "STS-S2-012/009", f"{INT}concurrency.test.ts; sql/gist-exclusion.sql", "PASS"),
  "NFR-012": ("23P01 exclusion constraint", "STS-S2-009", "server/tests/sprint-2/sql/gist-exclusion.sql", "PASS (19/19 on PG16)"),
- "NFR-013": ("Failed reschedule leaves original", "STS-S2-015", f"{INT}lifecycle.test.ts", "NOT RUN"),
- "NFR-014": ("Name/duration snapshots", "STS-S2-016", f"{INT}lifecycle.test.ts", "NOT RUN (S1 PASS for service edit)"),
- "NFR-015": ("Immutable audit trail", "STS-S2-016/017", f"{INT}lifecycle.test.ts; schedule-conflicts.test.ts", "NOT RUN (S1 PASS)"),
+ "NFR-013": ("Failed reschedule leaves original", "STS-S2-015", f"{INT}lifecycle.test.ts", "PASS"),
+ "NFR-014": ("Name/duration snapshots", "STS-S2-016", f"{INT}lifecycle.test.ts", "PASS"),
+ "NFR-015": ("Immutable audit trail", "STS-S2-016/017", f"{INT}lifecycle.test.ts; schedule-conflicts.test.ts", "PASS"),
  "NFR-016": ("E-mail failure never rolls back booking", "STS-S3-006", "—", "NOT BUILT (planned)"),
  "NFR-017": ("Async retry, no duplicates", "STS-S3-002/006", f"{S3U}reminderPolicy.test.ts (backoff)", "PARTIAL: backoff rule PASS; worker NOT BUILT"),
- "NFR-018": ("Idempotency-Key replay", "STS-S2-012/006", f"{UNIT}policy.test.ts; {INT}concurrency.test.ts", "PARTIAL: replay comparison PASS; API NOT RUN"),
+ "NFR-018": ("Idempotency-Key replay", "STS-S2-012/006", f"{UNIT}policy.test.ts; {INT}concurrency.test.ts", "PASS"),
  "NFR-019": ("Guided UI", "STS-S2-020", "—", "PLANNED (Playwright E2E not written; no booking UI)"),
  "NFR-020": ("UI feedback states", "STS-S2-020", "—", "PLANNED (S1 UI per Lab 6 UAT)"),
  "NFR-021": ("Slot state UI", "STS-S2-020", "—", "PLANNED (no booking UI)"),
@@ -96,7 +96,7 @@ def build(version):
             for f in s23feats:
                 a, sts, ex, wr, rs = FEAT[f]
                 parts_ac.append(a); parts_sts.append(sts)
-                parts_act.append(ex + ("" if wr == "—" else f" | written: {wr}"))
+                parts_act.append(ex + ("" if wr == "—" else f" | integration (team run 5 Dec): {wr}"))
                 parts_res.append(f"{f}: {rs}")
             if not parts_ac:
                 parts_ac, parts_sts, parts_act, parts_res = ["—"], ["—"], ["—"], ["GAP: no mapping"]

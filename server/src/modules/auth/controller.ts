@@ -6,7 +6,7 @@
 
 import { type Request, type Response, type NextFunction } from 'express';
 import { authService } from './service';
-import { loginSchema } from './validation';
+import { loginSchema, registerSchema, changePasswordSchema } from './validation';
 import {
   setAuthCookies,
   clearAuthCookies,
@@ -16,6 +16,28 @@ import { sendSuccess } from '../../shared/utils/response';
 import { AppError } from '../../shared/middleware/errorHandler';
 
 export class AuthController {
+  /** POST /api/v1/auth/register (FR-001) */
+  async register(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const user = await authService.register(registerSchema.parse(req.body));
+      sendSuccess(res, user, 'Registration successful.', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** PATCH /api/v1/auth/password (FR-005) */
+  async changePassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user?.userId) throw AppError.unauthorized('Authentication token is required.', 'UNAUTHORIZED');
+      await authService.changePassword(req.user.userId, changePasswordSchema.parse(req.body));
+      clearAuthCookies(res);
+      sendSuccess(res, null, 'Password changed. Please sign in again.', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * POST /api/v1/auth/login
    */

@@ -7,7 +7,7 @@
 
 import { Router } from 'express';
 import { authGuard, roleGuard } from '../shared/middleware';
-import { sendSuccess } from '../shared/utils/response';
+import { reportController } from '../modules/reports/controller';
 import { patientController } from '../modules/patients';
 import { doctorController } from '../modules/doctors';
 import { serviceController } from '../modules/services';
@@ -27,6 +27,8 @@ adminRouter.use(authGuard, roleGuard('ADMIN'));
 adminRouter.get('/patients', authGuard, roleGuard('ADMIN'), (req, res, next) =>
   patientController.getPatients(req, res, next)
 );
+
+adminRouter.patch('/patients/:patientId/status', (req, res, next) => patientController.updateStatus(req, res, next));
 
 /**
  * Doctor Management Routes (F-003, F-005)
@@ -84,8 +86,8 @@ adminRouter.patch('/services/:serviceId/status', (req, res, next) =>
 adminRouter.get('/settings', (req, res, next) => settingsController.getSettings(req, res, next));
 adminRouter.patch('/settings', (req, res, next) => settingsController.updateSettings(req, res, next));
 
-adminRouter.get('/dashboard', (_req, res) => {
-  sendSuccess(res, { status: 'admin_dashboard_ready' }, 'Admin dashboard placeholder');
-});
+/** Sprint 3 (F-018/F-019): operational dashboard and period summary. */
+adminRouter.get('/dashboard', (req, res, next) => reportController.adminDashboard(req, res, next));
+adminRouter.get('/reports/summary', (req, res, next) => reportController.summary(req, res, next));
 
 export default adminRouter;

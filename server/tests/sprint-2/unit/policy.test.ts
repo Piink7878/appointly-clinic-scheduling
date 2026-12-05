@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertConfirmed, assertStatusUpdateAllowed, decideCutoff, isBeforeCutoff, isExclusionViolation, isSameBookingRequest,
 } from '../../../src/modules/appointments/policy';
-import { AppError } from '../../../src/shared/middleware/errorHandler';
+import { type AppError } from '../../../src/shared/middleware/errorHandler';
 
 const start = new Date('2026-12-20T09:00:00+07:00');
 const hoursBefore = (h: number) => new Date(start.getTime() - h * 3_600_000);

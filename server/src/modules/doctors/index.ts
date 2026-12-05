@@ -9,6 +9,7 @@ import { Router } from 'express';
 import { authGuard, roleGuard } from '../../shared/middleware';
 import { doctorController } from './controller';
 import { scheduleController } from '../schedules';
+import { reportController } from '../reports/controller';
 import { appointmentController } from '../appointments/controller';
 
 export const doctorsRouter = Router();
@@ -32,6 +33,13 @@ doctorsRouter.get(
  * Reference: System-Level SDS Section 3.2F, 3.2G, 5.2, 6 & Sprint 1 Contracts (F-006)
  * Mounted before /:doctorId to ensure /me/schedule and /me/exceptions are matched first.
  */
+doctorsRouter.get(
+  '/me/dashboard',
+  authGuard,
+  roleGuard('DOCTOR'),
+  (req, res, next) => reportController.doctorDashboard(req, res, next)
+);
+
 doctorsRouter.get(
   '/me/schedule',
   authGuard,

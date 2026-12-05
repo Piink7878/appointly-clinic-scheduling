@@ -9,7 +9,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../shared/database';
 import { AppError } from '../../shared/middleware/errorHandler';
-import { type UpdatePatientInput, type GetPatientsQueryInput } from './validation';
+import { type UpdatePatientInput, type GetPatientsQueryInput, type UpdatePatientStatusInput } from './validation';
+import { isValidUuid } from '../../shared/utils/uuid';
 
 export class PatientService {
   /**
@@ -177,6 +178,30 @@ export class PatientService {
       page,
       limit,
     };
+  }
+
+  /**
+   * Sprint 2: admin activates / deactivates a patient account. Deactivation revokes the refresh token so the
+   * session cannot be renewed (BR-004), and the change is audited. Existing appointments are left untouched.
+   */
+  async updatePatientStatus(adminUserId: string, patientId: string, input: UpdatePatientStatusInput) {
+    if (!isValidUuid(patientId)) throw AppError.notFound('Patient not found.', 'PATIENT_NOT_FOUND');
+    return prisma.$transaction(async (tx) => {
+      const patient = await tx.patient.findUnique({ where: { patientId }, include: { user: true } });
+      if (!patient) throw AppError.notFound('Patient not found.', 'PATIENT_NOT_FOUND');
+      const previous = patient.user.accountStatus;
+      await tx.user.update({
+        where: { userId: patient.userId },
+        data: { accountStatus: input.status, ...(input.status === 'INACTIVE' ? { refreshTokenHash: null } : {}) },
+      });
+      await tx.auditLog.create({
+        data: {
+          userId: adminUserId, actionType: 'PATIENT_STATUS_UPDATED', entityType: 'Patient', entityId: patientId,
+          details: { from: previous, to: input.status },
+        },
+      });
+      return { patientId, accountStatus: input.status };
+    });
   }
 }
 

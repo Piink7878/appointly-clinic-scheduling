@@ -14,8 +14,8 @@ import {
   hashRefreshToken,
   verifyRefreshToken,
 } from '../../shared/utils/security';
-import { type LoginInput } from './validation';
-import { AccountStatus } from '@prisma/client';
+import { type LoginInput, type RegisterInput, type ChangePasswordInput } from './validation';
+import { AccountStatus, Prisma } from '@prisma/client';
 import { hashPassword } from '../../shared/utils/security';
 
 /**
@@ -27,6 +27,50 @@ let decoyHash: Promise<string> | undefined;
 const getDecoyHash = (): Promise<string> => (decoyHash ??= hashPassword(`decoy-${Math.random()}-${Date.now()}`));
 
 export class AuthService {
+  /**
+   * FR-001: patient self-registration. The role is always PATIENT and the account ACTIVE; the client cannot choose.
+   * A duplicate e-mail is a 409 (the e-mail is not secret at registration time, unlike at login).
+   */
+  async register(input: RegisterInput) {
+    const passwordHash = await hashPassword(input.password);
+    try {
+      const user = await prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: { email: input.email, passwordHash, role: 'PATIENT', accountStatus: AccountStatus.ACTIVE },
+        });
+        await tx.patient.create({
+          data: { userId: created.userId, fullName: input.fullName, phoneNumber: input.phoneNumber, dateOfBirth: input.dateOfBirth ?? null },
+        });
+        return created;
+      });
+      return { userId: user.userId, email: user.email, role: user.role };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw AppError.conflict('An account with this email already exists.', 'EMAIL_ALREADY_EXISTS');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * FR-005: change own password. Requires the current password, and revokes the refresh token so other
+   * sessions must sign in again with the new password.
+   */
+  async changePassword(userId: string, input: ChangePasswordInput) {
+    const user = await prisma.user.findUnique({ where: { userId } });
+    if (!user) throw AppError.unauthorized('Authentication token is required.', 'UNAUTHORIZED');
+    if (!(await verifyPassword(user.passwordHash, input.currentPassword))) {
+      throw AppError.unprocessable('The current password is incorrect.', 'CURRENT_PASSWORD_INCORRECT');
+    }
+    if (input.currentPassword === input.newPassword) {
+      throw AppError.unprocessable('The new password must differ from the current password.', 'PASSWORD_UNCHANGED');
+    }
+    await prisma.user.update({
+      where: { userId },
+      data: { passwordHash: await hashPassword(input.newPassword), refreshTokenHash: null },
+    });
+  }
+
   /**
    * Authenticates user credentials, enforces ACTIVE account status,
    * stores hashed refresh token, and issues Access and Refresh tokens.

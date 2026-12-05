@@ -12,6 +12,8 @@ import { loginLimiter, loginRateLimit } from '../../shared/middleware/loginRateL
 export const authRouter = Router();
 
 authRouter.post('/login', loginRateLimit(loginLimiter), (req, res, next) => authController.login(req, res, next));
+authRouter.post('/register', (req, res, next) => authController.register(req, res, next));
+authRouter.patch('/password', authGuard, (req, res, next) => authController.changePassword(req, res, next));
 authRouter.post('/refresh', (req, res, next) => authController.refresh(req, res, next));
 authRouter.post('/logout', (req, res, next) => authController.logout(req, res, next));
 authRouter.get('/me', authGuard, (req, res, next) => authController.me(req, res, next));

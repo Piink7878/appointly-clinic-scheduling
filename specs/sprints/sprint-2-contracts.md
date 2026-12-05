@@ -10,7 +10,6 @@
 | Version | Date | Author(s) | Summary of changes and justification |
 | :--- | :--- | :--- | :--- |
 | **v0.1** | 2026-12-05 | Appointly Team | Initial Sprint 2 contract set: data, API, UI, validation, permissions, numbered AC, STS and DoD for `F-001`/`F-002` extensions and `F-008`–`F-015`. Committed before any Sprint 2 code. |
-
 | **v0.2** | 2026-12-05 | Appointly Team | Post-implementation revision (see §5). Corrects three things the first implementation pass showed: the delivered test files are fewer and differently named than planned; `AppointmentHistory` gained `actor_role` and `Appointment.idempotency_key` is `NOT NULL` (an auto key is generated when the header is absent); the availability response uses `bookable`. No acceptance criterion was weakened or removed. |
 
 > Revisions after this point are appended as new rows and new commits; earlier rows are never rewritten.

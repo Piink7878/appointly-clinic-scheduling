@@ -51,9 +51,9 @@ def cover_html():
 <p> </p>
 <table><tbody>
 <tr><td><b>Repository</b></td><td>{B.REPO}</td></tr>
-<tr><td><b>Candidate commit</b></td><td><code>{B.HEAD}</code> (branch <code>{B.BRANCH}</code>)</td></tr>
-<tr><td><b>Immutable tag</b></td><td><code>{B.TAG_PLANNED}</code> — <span custom-style="TBC">TEAM TO COMPLETE: not yet created or pushed</span></td></tr>
-<tr><td><b>Last accepted deployment</b></td><td>https://s96ba5182-4d7hbszvwq-as.a.run.app · commit <code>89633578</code> · revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: <span custom-style="TBC">TEAM TO COMPLETE</span></td></tr>
+<tr><td><b>Candidate commit</b></td><td>Sprint 2 implementation is merged into <code>staging</code> through PR #46 and PR #48. The final release candidate commit will be recorded after PR #49 is merged and the release candidate is selected.</td></tr>
+<tr><td><b>Immutable tag</b></td><td><code>{B.TAG_PLANNED}</code> — pending release</td></tr>
+<tr><td><b>Last accepted deployment</b></td><td>https://s96ba5182-4d7hbszvwq-as.a.run.app · commit <code>89633578</code> · revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: pending release and deployment verification</td></tr>
 <tr><td><b>Document date</b></td><td>{B.TODAY}</td></tr>
 </tbody></table>
 <p> </p>

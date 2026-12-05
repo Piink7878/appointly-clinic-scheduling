@@ -30,15 +30,15 @@ CREATE TABLE "appointments" (
 CREATE TABLE "appointment_history" (
     "history_id" UUID NOT NULL,
     "appointment_id" UUID NOT NULL,
-    "action" "AppointmentAction" NOT NULL,
-    "actor_user_id" UUID NOT NULL,
+    "action_type" "AppointmentAction" NOT NULL,
+    "changed_by" UUID NOT NULL,
     "actor_role" "Role" NOT NULL,
-    "from_status" "AppointmentStatus",
-    "to_status" "AppointmentStatus",
-    "old_start" TIMESTAMPTZ(6),
-    "new_start" TIMESTAMPTZ(6),
-    "reason" VARCHAR(500),
-    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "previous_status" "AppointmentStatus",
+    "new_status" "AppointmentStatus",
+    "previous_start_datetime" TIMESTAMPTZ(6),
+    "new_start_datetime" TIMESTAMPTZ(6),
+    "override_reason" VARCHAR(500),
+    "changed_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "appointment_history_pkey" PRIMARY KEY ("history_id")
 );
 
@@ -46,11 +46,11 @@ CREATE UNIQUE INDEX "appointments_created_by_idempotency_key_key" ON "appointmen
 CREATE INDEX "appointments_doctor_id_start_datetime_idx" ON "appointments"("doctor_id", "start_datetime");
 CREATE INDEX "appointments_patient_id_start_datetime_idx" ON "appointments"("patient_id", "start_datetime");
 CREATE INDEX "appointments_status_start_datetime_idx" ON "appointments"("status", "start_datetime");
-CREATE INDEX "appointment_history_appointment_id_created_at_idx" ON "appointment_history"("appointment_id", "created_at");
+CREATE INDEX "appointment_history_appointment_id_changed_at_idx" ON "appointment_history"("appointment_id", "changed_at");
 
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "patients"("patient_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "doctors"("doctor_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_service_id_fkey" FOREIGN KEY ("service_id") REFERENCES "medical_services"("service_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "users"("user_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "appointment_history" ADD CONSTRAINT "appointment_history_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "appointments"("appointment_id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "appointment_history" ADD CONSTRAINT "appointment_history_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "users"("user_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "appointment_history" ADD CONSTRAINT "appointment_history_changed_by_fkey" FOREIGN KEY ("changed_by") REFERENCES "users"("user_id") ON DELETE RESTRICT ON UPDATE CASCADE;

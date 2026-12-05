@@ -258,15 +258,15 @@ model Appointment {
 model AppointmentHistory {
   historyId     String             @id @default(uuid()) @map("history_id") @db.Uuid
   appointmentId String             @map("appointment_id") @db.Uuid
-  action        AppointmentAction
-  actorUserId   String             @map("actor_user_id") @db.Uuid
+  action        AppointmentAction  @map("action_type")
+  actorUserId   String             @map("changed_by") @db.Uuid
   actorRole     Role               @map("actor_role")
-  fromStatus    AppointmentStatus? @map("from_status")
-  toStatus      AppointmentStatus? @map("to_status")
-  oldStart      DateTime?          @map("old_start") @db.Timestamptz(6)
-  newStart      DateTime?          @map("new_start") @db.Timestamptz(6)
-  reason        String?            @db.VarChar(500)
-  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  fromStatus    AppointmentStatus? @map("previous_status")
+  toStatus      AppointmentStatus? @map("new_status")
+  oldStart      DateTime?          @map("previous_start_datetime") @db.Timestamptz(6)
+  newStart      DateTime?          @map("new_start_datetime") @db.Timestamptz(6)
+  reason        String?            @map("override_reason") @db.VarChar(500)
+  createdAt     DateTime           @default(now()) @map("changed_at") @db.Timestamptz(6)
 
   appointment Appointment @relation(fields: [appointmentId], references: [appointmentId], onDelete: Restrict)
   actor       User        @relation(fields: [actorUserId], references: [userId], onDelete: Restrict)

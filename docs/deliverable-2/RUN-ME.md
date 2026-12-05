@@ -17,7 +17,7 @@ This file separates three kinds of statements. Nothing in the second or third gr
 
 `server/tests/sprint-2/integration/*.test.ts` — 29 API+DB cases — **29/29 passed** on 5 Dec 2026 20:00 (Windows, PostgreSQL 16). Output saved as `team-run-integration-29of29.txt`. The first run failed 17/29 (a real defect, fixed in `b978502`) and the second failed 1/29 (a test-order bug, fixed in `56df50f`) — both disclosed in the PDF, section E4.
 
-**Still not run anywhere:** the ~438 Sprint 1 database integration tests and Playwright E2E.
+**Sprint 1 suite on the candidate (team machine, 20:09):** 574/575 passed; the 1 failure was the route-classification guard missing the 10 new Sprint 2 routes (DEF-S2-03), fixed; re-run pending. **Still not run anywhere:** Playwright E2E.
 
 ## 3. Only the team can produce
 

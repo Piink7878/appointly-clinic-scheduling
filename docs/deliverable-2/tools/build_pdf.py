@@ -185,6 +185,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | BLK-AP-04 | Lab 6 UAT | test plan | Not re-run | Open, limitation L-1 | — | not re-run |
 | MNT-LAB7-01 | Lab 7 maintenance | F-007 | Add 45-minute fixed start interval. Issue #40 → PR #41 (staging, `047c9e1`) → PR #42 (main, `8963357`) | **Closed** (closed manually after deploy) | `89633578` (rev `…00007-6g2`) | Lab 7 CI |
 | DEF-S2-01 | Sprint 2 first real run (5 Dec) | F-009/F-010 | Major: availability and booking returned HTTP 500 — a string was passed to a `@db.Date` column | **Fixed** | candidate `b978502` | PASS: 29/29 team run |
+| DEF-S2-03 | Sprint 1 regression run (5 Dec) | F-001 guard test | Minor: Sprint 1 route-protection matrix did not list the 10 new Sprint 2 routes | **Fixed** (routes classified in `route-guards.test.ts`); re-run pending | candidate (after `258e41a`) | pending team re-run |
 | DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
 | CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Proposed — needs team/instructor approval** | — | — |
@@ -194,7 +195,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | TD-03 | Lab 7 | F-001 | Timing-sensitive login rate-limit test is flaky | **Open** | — | — |
 | TD-04 | Lab 7 | process | Release PR must say `Closes #id` so Issues close automatically | **Open** (process) | — | — |
 
-No new Sprint 1 defect was found while writing Sprint 2 (DEF-S2-01/02 are defects in Sprint 2 code and tests). The Sprint 1 unit suite (131 tests) was re-run on the candidate and passed (E3); the ~438 Sprint 1 database integration tests were **not** re-run in the authoring environment (see E5).
+No new Sprint 1 defect was found while writing Sprint 2 (DEF-S2-01/02 are defects in Sprint 2 code and tests). The whole Sprint 1 server suite (575 tests, unit + database integration) was re-run on the candidate by the team: 574 passed and 1 failed — the Sprint 1 route-classification guard, which correctly demanded that the 10 new Sprint 2 routes be declared. That is a Sprint 2 omission (DEF-S2-03), fixed; a confirmatory re-run is pending (E3).
 
 # Part B — Sprint 2: contracts, implementation and verification
 
@@ -309,7 +310,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | # | Feature / AC / defect | Owner | Depends on | Next action | Complete by |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | STS-S2-010…019 (29 integration tests) | both | — | **Done 5 Dec: 29/29 on the team's PostgreSQL 16.** Remaining: re-run in CI and run the ~438 Sprint 1 integration tests | 6 Dec |
+| 1 | STS-S2-010…019 (29 integration tests) | both | — | **Done 5 Dec: 29/29 on the team's PostgreSQL 16.** Remaining: re-run in CI; Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
@@ -403,7 +404,7 @@ Final run excerpt:
 | Sprint 1 server unit tests | 131 / 131 on the candidate | No regression found |
 | Sprint 1 client tests | 322 / 322 on the candidate | No regression found |
 | Migrations stack (Sprint 1 ×2 + Sprint 2) on clean PostgreSQL 16 | applied without error, SQL test 19/19 | No regression found |
-| Sprint 1 server database integration tests (~438) | **not run** | Unknown — the team must run them on the same database (the 29 Sprint 2 tests share it and did not disturb the seed data they use, but that is not a regression result) |
+| Sprint 1 server suite, unit + database integration (26 files, 575 tests), team machine, 5 Dec 20:09 | `npx vitest run tests/sprint-1` | **574 passed, 1 failed**: the route-classification guard did not know the 10 new Sprint 2 routes (DEF-S2-03). The other 574 — including the login rate-limit suite — passed. Fixed by classifying the routes; **re-run of that file still pending** |
 | Playwright E2E | **not run** (TD-02) | Unknown |
 
 ## E4. Disclosure: failed, skipped and unrun work
@@ -412,8 +413,9 @@ Final run excerpt:
 * **Failed run 2 (19:58):** 28 passed, **1 failed** (AC-F008-04, 409 instead of 201). Cause: test-order dependency — AC-F008-02 left a BREAK on the same date and the Sprint 1 rule (DEF-AP-02) correctly refused a second exception that day. A defect in the test, not the product; fixed in `56df50f`.
 * **Run 3 (20:00):** **29 / 29 passed**.
 * **Earlier, in the authoring environment:** a SQL test syntax error and one unit expectation for the 45-minute shift were fixed; a Prisma dummy-engine rejection during the first gate-test run was removed by stubbing the database module in that file.
-* **Current state:** no executed test is failing.
-* **Not run anywhere yet:** the ~438 Sprint 1 database integration tests and Playwright E2E. (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
+* **Failed run 4 (20:09, Sprint 1 suite, team machine):** 574 of 575 passed; 1 failed — the Sprint 1 route-classification guard (`route-guards.test.ts`) did not know the 10 new Sprint 2 routes (DEF-S2-03). Fixed by classifying them; **not yet re-run**.
+* **Current state:** no executed test is known to be failing except that one, whose fix awaits a re-run.
+* **Not run anywhere yet:** Playwright E2E, and the confirmatory re-run of the one fixed Sprint 1 guard test. (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests, AC-F013-01 test.
 * **Not built:** booking UI, F-016, F-017 worker, CHG-004.
@@ -471,7 +473,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | Candidate on `main`, tagged, deployed | **No** | Branch only |
 | CI green on the candidate | **Unknown** | No CI run exists |
 | Reviewed PRs with teammate approval | **No** | To be created |
-| Regression of Sprint 1 integration suite | **Unknown** | Not run (~438 tests) |
+| Regression of Sprint 1 suite | **Mostly** | 574/575 on the team machine; the 1 failure was a missing route classification, fixed, re-run pending |
 | UI for booking | **No** | Not built |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
@@ -499,6 +501,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | E-5 | `docs/evidence/deliverable-2/sql-gist-exclusion-final.txt` | 19/19 SQL scenarios on PG16 |
 | E-6 | `docs/evidence/deliverable-2/regression-sprint1-unit.txt` | 131/131 Sprint 1 unit |
 | E-7 | `docs/evidence/deliverable-2/final-run.txt`, `build-and-client.txt`, `lint-full.txt` | Final build/test run |
+| E-11 | `docs/evidence/deliverable-2/team-run-sprint1-regression.txt` | Sprint 1 suite on the candidate: 574/575, the 1 failure and its cause |
 | E-10 | `docs/evidence/deliverable-2/team-run-integration-29of29.txt` | 29/29 API+DB tests on the team's machine, with the history of the 3 runs |
 | E-8 | `docs/deliverable-2/traceability-matrix.md` | Matrix source |
 | E-9 | `scripts/collect-deliverable-2-evidence.sh`, `docs/deliverable-2/RUN-ME.md` | What the team must run |
@@ -558,7 +561,8 @@ def cover(head_pages=None):
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
 <b>Executed and passing (output saved):</b> 119 server unit and route-gate tests, 131 Sprint 1 unit tests, 322 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
-<b>Not run anywhere:</b> ~438 Sprint 1 database integration tests, Playwright E2E, and no GitHub Actions run exists for the candidate yet.<br>
+<b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) is fixed, re-run pending.<br>
+<b>Not run anywhere:</b> Playwright E2E, and no GitHub Actions run exists for the candidate yet.<br>
 <b>Not built:</b> booking UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
 <b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>

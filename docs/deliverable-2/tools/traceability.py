@@ -57,7 +57,7 @@ NFR = {
  "NFR-026": ("Cross-browser run", "Playwright", "—", "PLANNED (Chromium only, not run)"),
  "NFR-027": ("UTC storage / Bangkok conversion", "STS-S2-007", f"{UNIT}timezone-validation.test.ts", "PASS"),
 }
-S1_NOTE = "S1 PASS (Lab 6/7 CI; unit part re-run: 131/131)"
+S1_NOTE = "S1 PASS (Lab 6/7 CI; re-run on candidate 5 Dec: 574/575, see E3)"
 
 def rows():
     out = []

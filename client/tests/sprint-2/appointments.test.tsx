@@ -185,6 +185,15 @@ describe('MyAppointmentsPage (F-013, F-014)', () => {
     expect(await screen.findByText('You have no upcoming appointments.')).toBeDefined();
   });
 
+  it('keeps a cancelled upcoming appointment visible as CANCELLED without actions', async () => {
+    vi.mocked(listAppointments).mockResolvedValue({ items: [appt({ status: 'CANCELLED' })], page: 1, limit: 10, total: 1 });
+    renderList();
+    const row = await screen.findByTestId('appointment-row');
+    expect(within(row).getByText('CANCELLED')).toBeDefined();
+    expect(within(row).queryByRole('button', { name: 'Cancel' })).toBeNull();
+    expect(within(row).queryByRole('button', { name: 'Reschedule' })).toBeNull();
+  });
+
   it('shows the cutoff message when the API answers 422 CUTOFF_EXCEEDED', async () => {
     vi.mocked(cancelAppointment).mockRejectedValue(new ApiClientError('cutoff', 'CUTOFF_EXCEEDED', 422));
     renderList();

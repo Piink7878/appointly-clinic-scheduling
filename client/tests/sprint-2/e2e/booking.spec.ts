@@ -105,7 +105,12 @@ test.describe('Sprint 2 — patient booking journey (STS-S2-020)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel appointment' }).click();
 
     await expect(page.getByText('Your appointment was cancelled.')).toBeVisible();
-    await expect(page.getByTestId('appointment-row').filter({ hasText: serviceName })).toHaveCount(0);
+    // GET /appointments?scope=upcoming filters by start time only, so the cancelled visit stays in
+    // the list, marked CANCELLED and without Reschedule/Cancel actions.
+    const cancelledRow = page.getByTestId('appointment-row').filter({ hasText: serviceName });
+    await expect(cancelledRow).toContainText('CANCELLED');
+    await expect(cancelledRow.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+    await expect(cancelledRow.getByRole('button', { name: 'Reschedule' })).toHaveCount(0);
 
     const stored = await db.appointment.findMany({ where: { patientId: ids.patientId } });
     expect(stored).toHaveLength(1);

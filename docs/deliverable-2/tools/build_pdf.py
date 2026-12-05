@@ -211,7 +211,7 @@ The Sprint 2 contract (features, acceptance criteria, test specification) was co
     A(f"""
 ## B2. Working increment and completion table
 
-The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking** (`/patient/book`, `/patient/appointments`) and its Playwright E2E were added in a follow-up branch, `feat/sprint-2-booking-ui` (PR number: TEAM TO COMPLETE; not yet merged; PR #46 was backend only). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
+The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking** (`/patient/book`, `/patient/appointments`) and its Playwright E2E were added by PR #48 (branch `feat/sprint-2-booking-ui`, merged into `staging` as `6dd26d6`; PR #46 was backend only). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
 
 {completion_table()}
 
@@ -321,7 +321,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
-| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done 5 Dec on branch `feat/sprint-2-booking-ui`: E2E 13/13 (team run).** Remaining: Issue/PR numbers, review, merge, CI | 10 Dec |
+| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done: E2E 13/13 (team run); merged into `staging` by PR #48 (`6dd26d6`).** Remaining: Issue number for PR #48, CI run URL | 10 Dec |
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
@@ -364,9 +364,9 @@ Result summary over the 110 rows:
 
 ## D3. Coverage gaps and honesty notes
 
-* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run. The suite later grew to 39 (same machine, 21:07). **GitHub Actions on PR #49** now also shows the backend suite and the Sprint 2 integration tests green: the reviewer reports **758 / 758 backend tests** and **39 / 39 Sprint 2 integration tests** (reviewer's report of the check on that PR; this author has not opened the run itself and the run URL is {tbc("TEAM TO COMPLETE: run URL")}). The two sources are kept apart in this document: *team machine* = Windows + PostgreSQL 16, output saved as evidence files; *GitHub Actions* = reviewer-reported, no saved log.
+* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run. The suite later grew to 39 (same machine, 21:07). **GitHub Actions on PR #49** now also shows the backend suite and the Sprint 2 integration tests green: the reviewer reports **758 / 758 backend tests** and **39 / 39 Sprint 2 integration tests** (reviewer's report of the check on that PR, which also lists client 344/344 and the Docker build green; this author has not opened the run itself and the run URL is {tbc("TEAM TO COMPLETE: run URL")}). The two sources are kept apart in this document: *team machine* = Windows + PostgreSQL 16, output saved as evidence files; *GitHub Actions* = reviewer-reported, no saved log.
 * AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) and were run by the team on PostgreSQL 16 at 21:07: **10/10 passed** (39/39 for the whole integration folder, `team-run-integration-39of39.txt`).
-* **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in the follow-up branch `feat/sprint-2-booking-ui` and passed in the team run of 22:36 (13/13); they count as delivered only after that PR is reviewed and merged (PR number: TEAM TO COMPLETE). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
+* **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in PR #48 (branch `feat/sprint-2-booking-ui`), reviewed twice and **merged into `staging` as `6dd26d6`**. Playwright E2E passed **13 / 13 on the team's machine** (first at 22:36 and again after each PR #48 fix); that is a team-machine result, **not a GitHub Actions run** (CI does not run Playwright). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
 * NFR-019…022 and NFR-026 (UI): only the patient booking journey is covered (component tests and one Chromium E2E); no usability review and no other browser.
 * NFR-005 (HTTPS) was not re-checked on a live URL.
@@ -401,7 +401,7 @@ Everything in this section was produced by running the command in the authoring 
 | Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **344 / 344 passed** (11 files; 321 Sprint 1 + 23 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
 | CI (GitHub Actions) — PR #46 and PR #48 | — | PR pages show the check passed (reviewer also reports TypeScript, build, Docker build and client tests green); {tbc("TEAM TO COMPLETE: run URLs")} |
-| CI (GitHub Actions) — PR #49 (docs and tooling only) | — | **Reviewer-reported:** backend **758 / 758** and Sprint 2 integration **39 / 39** passed; not seen by this author, no saved log; {tbc("TEAM TO COMPLETE: run URL")} |
+| CI (GitHub Actions) — PR #49 (docs and tooling only) | — | **Reviewer-reported:** backend **758 / 758**, Sprint 2 integration **39 / 39**, client **344 / 344** and the Docker build passed; not seen by this author, no saved log; {tbc("TEAM TO COMPLETE: run URL")} |
 
 Final run excerpt:
 {code(chr(10).join(l for l in read("docs/evidence/deliverable-2/final-run.txt").split(chr(10)) if l.startswith((" ✓", " Test Files", "      Tests", "commit", "date", "node", "exit")))[:2500])}
@@ -431,7 +431,7 @@ Final run excerpt:
 * **Not run anywhere yet:** the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S3-004/005/006, timing tests. (STS-S2-020, the booking E2E, is written and passed 13/13 in the team run.) `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
-* **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI exists on `feat/sprint-2-booking-ui`, not yet merged.)
+* **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI is merged into `staging` by PR #48; it is not yet on `main`.)
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
 ## E5. GCP deployment (matched to tag, commit and CI run)

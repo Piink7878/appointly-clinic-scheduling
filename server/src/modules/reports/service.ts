@@ -3,6 +3,7 @@ import { prisma } from '../../shared/database';
 import { AppError } from '../../shared/middleware/errorHandler';
 import { addDaysToDateString, toZonedDateString, zonedLocalToUtc } from '../../shared/utils/timezone';
 import { summarizeAppointments } from './aggregate';
+import { reportRangeError } from './validation';
 
 async function clinicTimezone(): Promise<string> {
   return (await prisma.clinicSetting.findFirst())?.timezone ?? 'Asia/Bangkok';
@@ -11,8 +12,8 @@ async function clinicTimezone(): Promise<string> {
 export class ReportService {
   /** Summary over the clinic-local date range [from, to] inclusive; capped at 366 days. */
   async summary(from: string, to: string, doctorUserId?: string) {
-    if (from > to) throw AppError.badRequest('from must not be after to.', 'VALIDATION_ERROR');
-    if (addDaysToDateString(from, 366) < to) throw AppError.badRequest('The date range must not exceed 366 days.', 'VALIDATION_ERROR');
+    const rangeError = reportRangeError(from, to);
+    if (rangeError) throw AppError.badRequest(rangeError, 'VALIDATION_ERROR');
     const tz = await clinicTimezone();
     const rows = await prisma.appointment.findMany({
       where: {

@@ -2,7 +2,7 @@
 
 * **Product Name:** Appointly — Clinic Appointment & Scheduling Management System
 * **Sprint Scope:** Sprint 2 — Availability & Appointment Management: `F-008` to `F-015` plus the Sprint 2 extensions of `F-001` and `F-002`
-* **Document Version:** 0.1 (contract baseline, written **before** implementation)
+* **Document Version:** 0.2 (v0.1 written **before** implementation; v0.2 records post-implementation corrections)
 * **Reference Documents:** SRS v1.0, Feature Inventory v1.0, System-Level SDS v1.0, Three-Sprint Plan v1.0, Sprint 1 Contracts v1.1
 
 ## Document & Contract Version History
@@ -10,6 +10,8 @@
 | Version | Date | Author(s) | Summary of changes and justification |
 | :--- | :--- | :--- | :--- |
 | **v0.1** | 2026-12-05 | Appointly Team | Initial Sprint 2 contract set: data, API, UI, validation, permissions, numbered AC, STS and DoD for `F-001`/`F-002` extensions and `F-008`–`F-015`. Committed before any Sprint 2 code. |
+
+| **v0.2** | 2026-12-05 | Appointly Team | Post-implementation revision (see §5). Corrects three things the first implementation pass showed: the delivered test files are fewer and differently named than planned; `AppointmentHistory` gained `actor_role` and `Appointment.idempotency_key` is `NOT NULL` (an auto key is generated when the header is absent); the availability response uses `bookable`. No acceptance criterion was weakened or removed. |
 
 > Revisions after this point are appended as new rows and new commits; earlier rows are never rewritten.
 
@@ -186,3 +188,18 @@
 5. Each feature has an Issue, a feature branch, a teammate-reviewed PR into the staging branch, a CI run, and a release PR into `main` with an immutable tag.
 6. `README.md`, `.env.example`, OpenAPI contract and these specs match the code.
 7. Known limitations and unexecuted checks are disclosed in the deliverable.
+
+---
+
+## 5. Revision log v0.2 (written after implementation; v0.1 text above is unchanged)
+
+| # | Item in v0.1 | What was delivered | Why |
+| :--- | :--- | :--- | :--- |
+| R1 | STS-S2-010..019 planned in ten separate integration files | Consolidated into `tests/sprint-2/integration/{booking,concurrency,lifecycle,schedule-conflicts,account}.test.ts` sharing `fixtures.ts`: STS-S2-010/011/013/014 → `booking`, 012 → `concurrency`, 015/016 → `lifecycle`, 017 → `schedule-conflicts`, 018/019 → `account` | One fixture per file group avoids creating the same doctor/service set ten times; AC coverage is unchanged (see traceability matrix) |
+| R2 | `idempotency_key VARCHAR(128) NULL` | `NOT NULL`; when the optional header is absent the server stores `auto-<uuid>` | The unique `(created_by, idempotency_key)` index then never has to reason about NULLs; behaviour for callers is the same |
+| R3 | `AppointmentHistory` columns `changed_by, action_type, previous_status, new_status, previous_start_datetime, new_start_datetime, override_reason, changed_at` | Same names, plus `actor_role` (role of the actor at the time) | Roles can change later; the ledger must keep the role that authorised the action (NFR-006). Only `ADMIN` is shown `changedBy`, `changedByRole`, `overrideReason` |
+| R4 | F-008 audit detail `conflictOverride, affectedAppointmentIds` | Implemented as written | — |
+| R5 | `POST /auth/register` returns `{ userId, patientId, email, role }` | Implemented as written | — |
+| R6 | Not specified: may a doctor mark an appointment COMPLETED before it starts? | **Allowed** (BR-032 has no time condition); a first draft added an `APPOINTMENT_NOT_STARTED` rule, which was removed again because the SRS does not require it | Contract/SRS are the baseline; the code must not invent rules |
+| R7 | STS-S2-020 Playwright E2E | **Not written, not run** | No browser UI for booking exists yet; see Deliverable 2 Part C remaining-work plan |
+| R8 | DoD item 5 (Issue → branch → teammate-reviewed PR → CI → tag) | Cannot be produced by the authoring sandbox (no GitHub access); the chain is left as a clearly marked **TEAM TO COMPLETE** table in the deliverable | An invented PR number would be fabricated evidence |

@@ -2,10 +2,19 @@
 
 * **Product Name:** Appointly
 * **System Name:** Clinic Appointment & Scheduling Management System
-* **Document Version:** 1.0 — Deliverable 1 Baseline Confirmed
+* **Document Version:** 1.1 — Deliverable 2 Update (v1.0 baseline + CHG-003..CHG-005)
 * **Project Type:** Responsive Web Application
 * **System Scope:** Single Clinic / Single Organization
 * **Status:** Engineering Baseline Approved
+
+---
+
+## Document Version History
+
+| Version | Date | Summary |
+| :--- | :--- | :--- |
+| 1.0 | 2026-11-08 | Deliverable 1 baseline. |
+| 1.1 | 2026-12-05 | Deliverable 2 update: FR-001 and FR-005 (change part) delivered in Sprint 2; FR-005 *reset by e-mail* moved to Sprint 3 (**CHG-004**, needs approval); fixed start interval set extended with 45 min (**CHG-005**, Lab 7 MNT-LAB7-01, already released); idempotency key unique per creator (**CHG-003**); decisions DEC-018..DEC-020 added. No requirement was deleted; no acceptance criterion was weakened. |
 
 ---
 
@@ -170,11 +179,11 @@ An authorized staff member or system administrator responsible for clinic-level 
 
 | ID | Functional Requirement | Priority |
 | :--- | :--- | :---: |
-| **FR-001** | The system shall allow patients to register an account by providing required personal and contact information (deferred to Sprint 2; Sprint 1 uses seeded accounts). | Should |
+| **FR-001** | The system shall allow patients to register an account by providing required personal and contact information (delivered in Sprint 2, `AC-F001-05`/`-06`; Sprint 1 used seeded accounts). | Should |
 | **FR-002** | The system shall allow registered users (Patient, Doctor, Clinic Administrator) to authenticate (log in), retrieve current-user identity, and terminate sessions (log out). | Must |
 | **FR-003** | The system shall identify each authenticated user's role and enforce Role-Based Access Control (RBAC) across all UI routes and API endpoints. | Must |
 | **FR-004** | The system shall allow authenticated users to view and update their own basic profile details. | Must |
-| **FR-005** | The system shall allow users to securely change or reset their passwords (deferred to Sprint 2). | Should |
+| **FR-005** | The system shall allow users to securely change (Sprint 2, `AC-F001-07`/`-08`) or reset (Sprint 3, **CHG-004**) their passwords. | Should |
 
 ### 4.2 Patient Management (M02)
 
@@ -405,6 +414,9 @@ Each Non-Functional Requirement specifies a measurable target, a practical verif
 | **DEC-015** | Medical / Clinical Records | Excluded from MVP | Confirmed |
 | **DEC-016** | Timezone & Timestamp Policy | Store all timestamps in UTC; display in clinic local timezone (default: `Asia/Bangkok`, UTC+7) | Confirmed |
 | **DEC-017** | Sprint 1 Account Provisioning | Sprint 1 uses reproducible seeded test accounts (`PATIENT`, `DOCTOR`, `ADMIN`) for authentication and RBAC verification; self-registration and password recovery are deferred to Sprint 2 | Confirmed |
+| **DEC-018** | Fixed start interval set | The configurable interval is one of 5, 10, 15, 20, 30, **45**, 60 minutes (default 15). Introduced by Lab 7 `MNT-LAB7-01`; the slot engine is tested with 45 (`AC-F009-03`) | Confirmed (v1.1, CHG-005) |
+| **DEC-019** | Idempotency scope | `Idempotency-Key` is unique **per creating user**, not globally, so one user's key can never collide with or reveal another user's appointment (`NFR-004`) | Confirmed (v1.1, CHG-003) |
+| **DEC-020** | Password reset delivery | Password change ships in Sprint 2; reset by e-mail ships with the notification dispatcher in Sprint 3 | **Proposed (v1.1, CHG-004) — awaiting approval** |
 
 ### 7.2 System Assumptions
 

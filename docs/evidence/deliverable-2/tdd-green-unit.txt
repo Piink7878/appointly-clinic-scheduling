@@ -1,0 +1,13 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 /home/claude/appointly-clinic-scheduling/server
+
+ ✓ tests/sprint-2/unit/slotEngine.test.ts (34 tests) 68ms
+ ✓ tests/sprint-2/unit/timezone-validation.test.ts (20 tests) 23ms
+ ✓ tests/sprint-2/unit/policy.test.ts (19 tests) 5ms
+
+ Test Files  3 passed (3)
+      Tests  73 passed (73)
+   Start at  18:39:02
+   Duration  772ms (transform 148ms, setup 0ms, collect 234ms, tests 96ms, environment 0ms, prepare 116ms)
+

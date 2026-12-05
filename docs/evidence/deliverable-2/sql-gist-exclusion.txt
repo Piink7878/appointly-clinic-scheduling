@@ -1,0 +1,129 @@
+BEGIN
+CREATE TABLE
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+ rec 
+-----
+ 
+(1 row)
+
+UPDATE 1
+ rec 
+-----
+ 
+(1 row)
+
+DO
+ n  | result |                          name                           |    expected     |     actual      
+----+--------+---------------------------------------------------------+-----------------+-----------------
+  1 | PASS   | first CONFIRMED booking inserts                         | OK              | OK
+  2 | PASS   | identical range, same doctor rejected                   | 23P01 exclusion | 23P01 exclusion
+  3 | PASS   | partial overlap (09:15-09:45) rejected                  | 23P01 exclusion | 23P01 exclusion
+  4 | PASS   | contained range (09:10-09:20) rejected                  | 23P01 exclusion | 23P01 exclusion
+  5 | PASS   | back-to-back (09:30-10:00) allowed, half-open           | OK              | OK
+  6 | PASS   | adjacent before (08:30-09:00) allowed                   | OK              | OK
+  7 | PASS   | same time, different doctor allowed                     | OK              | OK
+  8 | PASS   | CANCELLED row does not block                            | OK              | OK
+  9 | PASS   | CONFIRMED over CANCELLED allowed                        | OK              | OK
+ 10 | PASS   | COMPLETED row does not block                            | OK              | OK
+ 11 | PASS   | NO_SHOW row does not block                              | OK              | OK
+ 12 | PASS   | end <= start rejected by CHECK                          | 23514 check     | 23514 check
+ 13 | PASS   | duration 0 rejected by CHECK                            | 23514 check     | 23514 check
+ 14 | PASS   | duration 481 rejected by CHECK                          | 23514 check     | 23514 check
+ 15 | PASS   | idempotency key first use                               | OK              | OK
+ 16 | PASS   | same creator + same key rejected (even at another time) | 23505 unique    | 23505 unique
+ 17 | PASS   | unknown doctor rejected by FK                           | 23503 fk        | 23503 fk
+ 18 | PASS   | slot reusable after cancel                              | OK              | OK
+ 19 | PASS   | doctor with appointments cannot be deleted              | 23503 fk        | 23503 fk
+(19 rows)
+
+ passed | failed | total 
+--------+--------+-------
+     19 |      0 |    19
+(1 row)
+
+ROLLBACK

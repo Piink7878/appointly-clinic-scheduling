@@ -186,7 +186,8 @@ export class ScheduleController {
         doctorId,
         shifts,
         req.user.userId,
-        reason
+        reason,
+        req.body?.acknowledgeConflicts === true
       );
 
       const result = {
@@ -235,7 +236,8 @@ export class ScheduleController {
         doctorId,
         validatedInput,
         req.user.userId,
-        true
+        true,
+        req.body?.acknowledgeConflicts === true
       );
 
       sendSuccess(res, exception, 'Doctor schedule exception created successfully by administrator.', 201);
@@ -260,7 +262,8 @@ export class ScheduleController {
         doctorId,
         exceptionId,
         req.user.userId,
-        true
+        true,
+        req.body?.acknowledgeConflicts === true
       );
 
       sendSuccess(res, result, 'Doctor schedule exception deleted successfully by administrator.', 200);

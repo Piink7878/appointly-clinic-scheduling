@@ -1,5 +1,5 @@
 // ==============================================================================
-// Appointly — Prisma Schema Definition (Sprint 1)
+// Appointly — Prisma Schema Definition (Sprint 1 + Sprint 2 appointments)
 // ==============================================================================
 // Reference: System-Level SDS Section 3 & Sprint 1 Engineering Contracts
 // Database: PostgreSQL 16
@@ -52,20 +52,22 @@ enum ExceptionType {
 
 /// Stores shared authentication credentials and role assignments for all system users.
 model User {
-  userId            String              @id @default(uuid()) @map("user_id") @db.Uuid
-  email             String              @unique @db.VarChar(255)
-  passwordHash      String              @map("password_hash") @db.VarChar(255)
-  role              Role                @default(PATIENT)
-  accountStatus     AccountStatus       @default(ACTIVE) @map("account_status")
-  refreshTokenHash  String?             @map("refresh_token_hash") @db.VarChar(255)
-  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userId           String        @id @default(uuid()) @map("user_id") @db.Uuid
+  email            String        @unique @db.VarChar(255)
+  passwordHash     String        @map("password_hash") @db.VarChar(255)
+  role             Role          @default(PATIENT)
+  accountStatus    AccountStatus @default(ACTIVE) @map("account_status")
+  refreshTokenHash String?       @map("refresh_token_hash") @db.VarChar(255)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  patient           Patient?
-  doctor            Doctor?
-  createdExceptions ScheduleException[]
-  updatedSettings   ClinicSetting[]
-  auditLogs         AuditLog[]
+  patient             Patient?
+  doctor              Doctor?
+  createdExceptions   ScheduleException[]
+  updatedSettings     ClinicSetting[]
+  auditLogs           AuditLog[]
+  createdAppointments Appointment[]        @relation("AppointmentCreator")
+  historyEntries      AppointmentHistory[]
 
   @@map("users")
 }
@@ -81,54 +83,57 @@ model Patient {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user        User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  appointments Appointment[]
 
   @@map("patients")
 }
 
 /// Stores medical provider profile metadata and booking eligibility status.
 model Doctor {
-  doctorId                  String              @id @default(uuid()) @map("doctor_id") @db.Uuid
-  userId                    String              @unique @map("user_id") @db.Uuid
-  fullName                  String              @map("full_name") @db.VarChar(150)
-  specialization            String              @db.VarChar(150)
-  professionalLicenseNumber String?             @map("professional_license_number") @db.VarChar(100)
-  profileStatus             ProfileStatus       @default(ACTIVE) @map("profile_status")
-  createdAt                 DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                 DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  doctorId                  String        @id @default(uuid()) @map("doctor_id") @db.Uuid
+  userId                    String        @unique @map("user_id") @db.Uuid
+  fullName                  String        @map("full_name") @db.VarChar(150)
+  specialization            String        @db.VarChar(150)
+  professionalLicenseNumber String?       @map("professional_license_number") @db.VarChar(100)
+  profileStatus             ProfileStatus @default(ACTIVE) @map("profile_status")
+  createdAt                 DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user                      User                @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  doctorServices            DoctorService[]
-  schedules                 DoctorSchedule[]
-  exceptions                ScheduleException[]
+  user           User                @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  doctorServices DoctorService[]
+  schedules      DoctorSchedule[]
+  exceptions     ScheduleException[]
+  appointments   Appointment[]
 
   @@map("doctors")
 }
 
 /// Stores the clinic's catalog of billable/schedulable outpatient services.
 model MedicalService {
-  serviceId       String          @id @default(uuid()) @map("service_id") @db.Uuid
-  serviceName     String          @unique @map("service_name") @db.VarChar(150)
-  description     String?         @db.Text
-  durationMinutes Int             @map("duration_minutes") // CHECK (duration_minutes > 0 AND duration_minutes <= 480)
-  serviceStatus   ServiceStatus   @default(ACTIVE) @map("service_status")
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  serviceId       String        @id @default(uuid()) @map("service_id") @db.Uuid
+  serviceName     String        @unique @map("service_name") @db.VarChar(150)
+  description     String?       @db.Text
+  durationMinutes Int           @map("duration_minutes") // CHECK (duration_minutes > 0 AND duration_minutes <= 480)
+  serviceStatus   ServiceStatus @default(ACTIVE) @map("service_status")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  doctorServices  DoctorService[]
+  doctorServices DoctorService[]
+  appointments   Appointment[]
 
   @@map("medical_services")
 }
 
 /// Join entity modeling the many-to-many assignment between doctors and medical services.
 model DoctorService {
-  doctorServiceId String         @id @default(uuid()) @map("doctor_service_id") @db.Uuid
-  doctorId        String         @map("doctor_id") @db.Uuid
-  serviceId       String         @map("service_id") @db.Uuid
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  doctorServiceId String   @id @default(uuid()) @map("doctor_service_id") @db.Uuid
+  doctorId        String   @map("doctor_id") @db.Uuid
+  serviceId       String   @map("service_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  doctor          Doctor         @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
-  service         MedicalService @relation(fields: [serviceId], references: [serviceId], onDelete: Cascade)
+  doctor  Doctor         @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
+  service MedicalService @relation(fields: [serviceId], references: [serviceId], onDelete: Cascade)
 
   @@unique([doctorId, serviceId])
   @@map("doctor_services")
@@ -140,12 +145,12 @@ model DoctorSchedule {
   doctorId   String   @map("doctor_id") @db.Uuid
   dayOfWeek  Int      @map("day_of_week") @db.SmallInt // CHECK (day_of_week >= 0 AND day_of_week <= 6)
   startTime  String   @map("start_time") @db.VarChar(8) // HH:mm:ss
-  endTime    String   @map("end_time") @db.VarChar(8)   // HH:mm:ss, CHECK (end_time > start_time)
+  endTime    String   @map("end_time") @db.VarChar(8) // HH:mm:ss, CHECK (end_time > start_time)
   isActive   Boolean  @default(true) @map("is_active")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  doctor     Doctor   @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
+  doctor Doctor @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
 
   @@map("doctor_schedules")
 }
@@ -156,30 +161,30 @@ model ScheduleException {
   doctorId      String        @map("doctor_id") @db.Uuid
   exceptionDate DateTime      @map("exception_date") @db.Date
   startTime     String?       @map("start_time") @db.VarChar(8) // HH:mm:ss (NULL for full-day)
-  endTime       String?       @map("end_time") @db.VarChar(8)   // HH:mm:ss (NULL for full-day)
+  endTime       String?       @map("end_time") @db.VarChar(8) // HH:mm:ss (NULL for full-day)
   exceptionType ExceptionType @map("exception_type")
   reason        String?       @db.VarChar(255)
   createdBy     String        @map("created_by") @db.Uuid
   createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  doctor        Doctor        @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
-  author        User          @relation(fields: [createdBy], references: [userId], onDelete: Cascade)
+  doctor Doctor @relation(fields: [doctorId], references: [doctorId], onDelete: Cascade)
+  author User   @relation(fields: [createdBy], references: [userId], onDelete: Cascade)
 
   @@map("schedule_exceptions")
 }
 
 /// Stores clinic-wide configurable operational parameters governed by Clinic Administrators.
 model ClinicSetting {
-  settingId                  String    @id @default(uuid()) @map("setting_id") @db.Uuid
-  clinicName                 String    @map("clinic_name") @db.VarChar(150)
-  timezone                   String    @default("Asia/Bangkok") @db.VarChar(64)
-  fixedStartIntervalMinutes  Int       @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 45, 60))
-  cancellationCutoffHours    Int       @default(24) @map("cancellation_cutoff_hours")     // CHECK (cancellation_cutoff_hours >= 0)
-  reminderLeadHours          Int       @default(24) @map("reminder_lead_hours")           // CHECK (reminder_lead_hours > 0)
-  updatedBy                  String?   @map("updated_by") @db.Uuid
-  updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  settingId                 String   @id @default(uuid()) @map("setting_id") @db.Uuid
+  clinicName                String   @map("clinic_name") @db.VarChar(150)
+  timezone                  String   @default("Asia/Bangkok") @db.VarChar(64)
+  fixedStartIntervalMinutes Int      @default(15) @map("fixed_start_interval_minutes") // CHECK (fixed_start_interval_minutes IN (5, 10, 15, 20, 30, 45, 60))
+  cancellationCutoffHours   Int      @default(24) @map("cancellation_cutoff_hours") // CHECK (cancellation_cutoff_hours >= 0)
+  reminderLeadHours         Int      @default(24) @map("reminder_lead_hours") // CHECK (reminder_lead_hours > 0)
+  updatedBy                 String?  @map("updated_by") @db.Uuid
+  updatedAt                 DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  updater                    User?     @relation(fields: [updatedBy], references: [userId], onDelete: SetNull)
+  updater User? @relation(fields: [updatedBy], references: [userId], onDelete: SetNull)
 
   @@map("clinic_settings")
 }
@@ -194,7 +199,78 @@ model AuditLog {
   details    Json?    @db.JsonB
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user       User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@map("audit_logs")
+}
+
+// ------------------------------------------------------------------------------
+// Sprint 2: Appointments (F-009..F-015)
+// ------------------------------------------------------------------------------
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentAction {
+  CREATED
+  RESCHEDULED
+  CANCELLED
+  STATUS_UPDATED
+  ADMIN_OVERRIDE
+}
+
+/// A booked time with one doctor for one service. Name/duration are snapshotted (NFR-014).
+/// The GiST exclusion constraint `no_overlapping_confirmed_appointments` (migration SQL) is the last line of
+/// defence against double booking; Prisma cannot express it, so it lives only in the migration.
+model Appointment {
+  appointmentId           String            @id @default(uuid()) @map("appointment_id") @db.Uuid
+  patientId               String            @map("patient_id") @db.Uuid
+  doctorId                String            @map("doctor_id") @db.Uuid
+  serviceId               String            @map("service_id") @db.Uuid
+  startDatetime           DateTime          @map("start_datetime") @db.Timestamptz(6)
+  endDatetime             DateTime          @map("end_datetime") @db.Timestamptz(6)
+  serviceNameSnapshot     String            @map("service_name_snapshot") @db.VarChar(150)
+  durationMinutesSnapshot Int               @map("duration_minutes_snapshot")
+  status                  AppointmentStatus @default(CONFIRMED)
+  idempotencyKey          String            @map("idempotency_key") @db.VarChar(128)
+  createdBy               String            @map("created_by") @db.Uuid
+  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  patient Patient              @relation(fields: [patientId], references: [patientId], onDelete: Restrict)
+  doctor  Doctor               @relation(fields: [doctorId], references: [doctorId], onDelete: Restrict)
+  service MedicalService       @relation(fields: [serviceId], references: [serviceId], onDelete: Restrict)
+  creator User                 @relation("AppointmentCreator", fields: [createdBy], references: [userId], onDelete: Restrict)
+  history AppointmentHistory[]
+
+  @@unique([createdBy, idempotencyKey])
+  @@index([doctorId, startDatetime])
+  @@index([patientId, startDatetime])
+  @@index([status, startDatetime])
+  @@map("appointments")
+}
+
+/// Append-only ledger of every state change of an appointment (BR-033).
+model AppointmentHistory {
+  historyId     String             @id @default(uuid()) @map("history_id") @db.Uuid
+  appointmentId String             @map("appointment_id") @db.Uuid
+  action        AppointmentAction  @map("action_type")
+  actorUserId   String             @map("changed_by") @db.Uuid
+  actorRole     Role               @map("actor_role")
+  fromStatus    AppointmentStatus? @map("previous_status")
+  toStatus      AppointmentStatus? @map("new_status")
+  oldStart      DateTime?          @map("previous_start_datetime") @db.Timestamptz(6)
+  newStart      DateTime?          @map("new_start_datetime") @db.Timestamptz(6)
+  reason        String?            @map("override_reason") @db.VarChar(500)
+  createdAt     DateTime           @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [appointmentId], onDelete: Restrict)
+  actor       User        @relation(fields: [actorUserId], references: [userId], onDelete: Restrict)
+
+  @@index([appointmentId, createdAt])
+  @@map("appointment_history")
 }

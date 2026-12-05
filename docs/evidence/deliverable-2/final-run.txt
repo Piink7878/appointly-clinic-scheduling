@@ -1,0 +1,38 @@
+# Final executed-check run
+date: 2026-12-05T11:53:53Z
+commit: 8fa260c09334bcc68c29a5cd58b50a23252db107
+node: v22.23.5  psql: psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+$ npx vitest run tests/sprint-2/unit tests/sprint-2/gates tests/sprint-3/unit
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 /home/claude/appointly-clinic-scheduling/server
+
+ ✓ tests/sprint-2/unit/slotEngine.test.ts (34 tests) 49ms
+ ✓ tests/sprint-2/unit/timezone-validation.test.ts (20 tests) 25ms
+ ✓ tests/sprint-2/gates/route-guards.test.ts (22 tests) 96ms
+ ✓ tests/sprint-2/unit/policy.test.ts (19 tests) 5ms
+ ✓ tests/sprint-3/unit/reminderPolicy.test.ts (18 tests) 3ms
+ ✓ tests/sprint-3/unit/reportAggregate.test.ts (6 tests) 8ms
+
+ Test Files  6 passed (6)
+      Tests  119 passed (119)
+   Start at  18:53:53
+   Duration  1.71s (transform 348ms, setup 0ms, collect 683ms, tests 187ms, environment 1ms, prepare 227ms)
+
+
+$ npx vitest run tests/sprint-1/unit
+ ✓ tests/sprint-1/unit/seed-config.test.ts (14 tests) 5ms
+ ✓ tests/sprint-1/unit/seed-policy.test.ts (14 tests) 4ms
+
+ Test Files  7 passed (7)
+      Tests  131 passed (131)
+   Start at  18:53:55
+   Duration  2.31s (transform 181ms, setup 0ms, collect 307ms, tests 1.06s, environment 1ms, prepare 259ms)
+
+
+$ npx tsc --noEmit
+exit=0
+
+$ npx eslint src tests/sprint-2 tests/sprint-3
+exit=0

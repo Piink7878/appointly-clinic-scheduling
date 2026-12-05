@@ -1,0 +1,19 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 /home/claude/appointly-clinic-scheduling/server
+
+ ✓ tests/sprint-1/unit/scheduleValidator.test.ts (17 tests) 16ms
+ ✓ tests/sprint-1/unit/security.test.ts (14 tests) 926ms
+   ✓ Argon2id password hashing > salts every hash: hashing the same password twice gives different hashes that both verify 374ms
+   ✓ Argon2id password hashing > verifies the right password and rejects the wrong one (case-sensitive) 437ms
+ ✓ tests/sprint-1/unit/shared-utils.test.ts (19 tests) 9ms
+ ✓ tests/sprint-1/unit/loginRateLimiter.test.ts (18 tests) 10ms
+ ✓ tests/sprint-1/unit/timezone.test.ts (35 tests) 27ms
+ ✓ tests/sprint-1/unit/seed-config.test.ts (14 tests) 4ms
+ ✓ tests/sprint-1/unit/seed-policy.test.ts (14 tests) 4ms
+
+ Test Files  7 passed (7)
+      Tests  131 passed (131)
+   Start at  18:49:26
+   Duration  2.31s (transform 163ms, setup 0ms, collect 312ms, tests 997ms, environment 1ms, prepare 281ms)
+

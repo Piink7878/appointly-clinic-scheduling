@@ -7,7 +7,7 @@
 
 import { type Request, type Response, type NextFunction } from 'express';
 import { patientService } from './service';
-import { updatePatientSchema, getPatientsQuerySchema } from './validation';
+import { updatePatientSchema, getPatientsQuerySchema, updatePatientStatusSchema } from './validation';
 import { AppError } from '../../shared/middleware/errorHandler';
 
 import { sendSuccess } from '../../shared/utils/response';
@@ -77,6 +77,18 @@ export class PatientController {
         { items: result.items, total: result.total, page: result.page, limit: result.limit },
         'Patient directory retrieved successfully.'
       );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** PATCH /api/v1/admin/patients/:patientId/status (Sprint 2) */
+  async updateStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user?.userId) throw AppError.unauthorized('Authentication token is required.', 'UNAUTHORIZED');
+      const input = updatePatientStatusSchema.parse(req.body);
+      const result = await patientService.updatePatientStatus(req.user.userId, req.params.patientId, input);
+      sendSuccess(res, result, 'Patient status updated successfully.');
     } catch (error) {
       next(error);
     }

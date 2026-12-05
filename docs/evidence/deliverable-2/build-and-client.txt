@@ -1,0 +1,19 @@
+$ (server) npx tsc --outDir /tmp/server-build-check
+exit=0
+
+$ (client) npx tsc --noEmit
+exit=0
+
+$ (client) npx vitest run
+ ✓ tests/sprint-1/navigation.test.tsx (47 tests) 1885ms
+stderr | tests/sprint-1/app.test.tsx > Client Foundation & App Rendering > renders welcome heading
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/sprint-1/app.test.tsx (1 test) 32ms
+
+ Test Files  10 passed (10)
+      Tests  322 passed (322)
+   Start at  18:54:32
+   Duration  17.17s (transform 571ms, setup 0ms, collect 2.53s, tests 10.90s, environment 2.23s, prepare 369ms)
+

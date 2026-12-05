@@ -2,7 +2,7 @@
 
 * **Product Name:** Appointly
 * **System Name:** Clinic Appointment & Scheduling Management System
-* **Document Version:** 1.0 — Deliverable 1 Baseline Confirmed
+* **Document Version:** 1.1 — Deliverable 2 Update (v1.0 baseline + CHG-003..CHG-005)
 * **Reference Documents:** SRS & Product Scope v1.0; Feature Inventory & Traceability v1.0; System-Level SDS v1.0
 * **Project Type:** Responsive Web Application
 * **System Scope:** Single Clinic / Single Organization
@@ -19,7 +19,7 @@ The Appointly MVP is structured into three sequential, dependency-driven Sprints
 | Sprint | Sprint Name | Allocated Features | Core Modules | Required Outcome & Course Checkpoint |
 | :--- | :--- | :--- | :--- | :--- |
 | **Sprint 1** | System Foundation & Clinic Configuration | `F-001` (Core), `F-002` (Core), `F-003`, `F-004`, `F-005`, `F-006`, `F-007` | M01, M02, M03, M04, M05 | Working domain vertical slice (Auth/RBAC with seeded accounts, Doctor/Service catalogs, Doctor-Service assignment, Doctor Self-Schedule with conflict validation, and Clinic Settings) persisted in PostgreSQL.<br>**Checkpoint:** Project Deliverable 1 (Due 8 Nov 2026) & Lab 5 Cloud Deployment (Due 15 Nov 2026). |
-| **Sprint 2** | Availability & Appointment Management | `F-001` (Ext.), `F-002` (Ext.), `F-008`, `F-009`, `F-010`, `F-011`, `F-012`, `F-013`, `F-014`, `F-015` | M01, M02, M05, M06 | Completed core expansion: self-registration & password recovery, schedule conflict validation against bookings, 15-min Hybrid Time Slot engine, atomic patient/admin booking, PostgreSQL GiST double-booking prevention, rescheduling/cancellation (24h cutoff), and status/history audit trail.<br>**Checkpoint:** Project Deliverable 2 (Due 29 Nov 2026). |
+| **Sprint 2** | Availability & Appointment Management | `F-001` (Ext.), `F-002` (Ext.), `F-008`, `F-009`, `F-010`, `F-011`, `F-012`, `F-013`, `F-014`, `F-015` | M01, M02, M05, M06 | Completed core expansion: self-registration & password change (reset by e-mail moves to Sprint 3, CHG-004), schedule conflict validation against bookings, 15-min Hybrid Time Slot engine, atomic patient/admin booking, PostgreSQL GiST double-booking prevention, rescheduling/cancellation (24h cutoff), and status/history audit trail.<br>**Checkpoint:** Project Deliverable 2 (Due 29 Nov 2026). |
 | **Sprint 3** | Notifications & Clinic Insights | `F-016`, `F-017`, `F-018`, `F-019` | M07, M08 | Remaining features, integration, and product hardening: decoupled In-App + Email notifications, scheduled reminders, asynchronous delivery retry worker, real-time clinic dashboard, and custom date-range statistical reports.<br>**Checkpoint:** Progress on 29 Nov; Final Project Release (Due 13 Dec 2026). |
 
 ### 1.2 Cross-Sprint & Cross-Feature Dependencies

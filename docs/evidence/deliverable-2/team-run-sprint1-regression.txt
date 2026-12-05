@@ -1,0 +1,34 @@
+# Sprint 1 server test suite (unit + database integration) re-run on the Sprint 2 candidate — by the team
+# Source: terminal output pasted by the team into the working session (colour codes/mojibake removed; meaningful lines kept).
+# Date/time : 2026-12-05 20:09:35 local (UTC+07:00); Windows PC, PostgreSQL 16, database appointly_test
+# Code      : candidate branch feat/sprint-2-appointments at 258e41a (before the fix below)
+# Command   : cd server; npx vitest run tests/sprint-1
+
+ Test Files  1 failed | 25 passed (26)
+      Tests  1 failed | 574 passed (575)
+   Duration  38.42s
+
+ FAILED (1):
+  tests/sprint-1/integration/route-guards.test.ts
+    > Route protection matrix (RBAC) > every route is classified (public, or a known role set) — no endpoint ships unreviewed
+    expected [ 'POST /auth/register', ...(9) ] to deeply equal []
+    unclassified: POST /auth/register, PATCH /auth/password, GET /doctors/:doctorId/availability,
+                  POST /appointments, GET /appointments, GET /appointments/:appointmentId,
+                  GET /appointments/:appointmentId/history, PATCH /appointments/:appointmentId/reschedule,
+                  PATCH /appointments/:appointmentId/cancel, PATCH /appointments/:appointmentId/status
+
+ Meaning: the Sprint 1 guard test works as designed — a new endpoint cannot ship until its allowed roles are
+ declared. The 10 new Sprint 2 routes were not yet in its table. This is a Sprint 2 omission (DEF-S2-03), not a
+ Sprint 1 defect. Fix: the 10 routes were classified in the test (see the fix commit after 258e41a).
+ Fix commit: 86c9ffc.
+
+ Notes on tests that print errors but PASS (expected negative cases): duplicate doctor-service assignment (409),
+ concurrent schedule exception (one 409), CHECK constraint 23514 for interval 7, health/readiness failure paths.
+ The timing-sensitive login rate-limit suite (TD-03) passed in this run (7/7).
+
+# Re-run after the fix (same machine, 2026-12-05 20:13:20 local), file only:
+#   npx vitest run tests/sprint-1/integration/route-guards.test.ts
+#   Test Files  1 passed (1)
+#        Tests  91 passed (91)
+#   Duration  3.18s
+# The other 25 files were not re-run after the fix; the fix changed only that test file.

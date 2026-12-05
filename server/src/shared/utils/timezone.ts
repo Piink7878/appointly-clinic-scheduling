@@ -152,3 +152,46 @@ export function bangkokToUtcDate(bangkokDate: Date | string): Date {
   return new Date(date.getTime() - 7 * 60 * 60 * 1000);
 }
 
+
+// ------------------------------------------------------------------------------
+// Sprint 2: generic clinic-timezone helpers (the clinic timezone is configurable, DEC-016)
+// ------------------------------------------------------------------------------
+
+/** Offset (local - UTC) in milliseconds of `timezone` at the instant `utcMs`. */
+function timezoneOffsetMs(utcMs: number, timezone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(utcMs));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/** Clinic-local calendar date (YYYY-MM-DD) + seconds after local midnight -> UTC instant, for any IANA zone. */
+export function zonedLocalToUtc(dateStr: string, secondsFromMidnight: number, timezone: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const guess = Date.UTC(year, month - 1, day) + secondsFromMidnight * 1000;
+  const firstOffset = timezoneOffsetMs(guess, timezone);
+  let utc = guess - firstOffset;
+  const secondOffset = timezoneOffsetMs(utc, timezone);
+  if (secondOffset !== firstOffset) utc = guess - secondOffset;
+  return new Date(utc);
+}
+
+/** The clinic-local calendar date (YYYY-MM-DD) on which the UTC instant falls. */
+export function toZonedDateString(utcDate: Date | string, timezone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ensureDate(utcDate));
+}
+
+/** Day of week (0 = Sunday .. 6 = Saturday) of a calendar date string; independent of any timezone. */
+export function dayOfWeekOf(dateStr: string): number {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** The calendar date `days` after `dateStr`. */
+export function addDaysToDateString(dateStr: string, days: number): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}

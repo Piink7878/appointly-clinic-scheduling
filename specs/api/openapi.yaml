@@ -6,7 +6,12 @@ info:
     and scheduling management system providing role-scoped capabilities for
     Patients, Doctors, and Clinic Administrators.
 
-    **Sprint 1 scope** (this document): authentication, patient profiles, doctor
+    **Version 1.1.0 (Deliverable 2)** adds the Sprint 2 appointment endpoints, `POST /auth/register`,
+    `PATCH /auth/password`, `PATCH /admin/patients/{patientId}/status` and the Sprint 3 report endpoints
+    that are already implemented (`/admin/dashboard`, `/admin/reports/summary`, `/doctors/me/dashboard`).
+    Notification endpoints are still planned.
+
+    **Sprint 1 scope**: authentication, patient profiles, doctor
     management, medical services, doctor-service assignment, doctor and administrator
     schedule management, and clinic settings. Appointment, notification and report
     endpoints are mounted but not implemented yet.
@@ -22,7 +27,7 @@ info:
     - Every administrator mutation writes exactly one AuditLog row in the same transaction.
     - The same routes are also mounted without the `/v1` prefix (`/api/*`) for the
       deployment smoke test; clients must use `/api/v1`.
-  version: 1.0.0
+  version: 1.1.0
 servers:
   - url: http://localhost:4000/api/v1
     description: Local Development Server
@@ -987,19 +992,157 @@ paths:
 
   /admin/dashboard:
     get:
-      summary: Administrator dashboard placeholder
-      description: Returns a static readiness marker; real metrics arrive with the reporting sprint.
-      operationId: adminDashboard
-      tags: [Admin]
+      tags: [Reports]
+      summary: Operational dashboard (ADMIN) - today's counts by status and the next 10 confirmed appointments (F-018)
       responses:
-        '200':
-          description: Placeholder.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SuccessEnvelope' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-
+        '200': {description: Dashboard}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports/summary:
+    get:
+      tags: [Reports]
+      summary: Appointment summary for a clinic-local date range (ADMIN) (F-019)
+      parameters:
+        - {name: from, in: query, required: true, schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: "Totals by status/doctor/service; noShowRate = NO_SHOW/(COMPLETED+NO_SHOW), null when 0"}
+        '400': {description: "from > to, impossible date, or range > 366 days"}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /doctors/me/dashboard:
+    get:
+      tags: [Reports]
+      summary: The doctor's own dashboard (DOCTOR) (F-018, FR-046)
+      responses:
+        '200': {description: Dashboard restricted to the doctor's appointments}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Patient self-registration (F-001 ext., FR-001). The role is always PATIENT.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [email, password, fullName, phoneNumber], properties: {email: {type: string, format: email}, password: {type: string, minLength: 8, maxLength: 128}, fullName: {type: string}, phoneNumber: {type: string}, dateOfBirth: {type: string, format: date}}}}}
+      responses:
+        '201': {description: "Created: { userId, patientId, email, role }"}
+        '400': {description: VALIDATION_ERROR}
+        '409': {description: EMAIL_ALREADY_EXISTS}
+  /auth/password:
+    patch:
+      tags: [Auth]
+      summary: Change own password (F-001 ext., FR-005); revokes sessions
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [currentPassword, newPassword], properties: {currentPassword: {type: string}, newPassword: {type: string, minLength: 8, maxLength: 128}}}}}
+      responses:
+        '200': {description: Changed; cookies cleared}
+        '400': {description: Weak new password}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {description: INVALID_CURRENT_PASSWORD or PASSWORD_UNCHANGED}
+  /admin/patients/{patientId}/status:
+    patch:
+      tags: [Patients]
+      summary: Activate or deactivate a patient account (ADMIN) (F-002 ext., FR-008)
+      parameters: [{name: patientId, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [status], properties: {status: {type: string, enum: [ACTIVE, INACTIVE]}}}}}
+      responses:
+        '200': {description: "{ patientId, status, changed }"}
+        '400': {description: Invalid status}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: PATIENT_NOT_FOUND}
+  /doctors/{doctorId}/availability:
+    get:
+      tags: [Appointments]
+      summary: Bookable start times for a doctor, service and clinic-local date (F-009)
+      parameters:
+        - {name: doctorId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: serviceId, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: date, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: "{ bookable, slots:[{startDatetime,endDatetime,localTime}], durationMinutes, intervalMinutes, timezone }; bookable=false and no slots for an inactive/unassigned pair"}
+        '400': {description: Malformed or impossible date}
+        '404': {description: DOCTOR_NOT_FOUND or SERVICE_NOT_FOUND}
+  /appointments:
+    post:
+      tags: [Appointments]
+      summary: Book an appointment (PATIENT for self, ADMIN with patientId) (F-010, F-012)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: false, description: "8-128 printable characters; unique per creator", schema: {type: string}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [serviceId, doctorId, startDatetime], properties: {serviceId: {type: string, format: uuid}, doctorId: {type: string, format: uuid}, startDatetime: {type: string, format: date-time, description: "ISO 8601 with offset"}, patientId: {type: string, format: uuid, description: "ADMIN only; required for ADMIN"}}}}}
+      responses:
+        '201': {description: Booked, status CONFIRMED}
+        '200': {description: Idempotent replay of the same request}
+        '400': {description: VALIDATION_ERROR}
+        '403': {description: Doctor role, or a patient booking for another patient}
+        '409': {description: SLOT_UNAVAILABLE}
+        '422': {description: "PAST_APPOINTMENT, INVALID_SLOT, INACTIVE_DOCTOR, INACTIVE_SERVICE, DOCTOR_NOT_ASSIGNED, IDEMPOTENCY_KEY_REUSED"}
+    get:
+      tags: [Appointments]
+      summary: List appointments scoped to the caller (F-013)
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [CONFIRMED, COMPLETED, CANCELLED, NO_SHOW]}}
+        - {name: scope, in: query, schema: {type: string, enum: [upcoming, past]}}
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        '200': {description: "{ items, page, limit, total }"}
+  /appointments/{appointmentId}:
+    get:
+      tags: [Appointments]
+      summary: One appointment (404 when it is not the caller's) (F-013)
+      parameters: [{name: appointmentId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Appointment}
+        '404': {description: APPOINTMENT_NOT_FOUND}
+  /appointments/{appointmentId}/history:
+    get:
+      tags: [Appointments]
+      summary: Immutable history; changedBy/overrideReason only for ADMIN (F-015)
+      parameters: [{name: appointmentId, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Ordered history}
+        '404': {description: APPOINTMENT_NOT_FOUND}
+  /appointments/{appointmentId}/reschedule:
+    patch:
+      tags: [Appointments]
+      summary: Move a confirmed appointment (F-014)
+      parameters: [{name: appointmentId, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [startDatetime], properties: {startDatetime: {type: string, format: date-time}, overrideReason: {type: string, maxLength: 500}}}}}
+      responses:
+        '200': {description: Rescheduled}
+        '409': {description: SLOT_UNAVAILABLE; original unchanged}
+        '422': {description: "CUTOFF_EXCEEDED, OVERRIDE_REASON_REQUIRED, INVALID_STATUS_TRANSITION, slot rules"}
+  /appointments/{appointmentId}/cancel:
+    patch:
+      tags: [Appointments]
+      summary: Cancel a confirmed appointment (F-014)
+      parameters: [{name: appointmentId, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {overrideReason: {type: string, maxLength: 500}}}}}
+      responses:
+        '200': {description: Cancelled; slot freed}
+        '422': {description: "CUTOFF_EXCEEDED, OVERRIDE_REASON_REQUIRED, INVALID_STATUS_TRANSITION"}
+  /appointments/{appointmentId}/status:
+    patch:
+      tags: [Appointments]
+      summary: Mark COMPLETED or NO_SHOW (assigned DOCTOR or ADMIN) (F-015)
+      parameters: [{name: appointmentId, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [status], properties: {status: {type: string, enum: [COMPLETED, NO_SHOW]}}}}}
+      responses:
+        '200': {description: Updated}
+        '400': {description: Other status values}
+        '403': {description: Patient}
+        '422': {description: INVALID_STATUS_TRANSITION}
 components:
   securitySchemes:
     cookieAuth:

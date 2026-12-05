@@ -48,13 +48,13 @@ NFR = {
  "NFR-016": ("E-mail failure never rolls back booking", "STS-S3-006", "—", "NOT BUILT (planned)"),
  "NFR-017": ("Async retry, no duplicates", "STS-S3-002/006", f"{S3U}reminderPolicy.test.ts (backoff)", "PARTIAL: backoff rule PASS; worker NOT BUILT"),
  "NFR-018": ("Idempotency-Key replay", "STS-S2-012/006", f"{UNIT}policy.test.ts; {INT}concurrency.test.ts", "PASS"),
- "NFR-019": ("Guided UI", "STS-S2-020", "—", "PLANNED (Playwright E2E not written; no booking UI)"),
- "NFR-020": ("UI feedback states", "STS-S2-020", "—", "PLANNED (S1 UI per Lab 6 UAT)"),
- "NFR-021": ("Slot state UI", "STS-S2-020", "—", "PLANNED (no booking UI)"),
+ "NFR-019": ("Guided UI", "STS-S2-020", "—", "PARTIAL: booking journey PASS in Playwright E2E (STS-S2-020, team run 22:36); no usability review"),
+ "NFR-020": ("UI feedback states", "STS-S2-020", f"client/tests/sprint-2/appointments.test.tsx (15)", "PARTIAL: loading, empty and error states PASS (component tests); S1 UI per Lab 6 UAT"),
+ "NFR-021": ("Slot state UI", "STS-S2-020", f"client/tests/sprint-2/appointments.test.tsx (15)", "PARTIAL: slot list, 409 message and reload PASS (component tests); 409 path not in E2E"),
  "NFR-022": ("Responsive layouts", "Playwright viewport check", "—", "PLANNED / S1 per Lab 6 UAT"),
  "NFR-024": ("Three-tier layout review", "review", "server/src/modules/*", "REVIEWED (no automated test)"),
  "NFR-025": ("Backend validation of all inputs", "STS-S2-008/021", f"{UNIT}timezone-validation.test.ts; {GATE}", "PASS (Sprint 2/3 schemas); S1 PASS"),
- "NFR-026": ("Cross-browser run", "Playwright", "—", "PLANNED (Chromium only, not run)"),
+ "NFR-026": ("Cross-browser run", "Playwright", "—", "PARTIAL: Chromium only, 13/13 PASS (team run 22:36); other browsers not run"),
  "NFR-027": ("UTC storage / Bangkok conversion", "STS-S2-007", f"{UNIT}timezone-validation.test.ts", "PASS"),
 }
 S1_NOTE = "S1 PASS (Lab 6/7 CI; re-run on candidate 5 Dec: 574/575, fixed file 91/91, see E3)"

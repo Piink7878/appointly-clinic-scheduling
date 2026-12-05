@@ -93,5 +93,5 @@
 
 1. F-016..F-019 have API, data and UI against PostgreSQL; the outbox worker runs in the deployed service.
 2. Every AC maps to an **executed, passing** test; unexecuted tests are reported as "not run".
-3. CHG-004 approved or formally dropped.
+3. CHG-004 approved (team, 5 Dec 2026) and delivered, or formally dropped.
 4. Deployed, post-deploy smoke recorded, final report by **13 Dec 2026**.

@@ -101,12 +101,12 @@
 | NFR-016 | F-016, F-017 | Sprint 3 | E-mail failure never rolls back booking | STS-S3-006 | — | NOT BUILT (planned) | candidate |
 | NFR-017 | F-017 | Sprint 3 | Async retry, no duplicates | STS-S3-002/006 | server/tests/sprint-3/unit/reminderPolicy.test.ts (backoff) | PARTIAL: backoff rule PASS; worker NOT BUILT | candidate |
 | NFR-018 | F-011, F-017 | Sprint 2 & 3 | Idempotency-Key replay | STS-S2-012/006 | server/tests/sprint-2/unit/policy.test.ts; server/tests/sprint-2/integration/concurrency.test.ts | PASS | candidate |
-| NFR-019 | F-006, F-010, F-013, F-018… | Sprint 1–3 | Guided UI | STS-S2-020 | — | PLANNED (Playwright E2E not written; no booking UI) | candidate |
-| NFR-020 | F-005, F-006, F-010, F-011… | Sprint 1–3 | UI feedback states | STS-S2-020 | — | PLANNED (S1 UI per Lab 6 UAT) | candidate |
-| NFR-021 | F-009, F-010, F-011 | Sprint 2 | Slot state UI | STS-S2-020 | — | PLANNED (no booking UI) | candidate |
+| NFR-019 | F-006, F-010, F-013, F-018… | Sprint 1–3 | Guided UI | STS-S2-020 | — | PARTIAL: booking journey PASS in Playwright E2E (STS-S2-020, team run 22:36); no usability review | candidate |
+| NFR-020 | F-005, F-006, F-010, F-011… | Sprint 1–3 | UI feedback states | STS-S2-020 | client/tests/sprint-2/appointments.test.tsx (15) | PARTIAL: loading, empty and error states PASS (component tests); S1 UI per Lab 6 UAT | candidate |
+| NFR-021 | F-009, F-010, F-011 | Sprint 2 | Slot state UI | STS-S2-020 | client/tests/sprint-2/appointments.test.tsx (15) | PARTIAL: slot list, 409 message and reload PASS (component tests); 409 path not in E2E | candidate |
 | NFR-022 | F-001, F-019 | Sprint 1–3 | Responsive layouts | Playwright viewport check | — | PLANNED / S1 per Lab 6 UAT | candidate |
 | NFR-023 | F-001 | Sprint 1–3 | Sprint 1 verification (see SRS) | STS-S1 | Lab 6/7 CI evidence | S1 PASS (Lab 6/7 CI; re-run on candidate 5 Dec: 574/575, fixed file 91/91, see E3) | v0.1.0-sprint1 → Lab 7 8963357 |
 | NFR-024 | F-001, F-019 | Sprint 1–3 | Three-tier layout review | review | server/src/modules/* | REVIEWED (no automated test) | candidate |
 | NFR-025 | F-001, F-006, F-009, F-010… | Sprint 1–3 | Backend validation of all inputs | STS-S2-008/021 | server/tests/sprint-2/unit/timezone-validation.test.ts; server/tests/sprint-2/gates/route-guards.test.ts | PASS (Sprint 2/3 schemas); S1 PASS | candidate |
-| NFR-026 | F-001, F-019 | Sprint 1–3 | Cross-browser run | Playwright | — | PLANNED (Chromium only, not run) | candidate |
+| NFR-026 | F-001, F-019 | Sprint 1–3 | Cross-browser run | Playwright | — | PARTIAL: Chromium only, 13/13 PASS (team run 22:36); other browsers not run | candidate |
 | NFR-027 | F-006, F-007, F-009, F-010… | Sprint 1–3 | UTC storage / Bangkok conversion | STS-S2-007 | server/tests/sprint-2/unit/timezone-validation.test.ts | PASS | candidate |

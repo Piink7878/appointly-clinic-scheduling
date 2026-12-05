@@ -35,7 +35,9 @@ if (!databaseName.endsWith('_test') && process.env.E2E_ALLOW_ANY_DB !== '1') {
 }
 
 export default defineConfig({
-  testDir: './tests/sprint-1/e2e',
+  // Sprint 1 journeys and the Sprint 2 booking journey (STS-S2-020).
+  testDir: './tests',
+  testMatch: '**/e2e/*.spec.ts',
   globalSetup: './tests/sprint-1/e2e/global-setup.ts',
   outputDir: './test-results',
 

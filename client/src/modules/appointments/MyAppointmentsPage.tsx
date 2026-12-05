@@ -14,6 +14,7 @@ import { AlertBanner, Modal, Skeleton, StatusBadge } from '../../shared/componen
 import { ApiClientError } from '../../shared/api';
 import { getPublicSettings } from '../settings/api';
 import { cancelAppointment, listAppointments, rescheduleAppointment } from './api';
+import { clinicToday, DEFAULT_CLINIC_TIMEZONE } from './clinicDate';
 import { SlotPicker } from './SlotPicker';
 import { type Appointment, type AppointmentScope, type AvailabilitySlot } from './types';
 
@@ -39,7 +40,7 @@ export const MyAppointmentsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(justBooked ? 'Your appointment is confirmed.' : null);
-  const [timezone, setTimezone] = useState('Asia/Bangkok');
+  const [timezone, setTimezone] = useState(DEFAULT_CLINIC_TIMEZONE);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
@@ -265,6 +266,7 @@ export const MyAppointmentsPage: React.FC = () => {
               <input
                 id="reschedule-date"
                 type="date"
+                min={clinicToday(timezone)}
                 className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={newDate}
                 onChange={(e) => { setNewDate(e.target.value); setNewSlot(null); }}

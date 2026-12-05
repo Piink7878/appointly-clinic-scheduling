@@ -188,6 +188,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | DEF-S2-03 | Sprint 1 regression run (5 Dec) | F-001 guard test | Minor: Sprint 1 route-protection matrix did not list the 10 new Sprint 2 routes | **Fixed** (routes classified in `route-guards.test.ts`) | candidate `86c9ffc` | PASS: `route-guards.test.ts` 91/91, team run 5 Dec 20:13 |
 | DEF-S2-04 | PR #46 review (5 Dec) | F-019 | Minor: report range check `from + 366 < to` let a 367-day inclusive range through (AC-F019-02 allows at most 366) | **Fixed** (`reportRangeError`, limit `from + 365`) | candidate `cc036cf` | PASS: `reportRange.test.ts` 7/7; the 367-day case fails on the old rule (checked) |
 | DEF-S2-05 | PR #48 review (5 Dec) | F-010 UI | Major (UI): the booking page kept one Idempotency-Key when the patient chose another time, so a lost reply for time A followed by a request for time B could reach the server as one key with two payloads | **Fixed**: one key per exact request (a retry of the same time reuses its key; a different time gets a new key; changing service, doctor or date starts over) | `7f1c7c5` | PASS: 2 new component tests (the key test fails on the old code, checked); Playwright re-run after the fix: 13/13 passed (team machine, 5 Dec, see `team-run-e2e-13of13.txt` run D) |
+| DEF-S2-06 | PR #48 review (5/6 Dec) | F-009/F-010 UI | Minor (UI): the booking date input computed "today" from the browser's timezone, but the requirement is the clinic's timezone (`ClinicSetting.timezone`); a visitor in another zone could be offered an ended day or be unable to pick the clinic's today | **Fixed**: `clinicToday()` uses the clinic timezone from `GET /settings/public` (default `Asia/Bangkok` while loading or on failure); also applied to the reschedule dialog | see commit log of PR #48 | PASS: 6 new component tests with clinics ahead of and behind the browser (2 fail on the old logic, checked); pass under 4 host timezones; Playwright re-run: TEAM TO COMPLETE |
 | DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
 | CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
 | CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Approved by the team, 5 Dec 2026** (approver Benyapha Rattanakhunodom); instructor confirmation not recorded | — | Decision text in D1 |
@@ -393,7 +394,7 @@ Everything in this section was produced by running the command in the authoring 
 | Server type check and build | `npx tsc --noEmit`; `npx tsc --outDir …` | exit 0 |
 | Server lint | `npm run lint` (`eslint . && tsc -p tsconfig.lint.json`) | exit 0 |
 | Client type check | `npx tsc --noEmit` | exit 0 |
-| Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **338 / 338 passed** (11 files; 321 Sprint 1 + 17 Sprint 2) |
+| Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **344 / 344 passed** (11 files; 321 Sprint 1 + 23 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
 | CI (GitHub Actions) on the candidate | — | {tbc("TEAM TO COMPLETE: run URL and conclusion")} |
 
@@ -420,9 +421,10 @@ Final run excerpt:
 * **Run 5 (20:13, `route-guards.test.ts` only, team machine):** **91 / 91 passed.**
 * **Current state:** no executed test is known to be failing.
 * **Failed run 6 (22:34, Playwright, team machine):** 12 of 13 passed; the cancel journey expected the cancelled row to vanish from Upcoming, but the API lists by start time and the row stays marked CANCELLED. Test expectation corrected, component test added. **Run 7 (22:36): 13 / 13 passed.**
-* **Not run anywhere yet:** GitHub Actions for the UI branch; and the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
+* **CI on PR #48:** the reviewer reports GitHub Actions green (TypeScript, production build, Docker build, client tests); the run URL is TEAM TO COMPLETE and this author has not seen the run itself.
+* **Not run anywhere yet:** the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
-* **Not written:** STS-S2-020 (E2E), STS-S3-004/005/006, timing tests. `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
+* **Not written:** STS-S3-004/005/006, timing tests. (STS-S2-020, the booking E2E, is written and passed 13/13 in the team run.) `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
 * **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI exists on `feat/sprint-2-booking-ui`, not yet merged.)
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
@@ -567,9 +569,9 @@ def cover(head_pages=None):
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
-<b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 338 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
+<b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 344 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
-<b>Playwright E2E:</b> 13/13 on the team machine. <b>Not run anywhere:</b> GitHub Actions for the UI branch.<br>
+<b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI on PR #48:</b> reported green by the reviewer; run URL TEAM TO COMPLETE.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
 <b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>

@@ -6,11 +6,12 @@
 // exercise UI behaviour only.
 // ==============================================================================
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ApiClientError } from '../../src/shared/api';
 import { BookingPage } from '../../src/modules/appointments/BookingPage';
+import { clinicToday } from '../../src/modules/appointments/clinicDate';
 import { MyAppointmentsPage } from '../../src/modules/appointments/MyAppointmentsPage';
 import type { Appointment, Availability } from '../../src/modules/appointments/types';
 
@@ -282,5 +283,60 @@ describe('MyAppointmentsPage (F-013, F-014)', () => {
     await screen.findByText('Page 1 of 3');
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(listAppointments).toHaveBeenLastCalledWith('upcoming', 2, 10, expect.anything()));
+  });
+});
+
+// The clinic's timezone, not the browser's, decides which day is "today" (PR #48 review).
+// The instants and zones are chosen so the clinic date differs from the date in UTC and in
+// Asia/Bangkok, i.e. from the browser date on this sandbox as well as on the team's machines.
+describe('clinic-local "today" (F-009, F-010, F-014)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const freeze = (iso: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(iso));
+  };
+
+  it('clinicToday uses the given timezone, not the host timezone', () => {
+    const instant = new Date('2030-01-10T12:00:00Z');
+    expect(clinicToday('Pacific/Kiritimati', instant)).toBe('2030-01-11'); // UTC+14: already the 11th
+    expect(clinicToday('Pacific/Pago_Pago', new Date('2030-01-10T03:00:00Z'))).toBe('2030-01-09'); // UTC-11: still the 9th
+    expect(clinicToday('Asia/Bangkok', new Date('2030-01-10T20:00:00Z'))).toBe('2030-01-11'); // UTC+7
+    expect(clinicToday('America/Los_Angeles', new Date('2030-01-10T03:00:00Z'))).toBe('2030-01-09'); // UTC-8
+  });
+
+  it('clinicToday falls back to Asia/Bangkok for an invalid timezone name', () => {
+    expect(clinicToday('Not/AZone', new Date('2030-01-10T20:00:00Z'))).toBe('2030-01-11');
+  });
+
+  it('the booking date input starts at the clinic date when the clinic is ahead of the browser', async () => {
+    freeze('2030-01-10T12:00:00Z');
+    vi.mocked(getPublicSettings).mockResolvedValue({ timezone: 'Pacific/Kiritimati' } as never);
+    renderBooking();
+    await waitFor(() => expect(screen.getByLabelText('Date').getAttribute('min')).toBe('2030-01-11'));
+  });
+
+  it('the booking date input still offers the clinic date when the clinic is behind the browser', async () => {
+    freeze('2030-01-10T03:00:00Z');
+    vi.mocked(getPublicSettings).mockResolvedValue({ timezone: 'Pacific/Pago_Pago' } as never);
+    renderBooking();
+    await waitFor(() => expect(screen.getByLabelText('Date').getAttribute('min')).toBe('2030-01-09'));
+  });
+
+  it('uses the default clinic zone when the public settings cannot be loaded', async () => {
+    freeze('2030-01-10T20:00:00Z'); // Asia/Bangkok: 11 Jan 03:00
+    vi.mocked(getPublicSettings).mockRejectedValue(new Error('offline'));
+    renderBooking();
+    await waitFor(() => expect(screen.getByLabelText('Date').getAttribute('min')).toBe('2030-01-11'));
+  });
+
+  it('the reschedule date input also starts at the clinic date', async () => {
+    freeze('2030-01-10T12:00:00Z');
+    vi.mocked(getPublicSettings).mockResolvedValue({ timezone: 'Pacific/Kiritimati' } as never);
+    renderList();
+    await screen.findByTestId('appointment-row');
+    fireEvent.click(screen.getByRole('button', { name: 'Reschedule' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(within(dialog).getByLabelText('New date').getAttribute('min')).toBe('2030-01-11'));
   });
 });

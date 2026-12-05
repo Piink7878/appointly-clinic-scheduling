@@ -19,15 +19,11 @@ import { type MedicalService } from '../services/types';
 import { listDoctors } from '../doctors/api';
 import { type Doctor } from '../doctors/types';
 import { ApiClientError } from '../../shared/api';
+import { getPublicSettings } from '../settings/api';
 import { createAppointment, newIdempotencyKey } from './api';
+import { clinicToday, DEFAULT_CLINIC_TIMEZONE } from './clinicDate';
 import { SlotPicker } from './SlotPicker';
 import { type AvailabilitySlot } from './types';
-
-const todayString = (): string => {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 
 const bookingErrorMessage = (err: unknown): string => {
   if (err instanceof ApiClientError) {
@@ -49,6 +45,7 @@ export const BookingPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [timezone, setTimezone] = useState(DEFAULT_CLINIC_TIMEZONE);
   // One Idempotency-Key per slot start for the current service/doctor/date (see header).
   const keysRef = useRef<Map<string, string>>(new Map());
   const keyFor = (slotStart: string): string => {
@@ -65,6 +62,15 @@ export const BookingPage: React.FC = () => {
     listServices({ signal: controller.signal })
       .then((r) => !controller.signal.aborted && setServices(r.filter((s) => s.serviceStatus === 'ACTIVE')))
       .catch((e) => !controller.signal.aborted && setLoadError(e instanceof Error ? e.message : 'Unable to load services.'));
+    return () => controller.abort();
+  }, []);
+
+  // The clinic's timezone decides which day is "today" (not the browser's timezone).
+  useEffect(() => {
+    const controller = new AbortController();
+    getPublicSettings(controller.signal)
+      .then((st) => !controller.signal.aborted && st.timezone && setTimezone(st.timezone))
+      .catch(() => undefined); // keep the default zone
     return () => controller.abort();
   }, []);
 
@@ -156,7 +162,7 @@ export const BookingPage: React.FC = () => {
             id="book-date"
             type="date"
             className={fieldClass}
-            min={todayString()}
+            min={clinicToday(timezone)}
             value={date}
             onChange={(e) => { setDate(e.target.value); resetAttempt(); }}
           />

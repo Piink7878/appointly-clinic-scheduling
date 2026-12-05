@@ -189,7 +189,7 @@ Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (
 | DEF-S2-04 | PR #46 review (5 Dec) | F-019 | Minor: report range check `from + 366 < to` let a 367-day inclusive range through (AC-F019-02 allows at most 366) | **Fixed** (`reportRangeError`, limit `from + 365`) | candidate `cc036cf` | PASS: `reportRange.test.ts` 7/7; the 367-day case fails on the old rule (checked) |
 | DEF-S2-02 | Sprint 2 second run (5 Dec) | F-008 test | Minor (test only): AC-F008-04 depended on test order | **Fixed** | candidate `56df50f` | PASS: 29/29 team run |
 | CHG-003 | Sprint 2 design | F-011 | `Idempotency-Key` unique **per creating user**, optional header (DEC-019) | Applied in SRS/SDS v1.1 | candidate `{SHORT}` | unit + SQL PASS; integration PASS (team run) |
-| CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Proposed — needs team/instructor approval** | — | — |
+| CHG-004 | Sprint 2 design | F-001 | Password **reset by e-mail** moved to Sprint 3 (DEC-020) | **Approved by the team, 5 Dec 2026** (approver Benyapha Rattanakhunodom); instructor confirmation not recorded | — | Decision text in D1 |
 | CHG-005 | Lab 7 follow-up | F-009 | 45-minute interval added to the slot-engine test set (DEC-018) | Applied | candidate `{SHORT}` | `slotEngine.test.ts` PASS (interval 45 cases) |
 | TD-01 | Lab 7 | F-009 | BR-013 45-min slot generation had no automated test | **Closed** by the executed slot-engine unit tests | candidate `{SHORT}` | PASS |
 | TD-02 | Lab 7 | all | Playwright E2E never run | **Closed** (team run 5 Dec 22:36: 13/13 incl. Sprint 2 booking journey) | candidate | PASS: `team-run-e2e-13of13.txt` |
@@ -303,7 +303,7 @@ Status words: planned / in progress / implemented / tested / accepted. *Accepted
 | F-017 Delivery and reminders | **in progress** | Rules implemented and unit-tested; no outbox, worker or e-mail adapter |
 | F-018 Clinic dashboard | **implemented (API); partly tested** | Endpoints exist; aggregation unit-tested; role gate executed; no database test |
 | F-019 Appointment reports | **implemented (API); partly tested** | Same as F-018 |
-| CHG-004 Password reset | **planned, not approved** | Needs the notification dispatcher and an approval decision |
+| CHG-004 Password reset | **planned for Sprint 3; change approved by the team** | Needs the notification dispatcher (F-016/F-017) |
 
 ## C4. Remaining-work plan to 13 Dec 2026
 
@@ -320,7 +320,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
 | 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** Remaining: confirm in CI | 6 Dec |
-| 10 | CHG-004 password reset decision | both | instructor | Approve or drop; if approved implement after #6 | 13 Dec |
+| 10 | CHG-004 password reset | Benyapha | #6 | **Approved by the team 5 Dec 2026**; implement after #6 (Sprint 3). Optional: ask the instructor to confirm | 13 Dec |
 | 11 | TD-03 flaky rate-limit test, TD-04 release-PR rule | Benyapha | — | Make test deterministic with fake timers; add `Closes #id` to the template | 13 Dec |
 | 12 | NFR-009/010 timing tests (not yet written) | Kamonnat | #1 | Timed availability + list calls, record p95 | 13 Dec |
 | 13 | Final regression and refresh of this document | both | all | Re-run everything, re-issue the PDF | 13 Dec |
@@ -331,14 +331,14 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | Document | Version | Change |
 | :-- | :-- | :-- |
-| SRS & Product Scope | 1.0 → 1.1 | FR-001 and FR-005 (change) delivered in Sprint 2; FR-005 reset moved to Sprint 3 (CHG-004, needs approval); interval set includes 45 (DEC-018); idempotency scope per user (DEC-019); reset delivery (DEC-020) |
+| SRS & Product Scope | 1.0 → 1.1 | FR-001 and FR-005 (change) delivered in Sprint 2; FR-005 reset moved to Sprint 3 (CHG-004, approved by the team 5 Dec 2026); interval set includes 45 (DEC-018); idempotency scope per user (DEC-019); reset delivery (DEC-020) |
 | Feature Inventory & Traceability | 1.0 → 1.1 | Sprint column points to Sprint 2/3 AC and STS ids; CHG-003…CHG-005 |
 | System-level SDS | 1.0 → 1.1 | `appointments` and `appointment_history` tables, GiST exclusion, advisory lock, idempotency index, reports and reminder policy |
 | Sprint 2 contracts | 0.1 → 0.2 | Revision log R1…R9: file consolidation, `idempotency_key NOT NULL` with `auto-<uuid>`, `actor_role` column, removed an invented NOT_STARTED rule, STS-S2-021 added |
 | Sprint 3 contracts | 0.1 | New |
 | OpenAPI | 1.1.0 | 41 paths |
 
-Baseline changes that need a **decision from the team**: CHG-004 (password reset moved to Sprint 3). **The PR #46 review asked for confirmation of this approval; none is recorded in any document available to the author. TEAM TO COMPLETE: approver, date, and where it is recorded (PR comment or contracts revision log).** All others follow from the approved plan or from Lab 7.
+**CHG-004 (password reset by e-mail moved to Sprint 3): approved by the team on 5 Dec 2026; approver Benyapha Rattanakhunodom (`Piink7878`), as stated by the team in the working session. Rationale: the approved baseline (v1.0, CHG-001) placed password change/recovery in Sprint 2, but reset by e-mail depends on the Sprint 3 e-mail dispatcher (F-016/F-017); Sprint 2 delivers password change (AC-F001-07/-08 passed in the team run, 39/39). The instructor's confirmation is not recorded. TEAM TO COMPLETE: the link to the PR comment that records this decision.** All others follow from the approved plan or from Lab 7.
 
 ## D2. Traceability matrix
 
@@ -492,7 +492,7 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | 6 Dec | `list-and-access.test.ts` run by the team; PR #46 review items closed | Passing tests |
 | 5 Dec | Booking UI + Playwright E2E (done on branch; PR pending) | `team-run-e2e-13of13.txt` |
 | 11–12 Dec | F-016 and F-017 worker; F-018/F-019 integration tests | Passing tests |
-| 13 Dec | CHG-004 decision; flaky test fixed; final regression; refreshed PDF | Final run output |
+| 13 Dec | (CHG-004 approved 5 Dec;) flaky test fixed; final regression; refreshed PDF | Final run output |
 
 # Appendix — Evidence index
 

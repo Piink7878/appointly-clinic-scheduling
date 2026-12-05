@@ -16,3 +16,10 @@
   12    tests/sprint-2/e2e/booking.spec.ts:68  STS-S2-020: the patient books through the UI and the appointment survives a reload   passed (1.1s)
   13    tests/sprint-2/e2e/booking.spec.ts:98  the patient cancels the appointment through the UI   passed (724ms)
   13 passed (20.8s)
+
+## Run D, 5 Dec 2026 (before 23:41), after the PR #48 review fix (one Idempotency-Key per booking request, commit 7f1c7c5): 13 passed (19.4s)
+  Client bundle changed (index-CkIjOBQT.js, 321.66 kB). Same 13 tests as run C, all passed:
+  1-11  tests/sprint-1/e2e/sprint-1.spec.ts
+  12    tests/sprint-2/e2e/booking.spec.ts:70   STS-S2-020: the patient books through the UI and the appointment survives a reload   passed (1.1s)
+  13    tests/sprint-2/e2e/booking.spec.ts:100  the patient cancels the appointment through the UI   passed (674ms)
+  13 passed (19.4s)

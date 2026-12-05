@@ -159,3 +159,9 @@ export const getPatientsQuerySchema = z.object({
 
 export type GetPatientsQueryInput = z.infer<typeof getPatientsQuerySchema>;
 
+
+/** PATCH /api/v1/admin/patients/:patientId/status (Sprint 2, FR-008). */
+export const updatePatientStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'INACTIVE'], { errorMap: () => ({ message: 'status must be ACTIVE or INACTIVE' }) }),
+});
+export type UpdatePatientStatusInput = z.infer<typeof updatePatientStatusSchema>;

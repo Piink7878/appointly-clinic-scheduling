@@ -9,6 +9,7 @@ import { Router } from 'express';
 import { authGuard, roleGuard } from '../../shared/middleware';
 import { doctorController } from './controller';
 import { scheduleController } from '../schedules';
+import { appointmentController } from '../appointments/controller';
 
 export const doctorsRouter = Router();
 
@@ -64,6 +65,16 @@ doctorsRouter.delete(
   authGuard,
   roleGuard('DOCTOR'),
   (req, res, next) => scheduleController.deleteMyException(req, res, next)
+);
+
+/**
+ * GET /api/v1/doctors/:doctorId/availability?serviceId=&date=YYYY-MM-DD (F-009)
+ */
+doctorsRouter.get(
+  '/:doctorId/availability',
+  authGuard,
+  roleGuard('PATIENT', 'DOCTOR', 'ADMIN'),
+  (req, res, next) => appointmentController.availability(req, res, next)
 );
 
 /**

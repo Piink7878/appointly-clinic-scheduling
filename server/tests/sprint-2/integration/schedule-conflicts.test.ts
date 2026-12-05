@@ -1,4 +1,4 @@
-// STS-S2-017 — F-008 schedule edits vs confirmed appointments (NOT RUN in sandbox)
+// STS-S2-017 — F-008 schedule edits vs confirmed appointments (executed on PostgreSQL 16 by the team, 5 Dec 2026; see Deliverable 2 section E2)
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../../src/shared/database';
 import { app, at, createFixture, destroyFixture, futureDate, key, login, request, type Fixture } from './fixtures';
@@ -33,6 +33,8 @@ describe('Schedule changes vs confirmed appointments (F-008)', () => {
   });
 
   it('AC-F008-04: an admin must acknowledge; the audit log lists the affected appointment id', async () => {
+    // AC-F008-02 left a BREAK on this date; Sprint 1 (DEF-AP-02) rightly refuses a second exception on the same day, so start clean.
+    await prisma.scheduleException.deleteMany({ where: { doctorId: f.doctorId } });
     const body = { exceptionDate: day, exceptionType: 'HOLIDAY', reason: 'Hospital closure' };
     const blocked = await request(app).post(`/api/v1/admin/doctors/${f.doctorId}/exceptions`).set('Cookie', admin).send(body);
     expect(blocked.status).toBe(409);

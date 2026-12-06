@@ -2,11 +2,20 @@
 
 * **Product Name:** Appointly
 * **System Name:** Clinic Appointment & Scheduling Management System
-* **Document Version:** 1.0 — Deliverable 1 Baseline Confirmed
-* **Reference Documents:** SRS & Product Scope v1.0; Feature Inventory & Traceability v1.0
+* **Document Version:** 1.1 — Deliverable 2 Update (v1.0 baseline + CHG-003..CHG-005)
+* **Reference Documents:** SRS & Product Scope v1.1; Feature Inventory & Traceability v1.1
 * **Project Type:** Responsive Web Application
 * **System Scope:** Single Clinic / Single Organization
 * **Status:** Engineering Baseline Approved
+
+---
+
+## Document Version History
+
+| Version | Date | Summary |
+| :--- | :--- | :--- |
+| 1.0 | 2026-11-08 | Deliverable 1 baseline. |
+| 1.1 | 2026-12-05 | Deliverable 2 update: §3.2H idempotency per creator (CHG-003); §3.2I `actor_role`; §3.5 advisory lock + idempotency text; §5.3 error codes; Sprint 3 reports and reminder rules implemented as pure modules (`reports/aggregate.ts`, `notifications/reminderPolicy.ts`). |
 
 ---
 
@@ -356,7 +365,7 @@ Stores core appointment records, immutable service snapshots, and idempotency ke
 | `start_datetime` | `TIMESTAMPTZ (NOT NULL)` | UTC appointment start timestamp |
 | `end_datetime` | `TIMESTAMPTZ (NOT NULL)` | UTC appointment end timestamp (`start_datetime + duration_minutes_snapshot`) |
 | `status` | `ENUM('CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW')` | Current lifecycle status (defaults to `CONFIRMED`) |
-| `idempotency_key` | `VARCHAR(128) (UNIQUE, NULLABLE)` | Client-generated key preventing duplicate bookings on network retries |
+| `idempotency_key` | `VARCHAR(128) (NOT NULL)`; `UNIQUE (created_by, idempotency_key)` | Client key (optional header; the server stores `auto-<uuid>` when absent) preventing duplicate bookings on network retries. **v1.1 / CHG-003:** unique per creator, not global |
 | `created_by` | `UUID (FK -> User.user_id, NOT NULL)` | Patient or Administrator who created the booking |
 | `created_at` | `TIMESTAMPTZ (NOT NULL)` | UTC creation timestamp |
 | `updated_at` | `TIMESTAMPTZ (NOT NULL)` | UTC last update timestamp |
@@ -370,6 +379,7 @@ Immutable audit ledger recording every booking creation, reschedule, cancellatio
 | `appointment_id` | `UUID (FK -> Appointment.appointment_id, NOT NULL)` | Associated appointment |
 | `changed_by` | `UUID (FK -> User.user_id, NOT NULL)` | Actor performing the action |
 | `action_type` | `ENUM('CREATED', 'RESCHEDULED', 'CANCELLED', 'STATUS_UPDATED', 'ADMIN_OVERRIDE')` | Type of lifecycle event |
+| `actor_role` | `ENUM(PATIENT, DOCTOR, ADMIN) (NOT NULL)` | **v1.1:** role of the actor at the time of the action (roles may change later; NFR-006) |
 | `previous_status` | `ENUM('CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW') (NULLABLE)` | Prior status |
 | `new_status` | `ENUM('CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW') (NOT NULL)` | Resulting status |
 | `previous_start_datetime` | `TIMESTAMPTZ (NULLABLE)` | Prior UTC start timestamp (for reschedules) |
@@ -468,7 +478,8 @@ WHERE (status = 'CONFIRMED');
 ```
 
 2. **Atomic Transaction & Revalidation:** Every booking and rescheduling operation executes inside an atomic database transaction that re-queries doctor schedules, exceptions, and active appointments before `INSERT`/`UPDATE`. Concurrent collisions raise PostgreSQL error `23P01`, translated into HTTP `409 Conflict` (`SLOT_UNAVAILABLE`).
-3. **Request Idempotency:** Client booking requests include a UUID `Idempotency-Key` header; repeated submissions due to network timeouts return the original confirmed appointment rather than creating duplicates (`NFR-018`).
+3. **Per-doctor advisory lock (v1.1):** before revalidating, each write takes `pg_advisory_xact_lock(hashtext(doctor_id))`, so concurrent bookings for one doctor are serialised and the exclusion constraint is the last line of defence, not the first.
+4. **Request Idempotency (v1.1):** Client booking requests may include an `Idempotency-Key` header (8–128 printable characters); the key is unique per creating user (`UNIQUE (created_by, idempotency_key)`); the same key with the same slot replays `200` with the original appointment, the same key with a different request returns `422 IDEMPOTENCY_KEY_REUSED`; repeated submissions due to network timeouts return the original confirmed appointment rather than creating duplicates (`NFR-018`).
 
 ---
 
@@ -565,8 +576,8 @@ WHERE (status = 'CONFIRMED');
 * **`401 Unauthorized`:** Missing, invalid, or expired authentication token.
 * **`403 Forbidden`:** Authenticated role lacks permission for the requested action.
 * **`404 Not Found`:** Resource does not exist or is masked to prevent cross-patient record enumeration (`NFR-004`).
-* **`409 Conflict`:** Duplicate entity/assignment (`DUPLICATE_ASSIGNMENT`, `EMAIL_ALREADY_EXISTS`) or concurrent booking collision (`SLOT_UNAVAILABLE`).
-* **`422 Unprocessable Entity`:** Business rule violation (e.g., `INVALID_SCHEDULE_WINDOW`, `CUTOFF_EXCEEDED`, `INACTIVE_DOCTOR`, `DOCTOR_NOT_ASSIGNED`).
+* **`409 Conflict`:** Duplicate entity/assignment (`DUPLICATE_ASSIGNMENT`, `EMAIL_ALREADY_EXISTS`), concurrent booking collision (`SLOT_UNAVAILABLE`) or a schedule change that would strand confirmed appointments (`SCHEDULE_CONFLICT`).
+* **`422 Unprocessable Entity`:** Business rule violation (e.g., `INVALID_SCHEDULE_WINDOW`, `CUTOFF_EXCEEDED`, `OVERRIDE_REASON_REQUIRED`, `INACTIVE_DOCTOR`, `INACTIVE_SERVICE`, `DOCTOR_NOT_ASSIGNED`, `PAST_APPOINTMENT`, `INVALID_SLOT`, `INVALID_STATUS_TRANSITION`, `IDEMPOTENCY_KEY_REUSED`, `INVALID_CURRENT_PASSWORD`, `PASSWORD_UNCHANGED`).
 
 ---
 

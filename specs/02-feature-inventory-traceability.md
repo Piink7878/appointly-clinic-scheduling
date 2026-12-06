@@ -2,8 +2,8 @@
 
 * **Product Name:** Appointly
 * **System Name:** Clinic Appointment & Scheduling Management System
-* **Document Version:** 1.0 — Deliverable 1 Baseline Confirmed
-* **Reference Document:** SRS & Product Scope Version 1.0 — Deliverable 1 Baseline Confirmed
+* **Document Version:** 1.1 — Deliverable 2 Update (v1.0 baseline + CHG-003..CHG-005)
+* **Reference Document:** SRS & Product Scope Version 1.1 — Deliverable 2 Update
 * **Project Type:** Responsive Web Application
 * **Development Plan:** 3 Sprints
 * **Status:** Engineering Baseline Approved
@@ -41,7 +41,7 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 
 | Feature ID | Feature Name | Module(s) | Target Sprint |
 | :--- | :--- | :--- | :--- |
-| **F-001** | Authentication & Role Management | M01 | Sprint 1 (Core Auth/RBAC); Sprint 2 (Self-Reg/Password) |
+| **F-001** | Authentication & Role Management | M01 | Sprint 1 (Core Auth/RBAC); Sprint 2 (Self-Reg, Password change); Sprint 3 (Password reset, CHG-004) |
 | **F-002** | Patient Profile Management | M02 | Sprint 1 (Profile/Directory); Sprint 2 (Account Status Toggle) |
 | **F-003** | Doctor Profile Management | M03 | Sprint 1 |
 | **F-004** | Medical Service Catalog | M04 | Sprint 1 |
@@ -330,11 +330,11 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 
 | Requirement ID | Module | Implementing Feature(s) | Target Sprint & Verification |
 | :--- | :--- | :--- | :--- |
-| **FR-001** | M01 | F-001 | Sprint 2 (Deferred per `DEC-017`) |
+| **FR-001** | M01 | F-001 | Sprint 2 (`AC-F001-05`, `AC-F001-06` / `STS-S2-018`) |
 | **FR-002** | M01 | F-001 | Sprint 1 (`AC-F001-01` / `STS-S1-001`) |
 | **FR-003** | M01 | F-001 | Sprint 1 (`AC-F001-03` / `STS-S1-003`) |
 | **FR-004** | M01 | F-001, F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
-| **FR-005** | M01 | F-001 | Sprint 2 (Deferred per `DEC-017`) |
+| **FR-005** | M01 | F-001 | Sprint 2 change (`AC-F001-07`, `-08` / `STS-S2-018`); Sprint 3 reset (CHG-004) |
 | **FR-006** | M02 | F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
 | **FR-007** | M02 | F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
 | **FR-008** | M02 | F-002 | Sprint 1 (Directory) & Sprint 2 (Status Toggle) |
@@ -463,7 +463,7 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 | **Functional Requirements** | FR-001 to FR-050 | 50 | 50 | 0 | 100% Mapped |
 | **Business Rules** | BR-001 to BR-033 | 33 | 33 | 0 | 100% Mapped |
 | **Non-Functional Requirements** | NFR-001 to NFR-027 | 27 | 27 | 0 | 100% Mapped |
-| **Confirmed Decisions** | DEC-001 to DEC-017 | 17 | 17 | 0 | 100% Incorporated |
+| **Confirmed Decisions** | DEC-001 to DEC-020 | 20 | 20 | 0 | 19 incorporated; DEC-020 approved by the team 5 Dec 2026 (CHG-004) |
 | **System Assumptions** | ASM-001 to ASM-017 | 17 | 17 | 0 | 100% Aligned |
 
 ### 5.2 Coverage Gaps Statement
@@ -475,4 +475,6 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 | **CHG-001** | v1.0 | `F-001`, `F-002`, `FR-001`, `FR-005`, `FR-008`, `DEC-017` | Scoped Sprint 1 authentication to reproducible seeded test accounts (`Login`, `Logout`, `GET /auth/me`, and 4-gate `RBAC`), deferring patient self-registration (`FR-001`), password change/recovery (`FR-005`), and advanced patient account suspension (`FR-008` status toggle) to Sprint 2 in accordance with Project Deliverable 1 baseline guidelines. |
 | **CHG-002** | v1.0 | `F-005`, `F-006`, `NFR-001`–`NFR-027` | Designated `F-006` (Doctor Self-Schedule Management) and `F-005` (Doctor-Service Assignment) as the primary Sprint 1 vertical-slice domain journeys demonstrating end-to-end persistence and business-rule rejection (`422` overlapping schedule windows; `409` duplicate assignments), and added explicit verification methods to all NFRs. |
 
-*End of Appointly Feature Inventory and Traceability — Version 1.0*
+*End of Appointly Feature Inventory and Traceability — Version 1.0*| **CHG-003** | v1.1 | `F-010`, `F-011`, `NFR-018`, `NFR-004`, SDS §3.2H, §3.5 | `Idempotency-Key` uniqueness moved from a global `UNIQUE(idempotency_key)` to `UNIQUE(created_by, idempotency_key)`; the header became optional. Reason: a global key lets user B's request collide with, and thereby reveal, user A's appointment. |
+| **CHG-004** | v1.1 | `FR-005`, `F-001`, `F-016`, `F-017`, `DEC-017`, `DEC-020` | Password **reset by e-mail** moves from Sprint 2 to Sprint 3 because it needs the outbound e-mail dispatcher of F-016/F-017. Password **change** stays in Sprint 2. **Status: Approved by the team, approver Benyapha Rattanakhunodom (Piink7878), 5 Dec 2026; instructor confirmation is not recorded. Rationale: the approved baseline (v1.0, CHG-001) placed password change/recovery in Sprint 2, but reset by e-mail depends on the Sprint 3 e-mail dispatcher (F-016/F-017); Sprint 2 delivers password change (AC-F001-07/-08 passed in the team run, 39/39). FR-005 is covered in two parts (change in Sprint 2, reset in Sprint 3).** |
+| **CHG-005** | v1.1 | `F-007`, `F-009`, `BR-013`, `DEC-018` | Records Lab 7 `MNT-LAB7-01` (Issue #40, PR #41/#42, main `89633578`, revision `s96ba5182-00007-6g2`): 45 minutes added to the allowed fixed start intervals. Carried into the Sprint 2 slot engine tests (`AC-F009-03`, interval 45). |

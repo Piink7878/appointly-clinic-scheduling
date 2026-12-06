@@ -1,0 +1,18 @@
+# Team run, Windows + PostgreSQL 16, 5 Dec 2026 21:07 (output pasted by the team into the working session)
+# Command (in server/): npx vitest run tests/sprint-2/integration   (DATABASE_URL = local test database)
+# Note: the "prisma:error ... Unique constraint failed on the fields: (`email`)" block is the expected log of test
+#       "AC-F001-06: duplicate email is 409"; the test passes.
+
+ RUN  v2.1.9 server
+
+ ✓ tests/sprint-2/integration/account.test.ts (4) 1527ms
+ ✓ tests/sprint-2/integration/booking.test.ts (12) 1212ms
+ ✓ tests/sprint-2/integration/concurrency.test.ts (3) 1036ms
+ ✓ tests/sprint-2/integration/lifecycle.test.ts (6) 1045ms
+ ✓ tests/sprint-2/integration/list-and-access.test.ts (10) 1635ms
+ ✓ tests/sprint-2/integration/schedule-conflicts.test.ts (4) 794ms
+
+ Test Files  6 passed (6)
+      Tests  39 passed (39)
+   Start at  21:07:48
+   Duration  17.73s

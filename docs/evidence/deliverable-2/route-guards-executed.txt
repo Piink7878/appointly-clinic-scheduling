@@ -1,0 +1,32 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 /home/claude/appointly-clinic-scheduling/server
+
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous POST /api/v1/appointments -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous PATCH /api/v1/appointments/00000000-0000-4000-8000-000000000001/reschedule -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous PATCH /api/v1/appointments/00000000-0000-4000-8000-000000000001/cancel -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous PATCH /api/v1/appointments/00000000-0000-4000-8000-000000000001/status -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous GET /api/v1/appointments -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous PATCH /api/v1/admin/patients/00000000-0000-4000-8000-000000000001/status -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous GET /api/v1/admin/dashboard -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous GET /api/v1/admin/reports/summary?from=2030-01-01&to=2030-01-31 -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > anonymous GET /api/v1/doctors/me/dashboard -> 401
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > DOCTOR cannot book, reschedule or cancel (403 FORBIDDEN)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > PATIENT cannot change appointment status (403)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > PATIENT cannot use admin patient-status, dashboard or report routes (403)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > DOCTOR cannot use admin patient-status, dashboard or report routes (403)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > PATIENT cannot open the doctor dashboard (403)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 role gate on Sprint 2/3 routes (no database needed) > a tampered token is 401, not 403
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > a malformed booking body is 400 VALIDATION error
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > a start time without a UTC offset is 400
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > a malformed Idempotency-Key is 400
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > status other than COMPLETED/NO_SHOW is 400 (CONFIRMED, CANCELLED)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > list limit 101 and page 0 are 400
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > report range with from after to is rejected before any query is built (400)
+ ✓ tests/sprint-2/gates/route-guards.test.ts > STS-S2-021 request validation runs before the database (NFR-025) > registration validation: weak password and bad phone are 400; a role in the body is not part of the schema
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  18:52:06
+   Duration  769ms (transform 296ms, setup 0ms, collect 517ms, tests 92ms, environment 0ms, prepare 40ms)
+

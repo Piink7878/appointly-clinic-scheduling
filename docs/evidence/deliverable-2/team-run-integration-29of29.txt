@@ -1,0 +1,35 @@
+# Sprint 2 API+database integration tests — run by the team on their own machine
+# Source: terminal output pasted by the team into the working session (colour codes and
+#         mojibake from PowerShell removed; the lines below are the meaningful lines, unaltered in content).
+# Date/time : 2026-12-05 20:00:44 local (UTC+07:00)
+# Machine   : Windows PC of the student team, PostgreSQL 16 (EDB Windows installer), database appointly_test
+# Code      : branch feat/sprint-2-appointments including commit 56df50f
+# Command   : cd server; $env:DATABASE_URL="postgresql://postgres:***@localhost:5432/appointly_test"
+#             npx prisma generate; npx prisma migrate deploy; npm run prisma:seed
+#             npx vitest run tests/sprint-2/integration
+
+ RUN  v2.1.9 C:/Users/hp/OneDrive/Desktop/appointly-clinic-scheduling/server
+
+ ✓ tests/sprint-2/integration/booking.test.ts (12 tests) 773ms
+ ✓ tests/sprint-2/integration/lifecycle.test.ts (6 tests) 848ms
+ ✓ tests/sprint-2/integration/account.test.ts (4 tests) 1116ms
+ ✓ tests/sprint-2/integration/schedule-conflicts.test.ts (4 tests) 739ms
+ ✓ tests/sprint-2/integration/concurrency.test.ts (3 tests) 696ms
+
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+   Start at  20:00:44
+   Duration  10.38s
+
+# Note: the "prisma:error ... Unique constraint failed on the fields: (`email`)" block printed during
+# account.test.ts is expected: AC-F001-06 deliberately registers a duplicate e-mail and asserts 409.
+
+# History of this first real run (same session, same machine):
+#   run 1 (19:52)  8 passed / 17 failed / 4 not run  — HTTP 500 on availability and booking.
+#                  Cause: Prisma rejected the string "2026-12-15" for a @db.Date column.
+#                  Fixed in b978502 (service.ts passes a Date).
+#   run 2 (19:58) 28 passed / 1 failed (AC-F008-04, 409 instead of 201).
+#                  Cause: test-order dependency — AC-F008-02 left a BREAK on the same date and the
+#                  Sprint 1 rule (DEF-AP-02) correctly refuses a second exception that day.
+#                  Fixed in 56df50f (test clears it first). Product code unchanged.
+#   run 3 (20:00) 29 passed / 0 failed  (this file).

@@ -61,11 +61,19 @@ const PUBLIC = new Set([
   'POST /auth/refresh',
   'POST /auth/logout',
   'GET /settings/public',
+  'POST /auth/register', // Sprint 2 (F-001 ext.): public, rate-limited
 ]);
 
 /** Roles allowed to use a route, or undefined when the route has not been classified. */
 function allowedRoles(method: string, path: string): Role[] | undefined {
   if (path === '/auth/me') return ALL;
+  // --- Sprint 2 routes (classified when F-008..F-015 were added; AC-F010-03, AC-F015-02) ---
+  if (method === 'PATCH' && path === '/auth/password') return ALL;
+  if (method === 'GET' && path === '/doctors/:doctorId/availability') return ALL;
+  if (method === 'POST' && path === '/appointments') return ['PATIENT', 'ADMIN'];
+  if (method === 'GET' && (path === '/appointments' || path === '/appointments/:appointmentId' || path === '/appointments/:appointmentId/history')) return ALL;
+  if (method === 'PATCH' && (path === '/appointments/:appointmentId/reschedule' || path === '/appointments/:appointmentId/cancel')) return ['PATIENT', 'ADMIN'];
+  if (method === 'PATCH' && path === '/appointments/:appointmentId/status') return ['DOCTOR', 'ADMIN'];
   if (path.startsWith('/admin/')) return ['ADMIN'];
   if (path === '/patients/me') return ['PATIENT'];
   if (path.startsWith('/doctors/me/')) return ['DOCTOR'];

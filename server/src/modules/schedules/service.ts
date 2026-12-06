@@ -17,6 +17,7 @@ import {
   type ExceptionInput,
 } from './scheduleValidator';
 import { type CreateExceptionInput } from './validation';
+import { assertScheduleChangeAllowed, lockDoctorCalendar } from './scheduleConflicts';
 
 export class ScheduleService {
   /**
@@ -94,7 +95,8 @@ export class ScheduleService {
     doctorId: string,
     shifts: ShiftInput[],
     authorUserId?: string,
-    adminOverrideReason?: string
+    adminOverrideReason?: string,
+    acknowledgeConflicts = false
   ) {
     // 1. Verify doctor existence
     await this.getDoctorById(doctorId);
@@ -104,6 +106,12 @@ export class ScheduleService {
 
     // 3. Atomic replacement inside a database transaction
     const updatedSchedules = await prisma.$transaction(async (tx) => {
+      // F-008: block (or, for admins, acknowledge) changes that strand confirmed appointments
+      await lockDoctorCalendar(tx, doctorId);
+      const affectedAppointmentIds = await assertScheduleChangeAllowed(
+        tx, doctorId, { shifts }, { isAdmin: Boolean(authorUserId), acknowledgeConflicts }
+      );
+
       // Clear existing shifts for the doctor
       await tx.doctorSchedule.deleteMany({
         where: { doctorId },
@@ -133,6 +141,8 @@ export class ScheduleService {
             details: {
               reason: adminOverrideReason || 'ADMIN_SCHEDULE_UPDATE',
               shiftsCount: shifts.length,
+              conflictOverride: affectedAppointmentIds.length > 0,
+              affectedAppointmentIds,
             },
           },
         });
@@ -170,7 +180,8 @@ export class ScheduleService {
     doctorId: string,
     input: CreateExceptionInput,
     authorUserId: string,
-    isAdmin = false
+    isAdmin = false,
+    acknowledgeConflicts = false
   ) {
     // 1. Verify doctor existence
     await this.getDoctorById(doctorId);
@@ -195,6 +206,13 @@ export class ScheduleService {
         createdException = await prisma.$transaction(
           async (tx) => {
             await this.assertNoExceptionConflict(tx, doctorId, parsedDate, dateStr, input);
+            // F-008: HOLIDAY/BREAK/UNAVAILABLE/CUSTOM_HOURS must not strand confirmed appointments
+            await lockDoctorCalendar(tx, doctorId);
+            const affectedAppointmentIds = await assertScheduleChangeAllowed(
+              tx, doctorId,
+              { addException: { date: dateStr, exceptionType: input.exceptionType, startTime: input.startTime ?? null, endTime: input.endTime ?? null } },
+              { isAdmin, acknowledgeConflicts }
+            );
 
             const created = await tx.scheduleException.create({
               data: {
@@ -220,6 +238,8 @@ export class ScheduleService {
                     exceptionDate: dateStr,
                     exceptionType: input.exceptionType,
                     reason: input.reason || null,
+                    conflictOverride: affectedAppointmentIds.length > 0,
+              affectedAppointmentIds,
                   },
                 },
               });
@@ -302,7 +322,8 @@ export class ScheduleService {
     doctorId: string,
     exceptionId: string,
     authorUserId?: string,
-    isAdmin = false
+    isAdmin = false,
+    acknowledgeConflicts = false
   ) {
     if (!isValidUuid(exceptionId)) {
       throw AppError.notFound('Schedule exception not found.', 'EXCEPTION_NOT_FOUND');
@@ -323,6 +344,14 @@ export class ScheduleService {
     }
 
     await prisma.$transaction(async (tx) => {
+      // F-008: removing CUSTOM_HOURS reverts the day to the weekly shifts, which may strand appointments
+      let affectedAppointmentIds: string[] = [];
+      if (exception.exceptionType === 'CUSTOM_HOURS') {
+        await lockDoctorCalendar(tx, exception.doctorId);
+        affectedAppointmentIds = await assertScheduleChangeAllowed(
+          tx, exception.doctorId, { removeExceptionId: exceptionId }, { isAdmin, acknowledgeConflicts }
+        );
+      }
       await tx.scheduleException.delete({
         where: { exceptionId },
       });
@@ -334,7 +363,7 @@ export class ScheduleService {
             actionType: 'ADMIN_SCHEDULE_EXCEPTION_DELETED',
             entityType: 'ScheduleException',
             entityId: exceptionId,
-            details: { doctorId: exception.doctorId },
+            details: { doctorId: exception.doctorId, conflictOverride: affectedAppointmentIds.length > 0, affectedAppointmentIds },
           },
         });
       }

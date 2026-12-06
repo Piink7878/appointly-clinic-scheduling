@@ -127,7 +127,7 @@ def completion_table():
     }
     for f, (files, acs) in impl.items():
         ex, wr, res = T.FEAT[f][2], T.FEAT[f][3], T.FEAT[f][4]
-        rows.append(f"| {f} | {acs} | {files} | {ex.replace('server/tests/', '')} | {res} | not released |")
+        rows.append(f"| {f} | {acs} | {files} | {ex.replace('server/tests/', '')} | {res} | in {TAG_PLANNED} |")
     return "\n".join(rows)
 
 def tdd_log():
@@ -175,7 +175,7 @@ def build_md(toc_pages=None):
 | Lab 6 corrected release | `10d4a3c664b6461c2ecb2a5b7b0591ab4fed1d4f` (revision `s96ba5182-00006-x6z`), accepted by TH-045_P2 on 27 Nov 2026: *Accepted with documented minor limitations* | Lab 6 UAT report |
 | Lab 7 release (Sprint 2 base) | `89633578fc0a2a1c88e997a4150db5d3bc36981e` (PR #42, revision `s96ba5182-00007-6g2`) | Lab 7 maintenance report |
 | Deployed URL (last accepted) | https://s96ba5182-4d7hbszvwq-as.a.run.app | Lab 5–7 reports |
-| Sprint 2 candidate | Merged into `staging` through PR #46, #48 and #49, and into `main` by release PR #50 (merge commit `6c80d64`); tag `{TAG_PLANNED}` not yet created | this document |
+| Sprint 2 candidate | Merged into `staging` through PR #46, #48 and #49, and into `main` by release PR #50 (merge commit `6c80d64`); tag `{TAG_PLANNED}` created on `6c80d64` | this document |
 
 Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (self-registration, password change) and F-002 (patient status toggle); it does not change their Sprint 1 behaviour. The Sprint 1 regression evidence is in section E3.
 
@@ -222,7 +222,7 @@ The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 ex
 
 {completion_table()}
 
-Release column: every row reads *not released* because the candidate (`{SHORT}`) lives on branch `{BRANCH}` and the target tag is `{TAG_PLANNED}`. Nothing from Sprint 2 is merged into `main`, tagged or deployed yet. The last deployed code is Lab 7 (`89633578`).
+Release column: every row reads *in `{TAG_PLANNED}`*: the code is merged into `main` by release PR #50 (`6c80d64`), tagged `{TAG_PLANNED}` and deployed by Deploy demo run #13 (E5, E9). Only the post-deploy checks listed in E5 were run against the deployed system; the other rows were not checked there one by one. The previous deployed code was Lab 7 (`89633578`).
 
 ## B3. Acceptance criteria → tests
 
@@ -247,7 +247,7 @@ The authoring environment cannot read GitHub (it has no API access to this repos
 | Merged by | `Piink7878` | `Piink7878` |
 | CI on the PR (GitHub Actions) | **Passed** — run `47528984171` | **Passed** — run `47546758736`; Playwright E2E is *not* part of CI (13/13 was a team-machine run) |
 | Staging deployment | {tbc("TEAM TO COMPLETE")} | PR page: "This branch has not been deployed — No deployments"; {tbc("TEAM TO COMPLETE: staging check, if any")} |
-| Release PR into `main` and tag | Release PR **#50** (`staging` → `main`) merged, merge commit `6c80d64` (read by the author with `git fetch`). Tag `{TAG_PLANNED}`: not created yet | same release |
+| Release PR into `main` and tag | Release PR **#50** (`staging` → `main`) merged, merge commit `6c80d64` (read by the author with `git fetch`). Tag `{TAG_PLANNED}` created on `6c80d64` (E9 Figure 19) | same release |
 
 The course asks for a review by the **other** teammate: every pull request (#46, #48 and #49) was authored by `Kamonnatt23` and reviewed by `Piink7878`, which satisfies that rule; #46 and #48 were also approved and merged by `Piink7878`.
 
@@ -266,7 +266,7 @@ The course asks for a review by the **other** teammate: every pull request (#46,
 
 PR #46 delivered the Sprint 2 backend (availability, booking, double-booking protection with an advisory lock and GiST exclusion constraint, Idempotency-Key handling, reschedule, cancel, status transitions and history, schedule-conflict validation and the account extensions). PR #48 delivered the patient booking page and the appointment-management page (service, doctor, date and slot selection; booking with an Idempotency-Key; upcoming and past appointments; cancel and reschedule; clear errors for unavailable slots and cutoff violations). Both PRs were merged into `staging`. The Playwright E2E suite (13/13) ran on the team's Windows + PostgreSQL 16 machine and is separate from GitHub Actions.
 
-**Release status.** PR #46, #48 and #49 are merged into `staging`; release PR #50 merged `staging` into `main` (`6c80d64`). The immutable tag `{TAG_PLANNED}` has **not** been created (`git ls-remote --tags` lists only `v0.1.0-sprint1`). Deploy demo run #13 on `main` (`6c80d64`) succeeded and post-deploy checks 1–5 have team screenshots (E9, Figures 11–18); the tag, the Cloud Run revision and checks 6–8 are still open.
+**Release status.** PR #46, #48 and #49 are merged into `staging`; release PR #50 merged `staging` into `main` (`6c80d64`). The immutable tag `{TAG_PLANNED}` was created on that commit on 6 Dec 2026 (E9 Figure 19). Deploy demo run #13 succeeded and the service runs as Cloud Run revision `s96ba5182-00008-vpk` with 100% traffic (E9 Figures 12 and 20). Post-deploy checks 1–6 and 8 have evidence; check 7 (direct request for another patient's appointment) and availability on a non-working day are still open.
 
 **Evidence links (checked by the team).**
 
@@ -356,7 +356,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** CI on PR #49: backend 758/758 passed on latest run `47646742967` (`3bb15c3`); earlier commit `fa71827` passed 39/39 Sprint 2 integration on run `47556065820`. Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
 | 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | **Done 5–6 Dec: completed and recorded in B4** (Issues #44, #45, #47; backend PR #46 merged into `staging` as `c1d8689`; Booking UI PR #48 merged into `staging` as `6dd26d6`; branches, reviews and CI evidence recorded in section B4) | 6 Dec |
-| 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | **Release PR #50 merged; Deploy demo run #13 succeeded (smoke test passed); tag, Cloud Run revision and post-deploy checks 6–8 open** | 7 Dec |
+| 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | **Release PR #50 merged; Deploy demo run #13 succeeded; tag `{TAG_PLANNED}` created; revision `s96ba5182-00008-vpk`; post-deploy check 7 and non-working-day availability open** | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
 | 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done: Issue #47; PR #48 merged into `staging` (merge commit `6dd26d667f0c5399b77ea5a7113aea11e1ec40e2`); GitHub Actions CI run `47546758736` passed; Playwright E2E 13/13 passed on the team's Windows/PostgreSQL 16 environment (not GitHub Actions)** | 10 Dec |
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
@@ -420,7 +420,7 @@ Result summary over the 110 rows:
 | Repository | {REPO} |
 | Branch | `{BRANCH}` (PRs #46, #48 and #49 are merged into `staging`; release PR #50 merged `staging` into `main` as `6c80d64`) |
 | Candidate commit | `{HEAD}` |
-| Planned immutable tag | `{TAG_PLANNED}` — {tbc("TEAM TO COMPLETE: create and push after the release PR")} |
+| Release tag | `{TAG_PLANNED}` — created on `6c80d64` (E5, E9 Figure 19) |
 | Base | `main` @ `8963357` (PR #42, Lab 7) |
 
 ## E2. Build, test and CI output
@@ -480,14 +480,14 @@ Nothing was deployed from the authoring environment. The last deployed and accep
 | :-- | :-- |
 | Last deployed (Lab 7) | `89633578fc0a2a1c88e997a4150db5d3bc36981e`, revision `s96ba5182-00007-6g2`, deploy run 46183627671, https://s96ba5182-4d7hbszvwq-as.a.run.app |
 | Release PR into `main` | **#50**, merge commit `6c80d64` (`Merge pull request #50 from Piink7878/staging`), read by the author with `git fetch` |
-| Sprint 2 tag | `{TAG_PLANNED}`: **not created** as of 6 Dec 2026 (`git ls-remote --tags origin` and the team's GitHub Tags page list only `v0.1.0-sprint1`); {tbc("TEAM TO COMPLETE: tag → commit after it is pushed")} |
+| Sprint 2 tag | `{TAG_PLANNED}` **created** on 6 Dec 2026, pointing at `6c80d64` (GitHub Tags page, E9 Figure 19); https://github.com/Piink7878/appointly-clinic-scheduling/releases/tag/v0.2.0-sprint2 |
 | CI for the release | CI & Docker Build on release PR #50: https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47654062507 — **success**, job `test-and-docker` 1m 42s (E9 Figure 13). `ci-docker.yml` runs on pull requests and when called by Deploy demo, so the push to `main` was tested by the `test / test-and-docker` job of Deploy demo run #13 (success, 1m 44s, Figure 12) |
 | Deploy demo run on `main` | **Run #13**, "Merge pull request #50 from Piink7878/staging", push to `main`, commit `6c80d64`: **success**, 4m 0s (jobs `test / test-and-docker` 1m 44s, `deploy` 2m 10s). Summary (E9 Figure 12): commit image tag `6c80d64ac9cdc6c2d397651d3d148227934e7864`, digest `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s96ba5182/s96ba5182@sha256:f9c0e78e4e3795e49ba806a22d016636ba0159b98e31455099fb2c46c7e8f659`, Rollback: false, Smoke test: passed (health, readiness/DB, HTML, categories). Run URL: {tbc("TEAM TO COMPLETE: numeric run URL")} |
 | Sprint 2 Cloud Run URL | https://s96ba5182-4d7hbszvwq-as.a.run.app (E9 Figure 1) |
-| Sprint 2 Cloud Run revision | {tbc("TEAM TO COMPLETE: revision name, 100% traffic and image digest (Cloud Run console, or gcloud run services describe in Cloud Shell)")} |
-| Version shown by the running service | The service has no version endpoint (`/api/health` returns only `{{"status":"ok"}}`), so the running version is identified by the image tag in the Deploy demo summary, `6c80d64ac9cdc6c2d397651d3d148227934e7864` (= merge commit `6c80d64`, E9 Figure 12), and by the revision that uses that image: {tbc("TEAM TO COMPLETE: revision")} |
-| Tag = commit = CI run = revision? | **Not yet.** Image tag = release commit `6c80d64`: yes (Figure 12). CI for the release passed: yes (Figure 13; the test job also ran on the `main` push, Figure 12). Tag `{TAG_PLANNED}`: does not exist. Revision: not captured. {tbc("TEAM TO COMPLETE: re-check after the tag and the revision exist")} |
-| Migration applied on the deployed database (`20261129090000_sprint2_appointments`) | **Applied** according to the migrate job log, E9 Figure 2 ("Applying migration `20261129090000_sprint2_appointments`", "All migrations have been successfully applied", container exit 0). The screenshot has no execution id or time; {tbc("TEAM TO COMPLETE: execution id")} |
+| Sprint 2 Cloud Run revision | **`s96ba5182-00008-vpk`**, `latestReadyRevisionName`, traffic `latestRevision: true`, `percent: 100`, image `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s96ba5182/s96ba5182@sha256:f9c0e78e4e3795e49ba806a22d016636ba0159b98e31455099fb2c46c7e8f659` — the same digest as in the Deploy demo run #13 summary (E9 Figures 20 and 12). Previous accepted revision: `s96ba5182-00007-6g2` (Lab 7) |
+| Version shown by the running service | The service has no version endpoint (`/api/health` returns only `{{"status":"ok"}}`), so the running version is identified by the image tag in the Deploy demo summary, `6c80d64ac9cdc6c2d397651d3d148227934e7864` (= merge commit `6c80d64`, E9 Figure 12), and by the revision that uses that image, `s96ba5182-00008-vpk` (Figure 20) |
+| Tag = commit = CI run = revision? | **Yes.** Tag `{TAG_PLANNED}` → commit `6c80d64` (Figure 19) = image tag of Deploy demo run #13 (Figure 12) = digest of revision `s96ba5182-00008-vpk`, which has 100% traffic (Figure 20). CI for the release passed (Figure 13) and the test job also ran on the `main` push (Figure 12). Checked by comparing the commit SHA and the image digest in the screenshots; the service has no version endpoint |
+| Migration applied on the deployed database (`20261129090000_sprint2_appointments`) | **Applied** according to the migrate job log, E9 Figure 2 ("Applying migration `20261129090000_sprint2_appointments`", "All migrations have been successfully applied", container exit 0). `gcloud run jobs executions list` (Figure 20): execution `s96ba5182-migrate-q4ffs`, COMPLETE 1 / 1, created 2026-12-06 13:26:34 UTC, the only execution on 6 Dec (the others are from 28 Nov and 26 Nov). Figure 2 carries no execution id, so its link to this execution rests on the date |
 
 Post-deploy checks (record result and time for each):
 
@@ -498,9 +498,9 @@ Post-deploy checks (record result and time for each):
 | 3 | `GET /doctors/:id/availability` returns slots that respect the doctor's schedule | **Pass for a working day; non-working day open.** Thursday 10 Dec 2026, General Practice doctor, 60-minute service: the response and the booking page match the 09:00–12:00 and 13:00–17:00 schedule (Figures 15a, 15b; B8). {tbc("TEAM TO COMPLETE: Saturday or Sunday, expected empty list")} |
 | 4 | Patient books a slot; reload shows it | **Pass.** Booking for 10 Dec 2026 09:00 confirmed ("Your appointment is confirmed", status CONFIRMED, Figure 15b); the row is still listed in the capture taken after F5 (Figure 16a); a separate capture without the confirmation banner shows it together with two further bookings, 12 Nov 2027 at 09:00 and 10:00 (Figure 16b). Demo D1 |
 | 5 | Same slot booked again → `409 SLOT_UNAVAILABLE` | **Pass (sequential conflict).** Two browser windows signed in as the same patient, both with the same time selected: the first booked 12 Nov 2027 at 10:00; the second, whose page still offered that time, got status `409` (Figure 17a) with `"code": "SLOT_UNAVAILABLE"` (Figure 17b) and the message "That time was just taken. Please choose another time." The second request came after the first had finished, so this is the "already taken" path, not a simultaneous race; the 10-parallel-request test is in D2 |
-| 6 | Doctor calls `POST /appointments` → `403` | {tbc("TEAM TO COMPLETE: Console screenshot of the 403 while signed in as doctor@appointly.local")} |
+| 6 | Doctor calls `POST /appointments` → `403` | **Pass.** Signed in as `doctor@appointly.local` (Dr. Somchai Prasert, Doctor Portal), the browser Console sent `POST /api/v1/appointments` with an empty JSON body and shows `POST https://s96ba5182-4d7hbszvwq-as.a.run.app/api/v1/appointments 403 (Forbidden)` (Figure 22) |
 | 7 | Another patient opens a foreign appointment id → `404` | **Partial.** The second seeded patient sees "You have no upcoming appointments" while the first patient has three (Figure 18), so the list is scoped per patient. {tbc("TEAM TO COMPLETE: GET of the first patient's appointment id while signed in as the second patient, expected 404")} |
-| 8 | Cloud Run logs show no errors, no passwords or tokens | {tbc("TEAM TO COMPLETE: gcloud logging read output, no ERROR entries, no password or token")} |
+| 8 | Cloud Run logs show no errors, no passwords or tokens | **Pass for the scope checked.** Cloud Shell, `gcloud logging read` for service `s96ba5182`, last 6 hours, severity ERROR or higher, limit 50: no entries were returned (Figure 20, the output after the executions list). The service's last 500 log entries of the same 6 hours, filtered with `grep -i -E "password|token|authorization|cookie"`, returned no lines (Figure 21). The screenshots do not show how many entries the logs held, and the filter covers four keywords only |
 
 ## E6. Setup summary
 
@@ -533,14 +533,14 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | Teammate review | Yes | PR #46, #48, #49 authored by `Kamonnatt23`, reviewed by `Piink7878`; #46 and #48 approved |
 | Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards by the team (CI backend 758/758 on PR #49 covers it) |
 | Candidate on `main` | **Yes** | Release PR #50 merged, `6c80d64` |
-| Immutable tag | **No** | `v0.2.0-sprint2` not yet created (checked 6 Dec 2026) |
-| Sprint 2 deployed | **Yes (pipeline evidence)** | Deploy demo run #13 on `6c80d64` succeeded: tests, deploy and smoke test (E9 Figure 12); the migration log shows the Sprint 2 migration applied (Figure 2); the deployed booking page works (Figures 15–17). Cloud Run revision name and numeric run URL missing |
-| Post-deploy verification | **Partial** | Checks 1, 2, 4 and 5 pass and check 3 passes for a working day (E9 Figures 12–18); check 6, check 7 (direct id), check 8 and availability on a non-working day are open |
+| Immutable tag | **Yes** | `{TAG_PLANNED}` created on `6c80d64` (E9 Figure 19) |
+| Sprint 2 deployed | **Yes** | Deploy demo run #13 on `6c80d64` succeeded: tests, deploy and smoke test (E9 Figure 12); revision `s96ba5182-00008-vpk` has 100% traffic and the digest built by that run (Figure 20); the migration log shows the Sprint 2 migration applied (Figure 2); the deployed booking page works (Figures 15–17) |
+| Post-deploy verification | **Mostly done** | Checks 1, 2, 4, 5, 6 and 8 pass and check 3 passes for a working day (E9 Figures 12–22); check 7 (direct id → 404) and availability on a non-working day are open |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
-**Updated readiness assessment.** The Sprint 2 backend and the patient booking UI are implemented, reviewed and merged into `staging`. PR #46 and PR #48 were approved by a teammate and their GitHub Actions checks passed; the booking E2E suite passed 13/13 on the team's machine. PR #49 (documentation and tooling) also passed CI, but it is not the CI run of the final release candidate. The candidate is on `main` (release PR #50, `6c80d64`) and was deployed to Cloud Run by Deploy demo run #13, whose test job, deploy job and smoke test passed. It has not been tagged, the Cloud Run revision has not been captured, and the post-deploy checks are only partly done (E5, E9).
+**Updated readiness assessment.** The Sprint 2 backend and the patient booking UI are implemented, reviewed and merged into `staging`. PR #46 and PR #48 were approved by a teammate and their GitHub Actions checks passed; the booking E2E suite passed 13/13 on the team's machine. PR #49 (documentation and tooling) also passed CI, but it is not the CI run of the final release candidate. The candidate is on `main` (release PR #50, `6c80d64`) and was deployed to Cloud Run by Deploy demo run #13, whose test job, deploy job and smoke test passed. It is tagged `{TAG_PLANNED}` on `6c80d64`, runs as Cloud Run revision `s96ba5182-00008-vpk` with 100% traffic on the image built by that run, and the post-deploy checks are done except the direct 404 check and availability on a non-working day (E5, E9).
 
-**Verdict: not release-ready.** The code is a coherent candidate with reviewed, CI-checked and team-tested evidence, but it must not be called a release until the tag, the Cloud Run revision and the remaining post-deploy checks (6, 7, 8 and availability on a non-working day) have produced evidence.
+**Verdict: not release-ready.** The code is a coherent candidate with reviewed, CI-checked and team-tested evidence, but it must not be called a release until the last two post-deploy checks (a patient opening another patient's appointment id → 404, and availability on a non-working day) have produced evidence.
 
 ## E8. Dated plan to 13 Dec 2026
 
@@ -549,13 +549,13 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | 5 Dec | Booking UI + Playwright E2E: done, merged into `staging` by PR #48 (`6dd26d6`); E2E 13/13 on the team machine | `team-run-e2e-13of13.txt`; PR #48 page |
 | 5–6 Dec | `list-and-access.test.ts` run by the team (39/39); PR #46 review items closed; PR #46 merged into `staging` (`c1d8689`) | Passing tests; PR #46 page |
 | 6 Dec | PR #49 (documentation and tooling) under review; CI passed on HEAD `3bb15c3691acfc3794892a4e15fc92ee7597e6df` | PR #49 page; https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967 (earlier commit `fa71827`: run `47556065820`) |
-| 6–7 Dec | Release PR #50 merged and deployed (done: Deploy demo run #13, E9); post-deploy checks 1–5 and demo D1 done; open: tag `{TAG_PLANNED}`, Cloud Run revision, checks 6–8, availability on a non-working day (B8) | Run URL, revision, screenshots |
+| 6–7 Dec | Release PR #50 merged and deployed (done: Deploy demo run #13, E9); tag `{TAG_PLANNED}` created; revision `s96ba5182-00008-vpk`; post-deploy checks 1–6, 8 and demo D1 done; open: check 7 (direct 404) and availability on a non-working day (B8) | Run URL, revision, screenshots |
 | 11–12 Dec | F-016 and F-017 worker; F-018/F-019 integration tests | Passing tests |
 | 13 Dec | (CHG-004 approved 5 Dec;) flaky test fixed; final regression; refreshed PDF | Final run output |
 
 ## E9. Post-deploy evidence supplied by the team (6 Dec 2026)
 
-The screenshots below were taken by the team on the deployed service https://s96ba5182-4d7hbszvwq-as.a.run.app on 6 Dec 2026 and given to the author in the working session; the author did not take them and cannot open the site. Figures 11–13 are GitHub pages (release PR, Deploy demo run, CI run); Figures 14–18 are browser captures of the post-deploy checks. The browser captures carry no timestamp, commit or Cloud Run revision, so they show what the deployed system does but do not by themselves identify the revision; the link to the commit is the image tag in Figure 12 (E5 lists what is still missing).
+The screenshots below were taken by the team on the deployed service https://s96ba5182-4d7hbszvwq-as.a.run.app on 6 Dec 2026 and given to the author in the working session; the author did not take them and cannot open the site. Figures 11–13 and 19 are GitHub pages (release PR, Deploy demo run, CI run, tags); Figures 20–21 are Cloud Shell output; Figures 14–18 and 22 are browser captures of the post-deploy checks. The browser captures carry no timestamp, commit or Cloud Run revision, so they show what the deployed system does but do not by themselves identify the revision; the link to the commit is the image tag in Figure 12 and the image digest that Figures 12 and 20 share (E5 lists what is still missing).
 
 | Figure | What it shows | Supports | Does not show |
 | :-- | :-- | :-- | :-- |
@@ -573,10 +573,14 @@ The screenshots below were taken by the team on the deployed service https://s96
 | 16a–16b | My Appointments after F5; later load with three bookings | Check 4, D1 | The time of the reload |
 | 17a–17b | `409` on the second booking, error code `SLOT_UNAVAILABLE`, page message | Check 5 | Two different patients; simultaneous requests |
 | 18 | Second patient has no appointments | Check 7 (list scope, partial) | A direct request for a foreign id (404) |
+| 19 | GitHub Tags: `v0.2.0-sprint2` on `6c80d64` | Tag row, E7 | — |
+| 20 | Cloud Shell: revision `s96ba5182-00008-vpk` at 100% with the run #13 digest; migrate job executions; ERROR log query with no output | E5 revision, version, migration rows; check 8 | Time of the revision |
+| 21 | Cloud Shell: keyword search in the last 500 log entries, no output | Check 8 | Number of entries searched |
+| 22 | Doctor Console: `POST /api/v1/appointments` → 403 Forbidden | Check 6, D3 on the deployed system | — |
 
-**What this establishes:** release PR #50 is merged into `main`; Deploy demo run #13 built the image tagged with that commit, deployed it and passed its smoke test; the Sprint 2 migration was applied on top of the Sprint 1 data; administrator, doctor and patient sign-in work; the Sprint 1 doctors, services, settings, patients and schedules are intact; and on the deployed system a patient sees availability that follows the doctor's schedule, books a slot, finds it again after a reload, and is refused with `409 SLOT_UNAVAILABLE` when the time has just been taken.
+**What this establishes:** release PR #50 is merged into `main` and tagged `{TAG_PLANNED}`; Deploy demo run #13 built the image tagged with that commit, deployed it and passed its smoke test; Cloud Run revision `s96ba5182-00008-vpk` serves 100% of traffic on the digest that run built; the Sprint 2 migration was applied on top of the Sprint 1 data; administrator, doctor and patient sign-in work; the Sprint 1 doctors, services, settings, patients and schedules are intact; and on the deployed system a patient sees availability that follows the doctor's schedule, books a slot, finds it again after a reload, is refused with `409 SLOT_UNAVAILABLE` when the time has just been taken, and a doctor is refused with `403` when calling `POST /appointments`. Six hours of Cloud Run logs showed no ERROR entries and no matches for four secret-related keywords.
 
-**What it does not establish:** which Cloud Run revision was running; availability on a non-working day; that a doctor is refused (403) and that a patient cannot open another patient's appointment by id (404) on the deployed system; the Cloud Run log check; a conflict between two different patients or two simultaneous requests (covered by the backend tests, D2); and the tag. They stay open in E5.
+**What it does not establish:** availability on a non-working day; that a patient cannot open another patient's appointment by id (`404`) on the deployed system; a conflict between two different patients or two simultaneous requests (covered by the backend tests, D2); and that the logs hold no secrets of any other kind (the check used four keywords over six hours). The open items stay in E5.
 
 {fig('pd-01-landing-page-cloud-run-url.png', 'Figure 1 — Landing page at https://s96ba5182-4d7hbszvwq-as.a.run.app (team screenshot, 6 Dec 2026).', 420)}
 {fig('pd-02-migrate-job-log-sprint2-migration.png', 'Figure 2 — Cloud Shell, gcloud logging read for job s96ba5182-migrate (newest lines first): Applying migration 20261129090000_sprint2_appointments, All migrations have been successfully applied, container exit 0 (team screenshot).', 640)}
@@ -601,6 +605,10 @@ The screenshots below were taken by the team on the deployed service https://s96
 {fig('pd-17a-409-two-windows.png', 'Figure 17a — Two windows signed in as the same patient. Left: three appointments are listed, the newest 12 Nov 2027 10:00. Right: the second window shows "That time was just taken. Please choose another time." and DevTools lists the request appointments with status 409, type fetch (team screenshot).', 680)}
 {fig('pd-17b-409-response-slot-unavailable.png', 'Figure 17b — Response body of that 409: "success": false, error code "SLOT_UNAVAILABLE" (team screenshot).', 680)}
 {fig('pd-18-second-patient-no-appointments.png', 'Figure 18 — Second seeded patient (patient.arisa@appointly.local) on My Appointments: "You have no upcoming appointments"; DevTools Network filtered on "appointments" (team screenshot). This is not the 404 test of check 7.', 680)}
+{fig('pd-19-tags-v0.2.0-sprint2.png', 'Figure 19 — GitHub Tags: v0.2.0-sprint2 at commit 6c80d64 next to v0.1.0-sprint1 at 9808f96 (team screenshot, 6 Dec 2026).', 560)}
+{fig('pd-20-cloud-shell-revision-and-migrate-executions.png', 'Figure 20 — Cloud Shell (project cpe-se-course-2026). Three commands were pasted together: gcloud run services describe (revision s96ba5182-00008-vpk, 100% traffic, image digest sha256:f9c0e78e...f659), gcloud run jobs executions list (s96ba5182-migrate-q4ffs, COMPLETE 1 / 1, created 2026-12-06 13:26:34 UTC) and gcloud logging read for severity ERROR, which printed nothing (team screenshot).', 680)}
+{fig('pd-21-cloud-shell-log-keyword-search.png', 'Figure 21 — Cloud Shell: gcloud logging read for service s96ba5182 (last 6 hours, limit 500) piped to grep -i -E "password|token|authorization|cookie": no output (team screenshot).', 680)}
+{fig('pd-22-doctor-post-appointments-403.png', 'Figure 22 — Doctor Portal signed in as doctor@appointly.local, DevTools Console: fetch POST /api/v1/appointments returns 403 (Forbidden) (team screenshot).', 680)}
 
 # Appendix — Evidence index
 
@@ -670,8 +678,8 @@ def cover(head_pages=None):
 <tr><th>Student</th><td>Benyapha Rattanakhunodom — 67070501030 — GitHub <code>Piink7878</code></td></tr>
 <tr><th>Repository</th><td>{REPO}</td></tr>
 <tr><th>Candidate commit</th><td>Sprint 2 is merged into <code>staging</code> (PR #46, #48, #49) and into <code>main</code> by release PR #50, merge commit <code>6c80d64</code>.</td></tr>
-<tr><th>Immutable tag</th><td><code>{TAG_PLANNED}</code> — not created yet</td></tr>
-<tr><th>Deployed URL and version</th><td>Last accepted deployment: https://s96ba5182-4d7hbszvwq-as.a.run.app, commit <code>89633578</code>, revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: Deploy demo run #13 on <code>6c80d64</code> succeeded, smoke test passed (E9 Figure 12); Cloud Run revision name pending (E5)</td></tr>
+<tr><th>Immutable tag</th><td><code>{TAG_PLANNED}</code> — created on <code>6c80d64</code> (E9 Figure 19)</td></tr>
+<tr><th>Deployed URL and version</th><td>Last accepted deployment: https://s96ba5182-4d7hbszvwq-as.a.run.app, commit <code>89633578</code>, revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: Deploy demo run #13 on <code>6c80d64</code> succeeded, smoke test passed (E9 Figure 12); Cloud Run revision <code>s96ba5182-00008-vpk</code> at 100% traffic (E9 Figure 20)</td></tr>
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
@@ -679,7 +687,7 @@ def cover(head_pages=None):
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
 <b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI (GitHub Actions):</b> passed on PR #46 (run 47528984171), PR #48 (47546758736) and PR #49 (latest run 47646742967 on `3bb15c3`: backend 758/758, client 344/344, Docker build; earlier commit `fa71827`: run 47556065820); run IDs checked against GitHub Actions. The PR #49 run is a documentation PR, not the final release candidate.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
-<b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): tag push, the numeric URL of Deploy demo run #13, Cloud Run revision, post-deploy checks 6–8 and the Saturday or Sunday availability capture. Nothing in those boxes has been invented.</div>
+<b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): the numeric URL of Deploy demo run #13, post-deploy check 7 (direct request for another patient's appointment) and the Saturday or Sunday availability capture. Nothing in those boxes has been invented.</div>
 </div>
 """
 

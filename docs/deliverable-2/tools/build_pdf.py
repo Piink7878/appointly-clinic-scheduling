@@ -234,7 +234,7 @@ Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests +
 
 ## B4. Issue → branch → pull request → staging → release chains
 
-The authoring environment cannot read GitHub (it has no API access to this repository), so every value below that comes from GitHub was **read by the team from the GitHub pages and given to the author in the working session** (screenshots of the PR pages and pasted terminal output). Nothing is invented; what is still unknown stays a TEAM TO COMPLETE box. The two backend chains were delivered together in one pull request, PR #46, because the work was one branch; the UI was a second PR, #48.
+The authoring environment cannot read GitHub (it has no API access to this repository), so every value below that comes from GitHub was **read by the team from the GitHub pages and given to the author in the working session** (screenshots of the PR pages and pasted terminal output). Nothing is invented; what the author could not see is stated as such. The two backend chains were delivered together in one pull request, PR #46, because the work was one branch; the UI was a second PR, #48.
 
 | Link | Chains 1 and 2 — backend: F-011 double-booking prevention and F-014 reschedule / cancel cutoff (one PR) | Chain 3 — patient booking UI and Playwright E2E (STS-S2-020) |
 | :-- | :-- | :-- |
@@ -381,7 +381,7 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 | Sprint 3 contracts | 0.1 | New |
 | OpenAPI | 1.1.0 | 41 paths |
 
-**CHG-004 (password reset by e-mail moved to Sprint 3): approved by the team on 5 Dec 2026; approver Benyapha Rattanakhunodom (`Piink7878`), as stated by the team in the working session. Rationale: the approved baseline (v1.0, CHG-001) placed password change/recovery in Sprint 2, but reset by e-mail depends on the Sprint 3 e-mail dispatcher (F-016/F-017); Sprint 2 delivers password change (AC-F001-07/-08 passed in the team run, 39/39). The instructor's confirmation is not recorded. TEAM TO COMPLETE: the link to the PR comment that records this decision.** All others follow from the approved plan or from Lab 7.
+**CHG-004 (password reset by e-mail moved to Sprint 3): approved by the team on 5 Dec 2026; approver Benyapha Rattanakhunodom (`Piink7878`), as stated by the team in the working session. Rationale: the approved baseline (v1.0, CHG-001) placed password change/recovery in Sprint 2, but reset by e-mail depends on the Sprint 3 e-mail dispatcher (F-016/F-017); Sprint 2 delivers password change (AC-F001-07/-08 passed in the team run, 39/39). The instructor's confirmation is not recorded, and no PR comment records this decision.** All others follow from the approved plan or from Lab 7.
 
 ## D2. Traceability matrix
 
@@ -695,7 +695,7 @@ def cover(head_pages=None):
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
 <b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI (GitHub Actions):</b> passed on PR #46 (run 47528984171), PR #48 (47546758736) and PR #49 (latest run 47646742967 on `3bb15c3`: backend 758/758, client 344/344, Docker build; earlier commit `fa71827`: run 47556065820); run IDs checked against GitHub Actions. The PR #49 run is a documentation PR, not the final release candidate.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
-<b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): the link to the PR comment that records the CHG-004 decision. Nothing in those boxes has been invented.</div>
+<b>Evidence supplied by the team:</b> the GitHub, Cloud Shell and browser evidence in E5 and E9 comes from screenshots and text the team gave the author; the author did not take them and cannot open the site. Nothing was invented, and what the evidence does not show is listed in E9. No TEAM TO COMPLETE boxes remain.</div>
 </div>
 """
 

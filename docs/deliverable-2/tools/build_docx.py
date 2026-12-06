@@ -53,7 +53,7 @@ def cover_html():
 <tr><td><b>Repository</b></td><td>{B.REPO}</td></tr>
 <tr><td><b>Candidate commit</b></td><td>Sprint 2 is merged into <code>staging</code> (PR #46, #48, #49) and into <code>main</code> by release PR #50, merge commit <code>6c80d64</code>.</td></tr>
 <tr><td><b>Immutable tag</b></td><td><code>{B.TAG_PLANNED}</code> — not created yet</td></tr>
-<tr><td><b>Last accepted deployment</b></td><td>https://s96ba5182-4d7hbszvwq-as.a.run.app · commit <code>89633578</code> · revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: team reports Deploy demo smoke test passed; revision and run URL pending (E5, E9)</td></tr>
+<tr><td><b>Last accepted deployment</b></td><td>https://s96ba5182-4d7hbszvwq-as.a.run.app · commit <code>89633578</code> · revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: Deploy demo run #13 on <code>6c80d64</code> succeeded, smoke test passed (E9 Figure 12); Cloud Run revision name pending (E5)</td></tr>
 <tr><td><b>Document date</b></td><td>{B.TODAY}</td></tr>
 </tbody></table>
 <p> </p>

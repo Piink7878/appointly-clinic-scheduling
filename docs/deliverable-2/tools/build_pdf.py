@@ -18,7 +18,7 @@ def sh(*a):
 HEAD = sh("git", "rev-parse", "HEAD")
 SHORT = HEAD[:7]
 BRANCH = sh("git", "rev-parse", "--abbrev-ref", "HEAD")
-TODAY = "2026-12-05"
+TODAY = "2026-12-06"
 REPO = "https://github.com/Piink7878/appointly-clinic-scheduling"
 TAG_PLANNED = "v0.2.0-sprint2"
 
@@ -168,7 +168,7 @@ def build_md(toc_pages=None):
 | Lab 6 corrected release | `10d4a3c664b6461c2ecb2a5b7b0591ab4fed1d4f` (revision `s96ba5182-00006-x6z`), accepted by TH-045_P2 on 27 Nov 2026: *Accepted with documented minor limitations* | Lab 6 UAT report |
 | Lab 7 release (Sprint 2 base) | `89633578fc0a2a1c88e997a4150db5d3bc36981e` (PR #42, revision `s96ba5182-00007-6g2`) | Lab 7 maintenance report |
 | Deployed URL (last accepted) | https://s96ba5182-4d7hbszvwq-as.a.run.app | Lab 5–7 reports |
-| Sprint 2 candidate | `{HEAD}` on branch `{BRANCH}` (not yet merged into `main`) | this document |
+| Sprint 2 candidate | Merged into `staging` through PR #46 and PR #48; the final release-candidate commit will be recorded after PR #49 is merged and the release candidate is selected (not yet on `main`) | this document |
 
 Sprint 1 features F-001…F-007 stay in force. Sprint 2 only **extends** F-001 (self-registration, password change) and F-002 (patient status toggle); it does not change their Sprint 1 behaviour. The Sprint 1 regression evidence is in section E3.
 
@@ -211,7 +211,7 @@ The Sprint 2 contract (features, acceptance criteria, test specification) was co
     A(f"""
 ## B2. Working increment and completion table
 
-The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking** (`/patient/book`, `/patient/appointments`) and its Playwright E2E were added in a follow-up branch, `feat/sprint-2-booking-ui` (PR number: TEAM TO COMPLETE; not yet merged; PR #46 was backend only). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
+The increment is a backend feature set for F-008…F-015 plus the F-001/F-002 extensions, with a database migration, an OpenAPI 1.1.0 contract (41 paths) and tests. A **browser UI for booking** (`/patient/book`, `/patient/appointments`) and its Playwright E2E were added by PR #48 (branch `feat/sprint-2-booking-ui`, merged into `staging` as `6dd26d6`; PR #46 was backend only). "PASS" below means the test was actually run and the output saved. Unit, route-gate and SQL tests were run in the authoring environment; the 29 API+database tests could not be run there (Prisma engine binaries cannot be downloaded) and were **run by the team on their own Windows machine against PostgreSQL 16 on 5 Dec 2026: 29/29 passed** (`team-run-integration-29of29.txt`). That first real run found two problems, both fixed and disclosed in E4.
 
 {completion_table()}
 
@@ -227,18 +227,46 @@ Counts: 104 unit tests (73 Sprint 2 + 31 Sprint 3 rules) + 22 route-gate tests +
 
 ## B4. Issue → branch → pull request → staging → release chains
 
-The authoring environment has no access to GitHub, so **no Issue or PR number below is filled in**. Inventing one would be fabricated evidence. The branch and commits already exist locally; the team opens the Issues, pushes, has the *other* student review, and records the real numbers.
+The authoring environment cannot read GitHub (it has no API access to this repository), so every value below that comes from GitHub was **read by the team from the GitHub pages and given to the author in the working session** (screenshots of the PR pages and pasted terminal output). Nothing is invented; what is still unknown stays a TEAM TO COMPLETE box. The two backend chains were delivered together in one pull request, PR #46, because the work was one branch; the UI was a second PR, #48.
 
-| Link | Chain 1 — F-011 double-booking prevention | Chain 2 — F-014 reschedule / cancel cutoff |
+| Link | Chains 1 and 2 — backend: F-011 double-booking prevention and F-014 reschedule / cancel cutoff (one PR) | Chain 3 — patient booking UI and Playwright E2E (STS-S2-020) |
 | :-- | :-- | :-- |
-| Issue | {tbc("TEAM TO COMPLETE: Issue #")} | {tbc("TEAM TO COMPLETE: Issue #")} |
-| Branch | {tbc("TEAM TO COMPLETE: e.g. feat/11-double-booking")} | {tbc("TEAM TO COMPLETE: e.g. feat/14-reschedule-cancel")} |
-| Commits (exist locally) | `0118fc8` schema + migration + SQL test, `4f0774d` service | `ef428cb` policy rules, `4f0774d` service, `5978513` integration tests |
-| PR into staging | {tbc("TEAM TO COMPLETE: PR #")} | {tbc("TEAM TO COMPLETE: PR #")} |
-| Reviewed by (the **other** teammate) | {tbc("TEAM TO COMPLETE: name + approval link")} | {tbc("TEAM TO COMPLETE: name + approval link")} |
-| CI run on the PR | {tbc("TEAM TO COMPLETE: run URL")} | {tbc("TEAM TO COMPLETE: run URL")} |
-| Staging deployment / check | {tbc("TEAM TO COMPLETE")} | {tbc("TEAM TO COMPLETE")} |
-| Release PR into `main` and tag | {tbc("TEAM TO COMPLETE: PR # and `" + TAG_PLANNED + "`")} | same release |
+| Issue | **#44** — F-011 double-booking prevention; **#45** — F-014 reschedule and cancel with cutoff (closed by PR #46) | **#47** — Sprint 2 Booking UI and Playwright E2E |
+| Branch | `feat/sprint-2-appointments` | `feat/sprint-2-booking-ui` |
+| Commits | `0118fc8` schema + migration + SQL test, `ef428cb` policy rules, `4f0774d` service, `5978513` integration tests, and the later fixes `b978502`, `56df50f`, `86c9ffc`, `cc036cf`; the PR was fast-forwarded to `1b17fc6` | `7b2e7d9`…`c20c980` on top of `1b17fc6`: feature, E2E fix, CHG-004 record, Idempotency-Key fix, clinic-timezone fix and evidence; the PR page shows 9 commits |
+| PR into `staging` | **#46**, merged as `c1d8689` | **#48**, merged as `6dd26d6` |
+| PR author | `Kamonnatt23` | `Kamonnatt23` |
+| Review | `Piink7878` (Benyapha Rattanakhunodom): requested changes once (F-019 date-range boundary, missing tests, access-control / list behaviour), fixes submitted, then **approved** | `Piink7878`: requested changes twice (Idempotency-Key per request; clinic timezone for "today"), then **approved** |
+| Merged by | `Piink7878` | `Piink7878` |
+| CI on the PR (GitHub Actions) | **Passed** — run `47528984171` | **Passed** — run `47546758736`; Playwright E2E is *not* part of CI (13/13 was a team-machine run) |
+| Staging deployment | {tbc("TEAM TO COMPLETE")} | PR page: "This branch has not been deployed — No deployments"; {tbc("TEAM TO COMPLETE: staging check, if any")} |
+| Release PR into `main` and tag | Pending: the release PR and `{TAG_PLANNED}` are created after PR #49 is merged | same release |
+
+The course asks for a review by the **other** teammate: every pull request (#46, #48 and #49) was authored by `Kamonnatt23` and reviewed by `Piink7878`, which satisfies that rule; #46 and #48 were also approved and merged by `Piink7878`.
+
+**Provenance.** The Issue, PR, author, review and CI-run values in this section were **checked by the team against the GitHub pages on 6 Dec 2026**. (The environment in which this document was generated cannot open GitHub, so the values were entered from the team's check.) The merge SHAs `c1d8689` and `6dd26d6` also appear in pasted `git log` output.
+
+### Documentation and evidence PR — PR #49
+
+| Item | Value |
+| :-- | :-- |
+| Branch | `docs/deliverable-2-final` |
+| PR | **#49**, into `staging` |
+| PR author | `Kamonnatt23` |
+| Review | `Piink7878` (requested changes; review update under verification on `3bb15c3`) |
+| CI (GitHub Actions) | **Passed** — latest run `47646742967` on `3bb15c3691acfc3794892a4e15fc92ee7597e6df` (https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967): backend 758/758 (39 test files incl. Prisma-backed integration), client 344/344 (11 test files) and Docker build succeeded; earlier commit `fa71827` passed run `47556065820` (with 39/39 Sprint 2 integration reported) |
+| Note | This CI run belongs to the documentation PR. It must **not** be read as the CI run of the final Sprint 2 release candidate |
+
+PR #46 delivered the Sprint 2 backend (availability, booking, double-booking protection with an advisory lock and GiST exclusion constraint, Idempotency-Key handling, reschedule, cancel, status transitions and history, schedule-conflict validation and the account extensions). PR #48 delivered the patient booking page and the appointment-management page (service, doctor, date and slot selection; booking with an Idempotency-Key; upcoming and past appointments; cancel and reschedule; clear errors for unavailable slots and cutoff violations). Both PRs were merged into `staging`. The Playwright E2E suite (13/13) ran on the team's Windows + PostgreSQL 16 machine and is separate from GitHub Actions.
+
+**Release status.** PR #46 and PR #48 are merged into `staging`. The release PR into `main`, the immutable tag `{TAG_PLANNED}` and the Sprint 2 deployment evidence are **pending** and will be recorded after the real release process.
+
+**Evidence links (checked by the team).**
+
+* PR #46: https://github.com/Piink7878/appointly-clinic-scheduling/pull/46 · approval: https://github.com/Piink7878/appointly-clinic-scheduling/pull/46#pullrequestreview-6203755848 · CI: https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47528984171
+* PR #48: https://github.com/Piink7878/appointly-clinic-scheduling/pull/48 · approval: https://github.com/Piink7878/appointly-clinic-scheduling/pull/48#pullrequestreview-6204612117 · CI: https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47546758736
+* PR #49: https://github.com/Piink7878/appointly-clinic-scheduling/pull/49 · latest CI (`3bb15c3`): https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967 (earlier commit `fa71827`: https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47556065820)
+* Issues: https://github.com/Piink7878/appointly-clinic-scheduling/issues/44 · https://github.com/Piink7878/appointly-clinic-scheduling/issues/45 · https://github.com/Piink7878/appointly-clinic-scheduling/issues/47
 
 ## B5. TDD evidence
 
@@ -313,15 +341,15 @@ Owners are **proposed** (Kamonnat = `Kamonnatt23`, Benyapha = `Piink7878`); the 
 
 | # | Feature / AC / defect | Owner | Depends on | Next action | Complete by |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** Remaining: re-run in CI; Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
-| 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | Open the two chains in B4, record real numbers | 6 Dec |
+| 1 | STS-S2-010…019 (39 integration tests) | both | — | **Done 5 Dec: 39/39 (29/29 first) on the team's PostgreSQL 16.** CI on PR #49: backend 758/758 passed on latest run `47646742967` (`3bb15c3`); earlier commit `fa71827` passed 39/39 Sprint 2 integration on run `47556065820`. Sprint 1 suite was run too (574/575, see E3) | 6 Dec |
+| 2 | Issues, branch push, PR into staging | Kamonnat (author), Benyapha (reviewer) | #1 | **Done 5–6 Dec: completed and recorded in B4** (Issues #44, #45, #47; backend PR #46 merged into `staging` as `c1d8689`; Booking UI PR #48 merged into `staging` as `6dd26d6`; branches, reviews and CI evidence recorded in section B4) | 6 Dec |
 | 3 | Release PR, tag `{TAG_PLANNED}`, deploy to Cloud Run | Benyapha | #2, CI green | Fill Part E3–E4 | 7 Dec |
 | 4 | Post-deploy checks, Sprint 1 continuity demo, screenshots D1/B8 | both | #3 | Capture with captions | 7 Dec |
-| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done 5 Dec on branch `feat/sprint-2-booking-ui`: E2E 13/13 (team run).** Remaining: Issue/PR numbers, review, merge, CI | 10 Dec |
+| 5 | Booking and appointment UI; STS-S2-020 Playwright E2E; TD-02 | Kamonnat | #3 | **Done: Issue #47; PR #48 merged into `staging` (merge commit `6dd26d667f0c5399b77ea5a7113aea11e1ec40e2`); GitHub Actions CI run `47546758736` passed; Playwright E2E 13/13 passed on the team's Windows/PostgreSQL 16 environment (not GitHub Actions)** | 10 Dec |
 | 6 | F-016 notifications (AC-F016-01…03, STS-S3-006) | Benyapha | #3 | Outbox table, in-app + e-mail adapter stub, test first | 11 Dec |
 | 7 | F-017 dispatcher / retry worker (AC-F017-03 end to end) | Benyapha | #6 | Worker using `reminderPolicy.ts` | 12 Dec |
 | 8 | F-018/F-019 integration tests (STS-S3-004/005), dashboard UI | Kamonnat | #1 | Seed data, assert counts and 403 | 12 Dec |
-| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** Remaining: confirm in CI | 6 Dec |
+| 9 | AC-F013-01 and AC-F015-02 (unassigned doctor) tests | Kamonnat | #1 | **Done 5 Dec: written and run by the team, 10/10 (39/39 folder).** CI on PR #49: backend 758/758 passed on latest run `47646742967` (`3bb15c3`); earlier commit `fa71827` passed 39/39 on run `47556065820` | 6 Dec |
 | 10 | CHG-004 password reset | Benyapha | #6 | **Approved by the team 5 Dec 2026**; implement after #6 (Sprint 3). Optional: ask the instructor to confirm | 13 Dec |
 | 11 | TD-03 flaky rate-limit test, TD-04 release-PR rule | Benyapha | — | Make test deterministic with fake timers; add `Closes #id` to the template | 13 Dec |
 | 12 | NFR-009/010 timing tests (not yet written) | Kamonnat | #1 | Timed availability + list calls, record p95 | 13 Dec |
@@ -360,9 +388,9 @@ Result summary over the 110 rows:
 
 ## D3. Coverage gaps and honesty notes
 
-* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run, and it is not yet backed by a GitHub Actions run.
+* The Sprint 2 API+database tests (29 at first, 39 after the PR #46 review) were **not** run in the authoring environment. They were run once by the team on their own machine (Windows, PostgreSQL 16, 5 Dec 2026): 29/29 passed after two fixes (E4). That output was pasted into the working session and saved as `team-run-integration-29of29.txt`; it is *not* a CI run. The suite later grew to 39 (same machine, 21:07). **GitHub Actions on PR #49** also shows the backend suite, frontend tests and Docker build green on the latest HEAD `3bb15c3691acfc3794892a4e15fc92ee7597e6df`: run `47646742967` (https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967) passed **758 / 758 backend tests** (39 test files including Prisma-backed integration), **344 / 344 client tests** and the Docker build (superseding the earlier run `47556065820` on `fa71827`, which also passed with 39/39 Sprint 2 integration tests reported). The two sources are kept apart in this document: *team machine* = Windows + PostgreSQL 16, output saved as evidence files; *GitHub Actions* = CI check verified against PR #49 metadata/logs (no local log file saved in `docs/evidence/`).
 * AC-F013-01 (list scoping, filters, pagination) and AC-F015-02 (unassigned doctor → 404): tests were written after the PR #46 review (`list-and-access.test.ts`, 10 tests) and were run by the team on PostgreSQL 16 at 21:07: **10/10 passed** (39/39 for the whole integration folder, `team-run-integration-39of39.txt`).
-* **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in the follow-up branch `feat/sprint-2-booking-ui` and passed in the team run of 22:36 (13/13); they count as delivered only after that PR is reviewed and merged (PR number: TEAM TO COMPLETE). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
+* **Sprint 2 UI and Playwright E2E (STS-S2-020)** are not part of PR #46 (backend only). They were built in PR #48 (branch `feat/sprint-2-booking-ui`), reviewed twice and **merged into `staging` as `6dd26d6`**. Playwright E2E passed **13 / 13 on the team's machine** (first at 22:36 and again after each PR #48 fix); that is a team-machine result, **not a GitHub Actions run** (CI does not run Playwright). Only the patient booking journey exists: no admin booking UI, no doctor status-update UI.
 * NFR-009 and NFR-010 (p95 < 2 s) have no timing test; no measurement exists.
 * NFR-019…022 and NFR-026 (UI): only the patient booking journey is covered (component tests and one Chromium E2E); no usability review and no other browser.
 * NFR-005 (HTTPS) was not re-checked on a live URL.
@@ -377,7 +405,7 @@ Result summary over the 110 rows:
 | Item | Value |
 | :-- | :-- |
 | Repository | {REPO} |
-| Branch | `{BRANCH}` (**not on `main`**: a PR into staging and a release PR are still to be made) |
+| Branch | `{BRANCH}` (PR #49 is currently open under review targeting `staging`; Sprint 2 implementation PRs #46 and #48 have already been merged into `staging`, and only the release PR from `staging` into `main` remains to be created) |
 | Candidate commit | `{HEAD}` |
 | Planned immutable tag | `{TAG_PLANNED}` — {tbc("TEAM TO COMPLETE: create and push after the release PR")} |
 | Base | `main` @ `8963357` (PR #42, Lab 7) |
@@ -396,7 +424,9 @@ Everything in this section was produced by running the command in the authoring 
 | Client type check | `npx tsc --noEmit` | exit 0 |
 | Client tests (Sprint 1 UI regression + Sprint 2 booking UI) | `npx vitest run` | **344 / 344 passed** (11 files; 321 Sprint 1 + 23 Sprint 2) |
 | Sprint 2 API+database tests (**team machine**, Windows + PostgreSQL 16, 5 Dec 2026 20:00) | `npx vitest run tests/sprint-2/integration` | **29 / 29 passed** (5 files); evidence `team-run-integration-29of29.txt` |
-| CI (GitHub Actions) on the candidate | — | {tbc("TEAM TO COMPLETE: run URL and conclusion")} |
+| CI (GitHub Actions) — PR #46 | — | **Passed**, run `47528984171` (https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47528984171) |
+| CI (GitHub Actions) — PR #48 | — | **Passed**, run `47546758736` (https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47546758736). Playwright E2E 13/13 is a separate team-machine run |
+| CI (GitHub Actions) — PR #49 (docs and tooling only) | — | **Passed**, latest run `47646742967` on `3bb15c3691acfc3794892a4e15fc92ee7597e6df` (https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967): backend 758/758 (39 test files), client 344/344 (11 test files), Docker build succeeded (earlier commit `fa71827` passed run `47556065820`). Not the CI run of the final release candidate |
 
 Final run excerpt:
 {code(chr(10).join(l for l in read("docs/evidence/deliverable-2/final-run.txt").split(chr(10)) if l.startswith((" ✓", " Test Files", "      Tests", "commit", "date", "node", "exit")))[:2500])}
@@ -421,11 +451,12 @@ Final run excerpt:
 * **Run 5 (20:13, `route-guards.test.ts` only, team machine):** **91 / 91 passed.**
 * **Current state:** no executed test is known to be failing.
 * **Failed run 6 (22:34, Playwright, team machine):** 12 of 13 passed; the cancel journey expected the cancelled row to vanish from Upcoming, but the API lists by start time and the row stays marked CANCELLED. Test expectation corrected, component test added. **Run 7 (22:36): 13 / 13 passed.**
-* **CI on PR #48:** the reviewer reports GitHub Actions green (TypeScript, production build, Docker build, client tests); the run URL is TEAM TO COMPLETE and this author has not seen the run itself.
+* **GitHub Actions CI results:** PR #46 — passed, run `47528984171`; PR #48 — passed, run `47546758736`; PR #49 — passed, latest run `47646742967` on HEAD `3bb15c3691acfc3794892a4e15fc92ee7597e6df` (earlier commit `fa71827` passed run `47556065820`). The PR #48 Playwright E2E result of 13/13 was executed on the team's Windows + PostgreSQL 16 environment and is separate from GitHub Actions.
+* **CI on PR #49:** latest GitHub Actions run `47646742967` on `3bb15c3` passed 758/758 backend tests (39 files incl. Prisma-backed integration), 344/344 client tests (11 files) and the Docker build (earlier run `47556065820` on `fa71827` also passed with 39/39 Sprint 2 integration tests reported). Both runs belong to a documentation and tooling PR, not to the final release candidate. CI does not run `build_pdf.py` or `build_docx.py`; the `.docx` was generated and rendered by the author (LibreOffice), not tested in CI.
 * **Not run anywhere yet:** the whole Sprint 1 suite has not been re-run in one piece since the DEF-S2-03 fix (only the fixed file, 91/91). (The authoring environment cannot start Prisma, so database tests there were not possible; no workaround that bypasses the block was used.)
 * **Skipped by design:** no `it.skip` / `describe.skip` was added; nothing is silently skipped.
 * **Not written:** STS-S3-004/005/006, timing tests. (STS-S2-020, the booking E2E, is written and passed 13/13 in the team run.) `list-and-access.test.ts` (AC-F013-01, AC-F015-02) passed in the team run of 21:07.
-* **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI exists on `feat/sprint-2-booking-ui`, not yet merged.)
+* **Not built:** admin and doctor appointment UI, F-016, F-017 worker, CHG-004. (The patient booking UI is merged into `staging` by PR #48; it is not yet on `main`.)
 * **Implementation decisions to review:** a doctor may mark COMPLETED/NO_SHOW before the appointment start (BR-032 has no time condition; an invented rule was removed).
 
 ## E5. GCP deployment (matched to tag, commit and CI run)
@@ -476,24 +507,33 @@ Requirements: Node 22, PostgreSQL 16 with the `btree_gist` extension (the migrat
 | :-- | :-- | :-- |
 | Contracts and AC written before code | Yes | `f965360` precedes all code |
 | Sprint 2 rules covered by executed tests | Yes | Slot engine, policy, validation, timezone, DB constraint, route gates |
-| Sprint 2 API behaviour verified on a database | **Yes, once** | 39/39 on the team's PostgreSQL 16, 5 Dec 2026 (29 at first, 39 after the review additions); not yet reproduced in CI |
-| Candidate on `main`, tagged, deployed | **No** | Branch only |
-| CI green on the candidate | **Unknown** | No CI run exists |
-| Reviewed PRs with teammate approval | **No** | To be created |
-| Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards |
-| UI for booking | **On a branch** | Built and E2E-tested on `feat/sprint-2-booking-ui` (13/13); PR not yet merged |
+| Sprint 2 backend implementation | Yes | PR #46 merged into `staging` |
+| Sprint 2 API behaviour verified on a database | **Yes** | 39/39 on the team's PostgreSQL 16 (5 Dec 2026) and verified in GitHub Actions on PR #49 (latest run `47646742967` on `3bb15c3`: backend 758/758; earlier run `47556065820` on `fa71827`: 39/39 Sprint 2 integration) |
+| Sprint 2 booking UI | Yes | PR #48 merged into `staging` (`6dd26d6`) |
+| Playwright booking E2E | Yes | 13/13 passed on the team machine (not GitHub Actions) |
+| GitHub Actions on PR #46 | Yes | Run 47528984171 passed |
+| GitHub Actions on PR #48 | Yes | Run 47546758736 passed |
+| GitHub Actions on PR #49 | Yes | Latest run `47646742967` on `3bb15c3` passed (earlier commit `fa71827` passed run `47556065820`); documentation PR, not the release candidate |
+| Teammate review | Yes | PR #46, #48, #49 authored by `Kamonnatt23`, reviewed by `Piink7878`; #46 and #48 approved |
+| Regression of Sprint 1 suite | **Yes (with one caveat)** | 574/575, the failing file then 91/91 after the fix; the full suite was not re-run in one piece afterwards by the team (CI backend 758/758 on PR #49 covers it) |
+| Candidate on `main` | **No** | Still requires the release PR |
+| Immutable tag | **No** | `v0.2.0-sprint2` not yet created |
+| Sprint 2 deployed | **No** | No Sprint 2 deployment evidence |
+| Post-deploy verification | **No** | Awaiting the actual deployment |
 | Sprint 3 vertical slice | Partial | Rules and report API; no notifications |
 
-**Verdict: not release-ready.** The code is a coherent candidate and its pure rules and database constraint are verified, but it must not be called a release until the integration tests, CI, review and deployment in the plan below have produced evidence.
+**Updated readiness assessment.** The Sprint 2 backend and the patient booking UI are implemented, reviewed and merged into `staging`. PR #46 and PR #48 were approved by a teammate and their GitHub Actions checks passed; the booking E2E suite passed 13/13 on the team's machine. PR #49 (documentation and tooling) also passed CI, but it is not the CI run of the final release candidate. The candidate has not yet been put on `main`, tagged, deployed to Cloud Run or checked after deployment.
+
+**Verdict: not release-ready.** The code is a coherent candidate with reviewed, CI-checked and team-tested evidence, but it must not be called a release until the release PR, tag, deployment and post-deploy checks in the plan below have produced evidence.
 
 ## E8. Dated plan to 13 Dec 2026
 
 | Date | Milestone | Exit evidence |
 | :-- | :-- | :-- |
-| 6 Dec | Integration tests run locally; Issues and PRs opened; teammate review | Test output; PR links |
-| 7 Dec | CI green, release PR, tag `{TAG_PLANNED}`, deploy, post-deploy checks, demos D1/B8 | Run URL, revision, screenshots |
-| 6 Dec | `list-and-access.test.ts` run by the team; PR #46 review items closed | Passing tests |
-| 5 Dec | Booking UI + Playwright E2E (done on branch; PR pending) | `team-run-e2e-13of13.txt` |
+| 5 Dec | Booking UI + Playwright E2E: done, merged into `staging` by PR #48 (`6dd26d6`); E2E 13/13 on the team machine | `team-run-e2e-13of13.txt`; PR #48 page |
+| 5–6 Dec | `list-and-access.test.ts` run by the team (39/39); PR #46 review items closed; PR #46 merged into `staging` (`c1d8689`) | Passing tests; PR #46 page |
+| 6 Dec | PR #49 (documentation and tooling) under review; CI passed on HEAD `3bb15c3691acfc3794892a4e15fc92ee7597e6df` | PR #49 page; https://github.com/Piink7878/appointly-clinic-scheduling/actions/runs/47646742967 (earlier commit `fa71827`: run `47556065820`) |
+| 7 Dec | Release PR `staging` → `main`, CI green on it, tag `{TAG_PLANNED}`, deploy, post-deploy checks, demos D1/B8 | Run URL, revision, screenshots |
 | 11–12 Dec | F-016 and F-017 worker; F-018/F-019 integration tests | Passing tests |
 | 13 Dec | (CHG-004 approved 5 Dec;) flaky test fixed; final regression; refreshed PDF | Final run output |
 
@@ -563,17 +603,17 @@ def cover(head_pages=None):
 <tr><th style="width:30%">Student</th><td>Kamonnat Seetakhai — 67070501001 — GitHub <code>Kamonnatt23</code></td></tr>
 <tr><th>Student</th><td>Benyapha Rattanakhunodom — 67070501030 — GitHub <code>Piink7878</code></td></tr>
 <tr><th>Repository</th><td>{REPO}</td></tr>
-<tr><th>Candidate commit</th><td><code>{HEAD}</code> (branch <code>{BRANCH}</code>)</td></tr>
-<tr><th>Immutable tag</th><td><code>{TAG_PLANNED}</code> — <span class="tbc">TEAM TO COMPLETE: not yet created or pushed</span></td></tr>
-<tr><th>Deployed URL and version</th><td>Last accepted deployment: https://s96ba5182-4d7hbszvwq-as.a.run.app, commit <code>89633578</code>, revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: <span class="tbc">TEAM TO COMPLETE</span></td></tr>
+<tr><th>Candidate commit</th><td>Sprint 2 implementation is merged into <code>staging</code> through PR #46 and PR #48. The final release candidate commit will be recorded after PR #49 is merged and the release candidate is selected.</td></tr>
+<tr><th>Immutable tag</th><td><code>{TAG_PLANNED}</code> — pending release</td></tr>
+<tr><th>Deployed URL and version</th><td>Last accepted deployment: https://s96ba5182-4d7hbszvwq-as.a.run.app, commit <code>89633578</code>, revision <code>s96ba5182-00007-6g2</code> (Lab 7). Sprint 2 deployment: pending release and deployment verification</td></tr>
 <tr><th>Document date</th><td>{TODAY}</td></tr>
 </table>
 <div class="banner"><b>Status of this document — read first.</b><br>
 <b>Executed and passing (output saved):</b> 126 server unit and route-gate tests, 131 Sprint 1 unit tests, 344 client tests, 19 SQL scenarios on PostgreSQL 16, type check, lint and build — and the 29 Sprint 2 API+database tests, which the team ran on their own machine (PostgreSQL 16) on 5 Dec 2026: 29/29 after fixing one real defect and one test bug (section E4).<br>
 <b>Sprint 1 regression (team machine):</b> 574 of 575 tests passed; the 1 failure (a guard test that did not know the new Sprint 2 routes) was fixed and that file re-run: 91/91.<br>
-<b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI on PR #48:</b> reported green by the reviewer; run URL TEAM TO COMPLETE.<br>
+<b>Playwright E2E:</b> 13/13 on the team machine (not on GitHub Actions). <b>CI (GitHub Actions):</b> passed on PR #46 (run 47528984171), PR #48 (47546758736) and PR #49 (latest run 47646742967 on `3bb15c3`: backend 758/758, client 344/344, Docker build; earlier commit `fa71827`: run 47556065820); run IDs checked against GitHub Actions. The PR #49 run is a documentation PR, not the final release candidate.<br>
 <b>Not built:</b> admin/doctor appointment UI, notifications (F-016), reminder worker (F-017), password reset (CHG-004).<br>
-<b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): Issue/PR numbers with teammate review, CI run, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
+<b>Only the team can supply</b> (yellow boxes marked <span class="tbc">TEAM TO COMPLETE</span>): release PR and CI run on <code>main</code>, tag push, GCP deployment and post-deploy checks, screenshots. Nothing in those boxes has been invented.</div>
 </div>
 """
 

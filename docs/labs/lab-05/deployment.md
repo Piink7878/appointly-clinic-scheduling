@@ -33,6 +33,11 @@ Appointly deploys to Google Cloud Platform under the centralized **Shared Course
                 │
      [ Cloud Run Job: s96ba5182-migrate ]
      (Prisma migrate deploy & seed)
+                  │
+                  │ same immutable release image
+                  ▼
+     [ Cloud Run Job: s96ba5182-reminder ] ◀── [ Cloud Scheduler ]
+     (SMTP outbox + due reminders)              (every 5 minutes)
 ```
 
 ### Pre-provisioned Course Resources
@@ -43,9 +48,12 @@ The following infrastructure components are created and managed by the Course Po
 | :--- | :--- | :--- |
 | **Cloud Run Service** | `s96ba5182` | Unified container serving React SPA static files and Express REST API on port `3000` (`min-instances=0`, `max-instances=1`) |
 | **Cloud Run Migration Job** | `s96ba5182-migrate` | Runs database schema migrations (`npx prisma migrate deploy`) and idempotent data seeding (`npm run prisma:seed`) prior to traffic routing |
+| **Cloud Run Reminder Job** | `s96ba5182-reminder` | Separate worker process (`node dist/workers/reminderJob.js`) for due reminders and the transactional email outbox; no automatic task retries |
+| **Cloud Scheduler Job** | `s96ba5182-reminder-schedule` | Calls the Cloud Run Jobs `:run` API every five minutes using an OAuth access token |
 | **Cloud SQL for PostgreSQL 16** | `s96ba5182-pg` | Instance connection: `cpe-se-course-2026:asia-southeast1:s96ba5182-pg`<br>Database: `s96ba5182`, User: `s96ba5182` |
 | **Artifact Registry** | `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s96ba5182/s96ba5182` | Dedicated container repository for immutable Docker images tagged with Git commit SHA |
 | **Runtime Service Account** | `s96ba5182-runner@cpe-se-course-2026.iam.gserviceaccount.com` | Least-privilege identity used by Cloud Run service and migration job to access Cloud SQL and Secret Manager |
+| **Scheduler Service Account** | `s96ba5182-scheduler@cpe-se-course-2026.iam.gserviceaccount.com` | Dedicated Scheduler identity; requires `roles/run.invoker` on `s96ba5182-reminder` only |
 | **Deployer Service Account** | `s96ba5182-deployer@cpe-se-course-2026.iam.gserviceaccount.com` | Identity assumed by GitHub Actions via Workload Identity Federation (WIF) to push images and update Cloud Run |
 | **Core Secrets** | `s96ba5182-database-url`<br>`s96ba5182-admin-password`<br>`s96ba5182-demo-password` | Pre-created secrets in Secret Manager with read access bound to `s96ba5182-runner` |
 | **App Secret Slots** | `s96ba5182-app-secret-1` ถึง `5` | 5 pre-created application secret slots for custom application secrets (e.g., JWT tokens) |
@@ -70,6 +78,7 @@ Runtime configuration is strictly separated between environment variables and en
 | `DEMO_USER_PASSWORD` | **Secret** | `s96ba5182-demo-password:latest` | Dedicated test/demo accounts password (active when `SEED_DEMO_DATA=true`) |
 | `JWT_ACCESS_SECRET` | **Secret** | `s96ba5182-app-secret-1:latest` | Cryptographic secret for signing 15-minute Access Tokens |
 | `JWT_REFRESH_SECRET` | **Secret** | `s96ba5182-app-secret-2:latest` | Cryptographic secret for signing 7-day Refresh Tokens |
+| `SMTP_CONFIG_JSON` | **Secret** | `s96ba5182-app-secret-3:latest` | SMTP host, port, username, password, and sender address; bound to the reminder Job only |
 | `SEED_DEMO_DATA` | Variable | `false` (or `true` with `--demo`) | Controls whether synthetic demo accounts are seeded |
 | `ADMIN_PASSWORD_RESET` | Variable | `false` | One-shot admin password hash rotation flag |
 
@@ -93,6 +102,23 @@ openssl rand -hex 32 | gcloud secrets versions add s96ba5182-app-secret-1 --data
 openssl rand -hex 32 | gcloud secrets versions add s96ba5182-app-secret-2 --data-file=- --project cpe-se-course-2026
 ```
 
+### 2.3 SMTP Secret and Scheduler Provisioning
+
+Before deploying the reminder Job, the team/TA must provision the following outside this repository:
+
+1. Add a version to `s96ba5182-app-secret-3` containing one JSON object with `host`, `port`, `username`, `password`, and `from`; `secure` is optional (defaults to `true` for port 465). Example shape only:
+
+   ```json
+   {"host":"smtp.example.test","port":587,"username":"<smtp-user>","password":"<smtp-password>","from":"appointments@example.test"}
+   ```
+
+   Do not put SMTP values in Git, deployment arguments, logs, or the submission PDF. The secret is injected as `SMTP_CONFIG_JSON` into the reminder Job at runtime.
+
+2. Pre-create `s96ba5182-reminder`, `s96ba5182-reminder-schedule`, and the dedicated service account `s96ba5182-scheduler@cpe-se-course-2026.iam.gserviceaccount.com`. Grant that Scheduler identity `roles/run.invoker` on the reminder Job only, and allow the deployer identity to update the pre-created Job and Scheduler resource. The Job runtime identity must be able to read `s96ba5182-app-secret-3`.
+3. Ensure the Cloud Scheduler API and its Google-managed service agent are enabled and intact. The Scheduler HTTP target is `https://run.googleapis.com/v2/projects/cpe-se-course-2026/locations/asia-southeast1/jobs/s96ba5182-reminder:run`, using an OAuth token (Google APIs require OAuth, not OIDC), `POST`, `{}`, and `*/5 * * * *` in `Etc/UTC`.
+
+The deployment scripts only update these pre-created resources and do not create service accounts, IAM bindings, or secrets. Refer to [Cloud Run scheduled jobs](https://cloud.google.com/run/docs/triggering/using-scheduler), [Cloud Scheduler HTTP authentication](https://cloud.google.com/scheduler/docs/http-target-auth), and [Cloud Run IAM roles](https://cloud.google.com/run/docs/reference/iam/roles) for the platform requirements.
+
 ---
 
 ## 3. GitHub Actions CI/CD Pipeline
@@ -112,6 +138,7 @@ The repository integrates two automated GitHub Actions workflows:
    * Authenticates using **Workload Identity Federation (OIDC)** through `s96ba5182-deployer`.
    * Builds and pushes the Docker container to Artifact Registry tagged with commit SHA.
    * Executes the Cloud Run migration job (`s96ba5182-migrate`).
+   * Updates the separate reminder Job (`s96ba5182-reminder`) to the same immutable image digest; its preconfigured Scheduler invokes it every five minutes.
    * Updates Cloud Run service (`s96ba5182`) to route traffic to the new revision.
    * Runs smoke test (`deploy/smoke_test.py`) against the live public URL (`/api/health`, `/api/ready`, `/`, `/api/v1/settings/public`).
 
@@ -133,7 +160,8 @@ The GitHub repository must configure an environment named `demo` restricted to b
 ### 4.1 First Deploy & Manual Deployment (`deploy/deploy.sh`)
 
 In the Shared Course Project, `deploy/deploy.sh` is configured as **update-only**:
-* It updates pre-existing resources (`gcloud run services update`, `gcloud run jobs update`).
+* It updates pre-existing resources (`gcloud run services update`, `gcloud run jobs update`, `gcloud scheduler jobs update http`).
+* If the optional reminder Job, Scheduler resource, SMTP secret, or an enabled secret version is missing or inaccessible, it prints a warning and skips the reminder-worker update; the main service deployment can continue.
 * It does **not** create or alter Cloud SQL instances, IAM policies, or new secrets.
 * **Default Safety Mode:** `DRY_RUN=1` is enabled by default to prevent accidental deployments.
 
@@ -155,6 +183,8 @@ Upon successful deployment, the script displays:
 * Health Check: `/api/health`
 * Readiness Check: `/api/ready`
 * Admin Email: `admin@appointly.local` (password stored safely in `s96ba5182-admin-password`)
+
+Live notification delivery remains unavailable until the team/TA has supplied the SMTP secret version, pre-created the reminder Job and Scheduler resource, granted the job-scoped Scheduler invoker permission, and authorized the deployer to update these resources. The main web service can still be released while those optional resources are missing, but the reminder Job will remain stale or inactive until provisioning is complete. After provisioning, it uses the same immutable image digest as the service and migration Job. Each invocation atomically claims email rows in PostgreSQL; overlapping or retried Scheduler requests cannot claim the same row, and ambiguous SMTP outcomes are marked for manual review rather than resent.
 
 ### 4.2 Automated Rollback Procedure
 

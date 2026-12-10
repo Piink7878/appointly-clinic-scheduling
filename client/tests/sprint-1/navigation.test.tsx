@@ -23,7 +23,7 @@ const USERS: Record<UserRole, UserProfile> = {
 
 /** The menu every role must see — one entry per Sprint 1 page. */
 const MENU: Record<UserRole, string[]> = {
-  PATIENT: ['/patient/services', '/patient/doctors', '/patient/appointments', '/patient/profile'],
+  PATIENT: ['/patient/services', '/patient/doctors', '/patient/appointments', '/patient/notifications', '/patient/profile'],
   DOCTOR: ['/doctor/schedule', '/doctor/appointments'],
   ADMIN: ['/admin/doctors', '/admin/services', '/admin/schedules', '/admin/settings', '/admin/patients'],
 };
@@ -45,6 +45,7 @@ function stubNetwork() {
       if (path.startsWith('/patients/me'))
         return respond({ patientId: 'p', userId: 'u-p', email: 'patient@appointly.local', fullName: 'Pat', phoneNumber: '0812345678', dateOfBirth: null });
       if (path.startsWith('/admin/patients')) return respond({ items: [], total: 0, page: 1, limit: 20 });
+      if (path.startsWith('/notifications')) return respond({ items: [], total: 0, page: 1, limit: 50, unreadCount: 0 });
       if (path.startsWith('/settings/public'))
         return respond({ clinicName: 'Appointly Clinic', timezone: 'Asia/Bangkok', fixedStartIntervalMinutes: 15, cancellationCutoffHours: 24 });
       if (path.startsWith('/doctors/me/schedule') || /^\/admin\/doctors\/[^/]+\/schedule/.test(path))

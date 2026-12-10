@@ -8,12 +8,13 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Activity, LogOut, User, AlertTriangle, Calendar, Stethoscope } from 'lucide-react';
+import { Activity, LogOut, User, AlertTriangle, Calendar, Stethoscope, Bell } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/patient/services', label: 'Services', Icon: Activity },
   { to: '/patient/doctors', label: 'Find a Doctor', Icon: Stethoscope },
   { to: '/patient/appointments', label: 'My Appointments', Icon: Calendar },
+  { to: '/patient/notifications', label: 'Notifications', Icon: Bell },
   { to: '/patient/profile', label: 'My Profile', Icon: User },
 ];
 

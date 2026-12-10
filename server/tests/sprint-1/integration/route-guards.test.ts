@@ -74,6 +74,7 @@ function allowedRoles(method: string, path: string): Role[] | undefined {
   if (method === 'GET' && (path === '/appointments' || path === '/appointments/:appointmentId' || path === '/appointments/:appointmentId/history')) return ALL;
   if (method === 'PATCH' && (path === '/appointments/:appointmentId/reschedule' || path === '/appointments/:appointmentId/cancel')) return ['PATIENT', 'ADMIN'];
   if (method === 'PATCH' && path === '/appointments/:appointmentId/status') return ['DOCTOR', 'ADMIN'];
+  if ((method === 'GET' && path === '/notifications') || (method === 'PATCH' && path === '/notifications/:notificationId/read')) return ALL;
   if (path.startsWith('/admin/')) return ['ADMIN'];
   if (path === '/patients/me') return ['PATIENT'];
   if (path.startsWith('/doctors/me/')) return ['DOCTOR'];

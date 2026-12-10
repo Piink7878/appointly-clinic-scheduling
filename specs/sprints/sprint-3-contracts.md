@@ -10,6 +10,7 @@
 | Version | Date | Author(s) | Summary |
 | :--- | :--- | :--- | :--- |
 | **v0.1** | 2026-12-05 | Appointly Team | Contracts, acceptance criteria, STS and DoD for F-016..F-019. Also carries the Sprint 3 half of **CHG-004** (password reset by e-mail, FR-005). |
+| **v0.3** | 2026-12-10 | Appointly Team | Implemented notification outbox, authenticated patient inbox, SMTP worker/retry policy, and Cloud Run Job/Scheduler deployment updates; recorded external provisioning gates. |
 
 ---
 
@@ -17,11 +18,11 @@
 
 | ID | Decision | Rationale |
 | :--- | :--- | :--- |
-| **S3-D1** | Notifications are written by a **transactional outbox**: the booking transaction inserts a `Notification` row (`PENDING`); a worker sends it afterwards. A send failure can never roll back an appointment. | NFR-016, FR-038 |
-| **S3-D2** | *When* a reminder is due and *how long to wait before a retry* are **pure functions** (`notifications/reminderPolicy.ts`), unit-tested without any e-mail provider. | Lets the rule be proven before the provider (SMTP/SendGrid) is chosen |
+| **S3-D1** | Appointment notifications are written by a **transactional outbox**: each event inserts one immediately-readable `IN_APP` row and one `EMAIL` row in the same appointment transaction. Email delivery occurs after commit; its failure cannot roll back an appointment. | NFR-016, FR-038 |
+| **S3-D2** | *When* a reminder is due and *how long to wait before a retry* are **pure functions** (`notifications/reminderPolicy.ts`), unit-tested independently of the SMTP provider. | Keeps reminder timing and retry policy deterministic |
 | **S3-D3** | Reports are computed from `Appointment` rows in the clinic time zone; aggregation is a pure function (`reports/aggregate.ts`) so the arithmetic is unit-tested separately from the query. | NFR-009, NFR-027 |
 | **S3-D4** | Rates are defined exactly: **no-show rate = NO_SHOW ÷ (COMPLETED + NO_SHOW)**; **cancellation rate = CANCELLED ÷ all appointments**; both are `null` when the denominator is 0 and are rounded to 4 decimals. | Avoids a 0/0 and avoids counting future CONFIRMED appointments as "attended" |
-| **S3-D5** | Password reset (second half of FR-005) is delivered with F-016/F-017 because it needs the same e-mail dispatcher. | CHG-004 |
+| **S3-D5** | Password reset (second half of FR-005) is excluded until team/instructor approval of CHG-004. The appointment worker rejects `PASSWORD_RESET` events because no approved reset-token workflow exists. | Prevents sending a password-reset message without a valid single-use token |
 
 ---
 
@@ -29,16 +30,16 @@
 
 ### 1.1 F-016 Appointment Notifications
 * **Requirements:** FR-038, FR-039; NFR-016, NFR-020, NFR-027; ASM-010.
-* **Data (planned):** `Notification(notification_id, user_id FK, appointment_id FK NULL, channel ENUM(IN_APP, EMAIL), kind ENUM(BOOKED, RESCHEDULED, CANCELLED, REMINDER, PASSWORD_RESET), status ENUM(PENDING, SENT, FAILED), attempts INT, next_attempt_at, sent_at, read_at, created_at)`; `UNIQUE (appointment_id, kind, channel)` for BOOKED/REMINDER so a replay cannot duplicate.
-* **API (planned):** `GET /api/v1/notifications` (own, paged), `PATCH /api/v1/notifications/:id/read` (own only; foreign id → `404`).
-* **Workflow:** F-010/F-012/F-014 insert outbox rows inside their transaction → worker sends e-mail and marks `SENT`; in-app rows are readable immediately.
-* **Status:** **planned** (no code yet).
+* **Data (implemented):** `Notification(notification_id, user_id FK, appointment_id FK NULL, channel ENUM(IN_APP, EMAIL), kind ENUM(BOOKED, RESCHEDULED, CANCELLED, REMINDER, PASSWORD_RESET), status ENUM(PENDING, SENDING, SENT, FAILED, UNCERTAIN), deduplication_key UNIQUE, payload, attempts, next_attempt_at, claimed_at, sent_at, read_at, last_error, created_at)`.
+* **API (implemented):** `GET /api/v1/notifications` (own, paged), `PATCH /api/v1/notifications/:id/read` (own only; foreign id → `404`). The patient portal exposes these records at `/patient/notifications`.
+* **Workflow:** Booking, rescheduling, cancellation, and due reminders enqueue both channels inside the event transaction. The worker claims email rows atomically; in-app rows are readable immediately.
+* **Status:** server/client code and PostgreSQL integration tests implemented; SMTP is tested with a fake transport. Live SMTP and deployment remain gated on TA/team provisioning (see the deployment runbook).
 
 ### 1.2 F-017 Notification Delivery & Reminders
 * **Requirements:** FR-040, FR-041; NFR-016, NFR-017, NFR-018, NFR-027.
-* **Rule (implemented as a pure function):** a reminder is due when the appointment is `CONFIRMED`, has no reminder yet, has not started, and `start − now ≤ reminderLeadHours` (boundary inclusive).
-* **Retry (implemented as a pure function):** after failed attempt *n* wait 5·2^(n−1) minutes (5, 10) ; after **3** failed attempts give up (`null`) and leave the row `FAILED`; never retry after the appointment has started or when it is no longer `CONFIRMED`.
-* **Status:** rules **implemented and unit-tested**; worker, table and e-mail adapter **planned**.
+* **Rule:** a reminder is due when the appointment is `CONFIRMED`, has no in-app reminder yet, has not started, and `start − now ≤ reminderLeadHours` (boundary inclusive). The worker rechecks eligibility under the doctor's calendar lock before enqueueing.
+* **Retry:** explicit SMTP rejection waits 5 minutes after attempt 1 and 10 minutes after attempt 2; attempt 3 is terminal (`FAILED`). A network/ambiguous result becomes `UNCERTAIN` and is held for manual review without automatic retry. Stale claims also become `UNCERTAIN`.
+* **Status:** worker, table, SMTP adapter, retries, and separate Cloud Run Job/Scheduler update path are implemented and covered by unit/DB tests. Actual cloud provisioning and live SMTP delivery remain pending.
 
 ### 1.3 F-018 Clinic Dashboard
 * **Requirements:** FR-042, FR-043, FR-044, FR-046 (doctor view); NFR-019, NFR-022.
@@ -53,7 +54,7 @@
 * **Status:** API **implemented**; arithmetic **unit-tested**; API integration test **planned**.
 
 ### 1.5 CHG-004 Password reset (FR-005, second half)
-* `POST /auth/forgot-password`, `POST /auth/reset-password` with a single-use, expiring token (planned). Depends on F-016/F-017 dispatcher. **Needs team/instructor approval** because it moves a Sprint 2 baseline item to Sprint 3.
+* `POST /auth/forgot-password`, `POST /auth/reset-password` with a single-use, expiring token (not implemented). **Needs team/instructor approval** because it moves a Sprint 2 baseline item to Sprint 3. The current appointment dispatcher deliberately does not send password-reset events.
 
 ---
 
@@ -85,13 +86,15 @@
 | STS-S3-003 | Unit | AC-F019-03, AC-F018-03 | empty, mixed, rounding, grouping and tie-breaking | as AC | `server/tests/sprint-3/unit/reportAggregate.test.ts` | **executed – pass** |
 | STS-S3-004 | API+DB | AC-F018-01, -02 | Seeded appointments, three roles | counts, scoping, 403 | `server/tests/sprint-3/integration/reports.test.ts` | **planned** |
 | STS-S3-005 | API+DB | AC-F019-01, -02 | Ranges incl. invalid | totals, 400, 403 | same | **planned** |
-| STS-S3-006 | API+DB | AC-F016-01..03 | Booking with provider stub failing | appointment confirmed, row `FAILED` then retried | `…/notifications.test.ts` | **planned** |
+| STS-S3-006 | API+DB | AC-F016-01..03 | Booking/replay/reschedule/cancel; own/foreign inbox; read state | paired outbox rows, no duplicates on replay, owner-only inbox/read | `server/tests/sprint-3/integration/notifications.test.ts` | **executed – pass** |
+| STS-S3-007 | Unit | AC-F017-03 | Valid/invalid SMTP config, accepted/rejected/unknown send, explicit failures 1..3 | configuration validation; 5/10 retries; terminal third failure; ambiguous outcome → `UNCERTAIN` | `server/tests/sprint-3/unit/smtpAdapter.test.ts`, `notificationsWorker.test.ts` | **executed – pass** |
+| STS-S3-008 | API+DB | AC-F017-01..03 | Due reminder, duplicate enqueue, cancelled appointment, overlapping claims | one reminder; ineligible email suppressed; no outbox id claimed twice | `server/tests/sprint-3/integration/notifications.test.ts` | **executed – pass** |
 
 ---
 
 ## 4. Sprint 3 Definition of Done
 
-1. F-016..F-019 have API, data and UI against PostgreSQL; the outbox worker runs in the deployed service.
-2. Every AC maps to an **executed, passing** test; unexecuted tests are reported as "not run".
-3. CHG-004 approved (team, 5 Dec 2026) and delivered, or formally dropped.
-4. Deployed, post-deploy smoke recorded, final report by **13 Dec 2026**.
+1. F-016..F-019 implementation is present; F-016/F-017 still require externally provisioned SMTP secret, Cloud Run Job, Scheduler identity/resource, and job-scoped invocation permission before production delivery is verified.
+2. Acceptance criteria have targeted unit and PostgreSQL tests; live SMTP delivery is **not run** until credentials and cloud resources are provisioned.
+3. CHG-004 remains unapproved and is not included in the notification worker.
+4. Deployment, post-deploy smoke, final report, and submission evidence remain pending for the final delivery gate.

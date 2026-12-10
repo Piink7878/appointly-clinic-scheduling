@@ -23,6 +23,7 @@ import { AdminSchedulesPage } from '../modules/schedules/AdminSchedulesPage';
 import { AdminSettingsPage } from '../modules/settings/AdminSettingsPage';
 import { BookingPage } from '../modules/appointments/BookingPage';
 import { MyAppointmentsPage } from '../modules/appointments/MyAppointmentsPage';
+import { NotificationsPage } from '../modules/notifications/NotificationsPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -71,6 +72,7 @@ export const AppRouter: React.FC = () => {
             <Route path="services" element={<PatientServiceCatalogPage />} />
             <Route path="doctors" element={<PatientDoctorsPage />} />
             <Route path="appointments" element={<MyAppointmentsPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="book" element={<BookingPage />} />
             <Route path="profile" element={<PatientProfilePage />} />
           </Route>

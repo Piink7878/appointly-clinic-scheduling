@@ -46,6 +46,27 @@ enum ExceptionType {
   CUSTOM_HOURS
 }
 
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum NotificationKind {
+  BOOKED
+  RESCHEDULED
+  CANCELLED
+  REMINDER
+  PASSWORD_RESET
+}
+
+enum NotificationStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  UNCERTAIN
+}
+
 // ------------------------------------------------------------------------------
 // Models
 // ------------------------------------------------------------------------------
@@ -68,6 +89,7 @@ model User {
   auditLogs           AuditLog[]
   createdAppointments Appointment[]        @relation("AppointmentCreator")
   historyEntries      AppointmentHistory[]
+  notifications       Notification[]
 
   @@map("users")
 }
@@ -241,11 +263,12 @@ model Appointment {
   createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt               DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  patient Patient              @relation(fields: [patientId], references: [patientId], onDelete: Restrict)
-  doctor  Doctor               @relation(fields: [doctorId], references: [doctorId], onDelete: Restrict)
-  service MedicalService       @relation(fields: [serviceId], references: [serviceId], onDelete: Restrict)
-  creator User                 @relation("AppointmentCreator", fields: [createdBy], references: [userId], onDelete: Restrict)
-  history AppointmentHistory[]
+  patient       Patient              @relation(fields: [patientId], references: [patientId], onDelete: Restrict)
+  doctor        Doctor               @relation(fields: [doctorId], references: [doctorId], onDelete: Restrict)
+  service       MedicalService       @relation(fields: [serviceId], references: [serviceId], onDelete: Restrict)
+  creator       User                 @relation("AppointmentCreator", fields: [createdBy], references: [userId], onDelete: Restrict)
+  history       AppointmentHistory[]
+  notifications Notification[]
 
   @@unique([createdBy, idempotencyKey])
   @@index([doctorId, startDatetime])
@@ -273,4 +296,32 @@ model AppointmentHistory {
 
   @@index([appointmentId, createdAt])
   @@map("appointment_history")
+}
+
+/// Transactional outbox and in-app notification record. Email delivery is claimed before SMTP I/O;
+/// ambiguous outcomes are held for manual review rather than automatically sent twice.
+model Notification {
+  notificationId   String              @id @default(uuid()) @map("notification_id") @db.Uuid
+  userId           String              @map("user_id") @db.Uuid
+  appointmentId    String?             @map("appointment_id") @db.Uuid
+  channel          NotificationChannel
+  kind             NotificationKind
+  status           NotificationStatus  @default(PENDING)
+  deduplicationKey String              @unique @map("deduplication_key") @db.VarChar(255)
+  payload          Json                @db.JsonB
+  attempts         Int                 @default(0)
+  nextAttemptAt    DateTime?           @map("next_attempt_at") @db.Timestamptz(6)
+  claimedAt        DateTime?           @map("claimed_at") @db.Timestamptz(6)
+  sentAt           DateTime?           @map("sent_at") @db.Timestamptz(6)
+  readAt           DateTime?           @map("read_at") @db.Timestamptz(6)
+  lastError        String?             @map("last_error") @db.VarChar(1000)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user        User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  appointment Appointment? @relation(fields: [appointmentId], references: [appointmentId], onDelete: SetNull)
+
+  @@index([userId, channel, createdAt])
+  @@index([channel, status, nextAttemptAt])
+  @@index([status, claimedAt])
+  @@map("notifications")
 }

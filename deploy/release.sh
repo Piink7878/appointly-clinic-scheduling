@@ -10,7 +10,9 @@
 #
 # INPUT (environment variables)
 #   PROJECT_ID, REGION, IMAGE_TAG   required (IMAGE_TAG = full 40-char commit SHA)
-#   SERVICE_NAME, MIGRATE_JOB_NAME  optional (default: toktickit, s96ba5182-migrate)
+#   SERVICE_NAME, MIGRATE_JOB_NAME, REMINDER_JOB_NAME, SMTP_SECRET_NAME optional
+#                                   (s96ba5182, s96ba5182-migrate, s96ba5182-reminder,
+#                                    s96ba5182-app-secret-3)
 #   ROLLBACK                        true | false (default false)
 #   RESET_ADMIN_PASSWORD            true | false (default false). ONE-SHOT admin password
 #                                   rotation for this release only (see below)
@@ -49,6 +51,8 @@ set -euo pipefail
 # CHANGE ME: default resource names.
 SERVICE_NAME="${SERVICE_NAME:-s96ba5182}"
 MIGRATE_JOB_NAME="${MIGRATE_JOB_NAME:-s96ba5182-migrate}"
+REMINDER_JOB_NAME="${REMINDER_JOB_NAME:-s96ba5182-reminder}"
+SMTP_SECRET_NAME="${SMTP_SECRET_NAME:-s96ba5182-app-secret-3}"
 ROLLBACK="${ROLLBACK:-false}"
 RESET_ADMIN_PASSWORD="${RESET_ADMIN_PASSWORD:-false}"
 [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid image tag.' >&2; exit 1; }
@@ -78,14 +82,45 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 4. Point the Cloud Run service at the image and send it 100% of traffic
+# 4. Update the separate reminder worker to the same immutable image digest.
+#    Job command, database access, SMTP secret binding, and retry policy persist.
+#    These resources are optional during rollout; their absence must not block
+#    the main service release.
+# ------------------------------------------------------------------------------
+REMINDER_UPDATE_READY=true
+if ! gcloud run jobs describe "$REMINDER_JOB_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(metadata.name)' >/dev/null 2>&1; then
+  echo "WARNING: Reminder Job '$REMINDER_JOB_NAME' is missing or inaccessible; skipping its image update."
+  REMINDER_UPDATE_READY=false
+fi
+
+if ! gcloud secrets describe "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --format='value(name)' >/dev/null 2>&1; then
+  echo "WARNING: SMTP secret '$SMTP_SECRET_NAME' is missing or inaccessible; skipping the reminder Job image update."
+  REMINDER_UPDATE_READY=false
+else
+  SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --filter='state=ENABLED' --format='value(name)' 2>/dev/null || true)"
+  if [[ -z "$SMTP_SECRET_VERSION" ]]; then
+    echo "WARNING: SMTP secret '$SMTP_SECRET_NAME' has no visible enabled version; skipping the reminder Job image update."
+    REMINDER_UPDATE_READY=false
+  fi
+fi
+
+if [[ "$REMINDER_UPDATE_READY" == true ]]; then
+  if ! gcloud run jobs update "$REMINDER_JOB_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet; then
+    echo "WARNING: Reminder Job '$REMINDER_JOB_NAME' could not be updated; continuing with the main service release."
+  fi
+else
+  echo 'WARNING: Reminder worker update skipped; continuing with the main service release.'
+fi
+
+# ------------------------------------------------------------------------------
+# 5. Point the Cloud Run service at the image and send it 100% of traffic
 # ------------------------------------------------------------------------------
 gcloud run services update "$SERVICE_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet
 # Restore 100% traffic to the new latest revision even if it was previously pinned.
 gcloud run services update-traffic "$SERVICE_NAME" --to-latest --project="$PROJECT_ID" --region="$REGION" --quiet
 
 # ------------------------------------------------------------------------------
-# 5. Report the URL (and hand it to the next workflow steps via GITHUB_ENV)
+# 6. Report the URL (and hand it to the next workflow steps via GITHUB_ENV)
 # ------------------------------------------------------------------------------
 SERVICE_URL="$(gcloud run services describe "$SERVICE_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
 echo "Service URL: $SERVICE_URL"

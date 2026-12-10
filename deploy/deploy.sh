@@ -20,7 +20,8 @@ set -euo pipefail
 #   Creates every cloud resource the app needs and does the first deployment:
 #   1 enable APIs     2 Artifact Registry  3 Cloud SQL instance  4 database
 #   5 runtime SA+IAM  6 DB user + secret   7 admin password      8 demo password
-#   (secret access)   9 build image        10 migrate+seed job   11 Cloud Run service
+#   (secret access)   9 build image        10 migrate+seed job   11 reminder job/scheduler
+#   12 Cloud Run service
 #   After this, routine releases are done by GitHub Actions (deploy.yml ->
 #   deploy/release.sh), which only UPDATES these resources.
 #
@@ -108,6 +109,10 @@ DB_NAME="s96ba5182"
 DB_USER="s96ba5182"
 SERVICE_NAME="s96ba5182"
 MIGRATE_JOB_NAME="s96ba5182-migrate"
+REMINDER_JOB_NAME="s96ba5182-reminder"
+SCHEDULER_JOB_NAME="s96ba5182-reminder-schedule"
+SCHEDULER_SA_NAME="s96ba5182-scheduler"
+SCHEDULER_SA_EMAIL="${SCHEDULER_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 SA_NAME="s96ba5182-runner"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 SQL_CONN_NAME="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
@@ -127,6 +132,7 @@ SECRET_ADMIN_PASS="s96ba5182-admin-password"
 SECRET_DEMO_PASS="s96ba5182-demo-password"
 SECRET_JWT_ACCESS="s96ba5182-app-secret-1"
 SECRET_JWT_REFRESH="s96ba5182-app-secret-2"
+SECRET_SMTP_CONFIG="s96ba5182-app-secret-3"
 
 GENERATED_ADMIN_PASSWORD=""
 GENERATED_DEMO_PASSWORD=""
@@ -196,8 +202,73 @@ if ! run_cmd gcloud run jobs execute "$MIGRATE_JOB_NAME" \
   exit 1
 fi
 
+# ============================================================================
+# 11. Update the separate notification worker job and its existing Scheduler
+#     trigger. These resources and the Scheduler identity are provisioned by
+#     the Course Portal/TA; this script does not create resources or IAM.
+#     Missing resources/secrets only skip this optional worker update.
+# ============================================================================
+REMINDER_RESOURCES_READY=true
+if [ "$DRY_RUN" != "1" ]; then
+  if ! gcloud run jobs describe "$REMINDER_JOB_NAME" --project "$PROJECT_ID" --region "$REGION" >/dev/null 2>&1; then
+    echo "WARNING: Reminder Job '${REMINDER_JOB_NAME}' is missing or inaccessible."
+    REMINDER_RESOURCES_READY=false
+  fi
+  if ! gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project "$PROJECT_ID" --location "$REGION" >/dev/null 2>&1; then
+    echo "WARNING: Scheduler job '${SCHEDULER_JOB_NAME}' is missing or inaccessible."
+    REMINDER_RESOURCES_READY=false
+  fi
+  if ! gcloud secrets describe "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" >/dev/null 2>&1; then
+    echo "WARNING: SMTP secret '${SECRET_SMTP_CONFIG}' is missing or inaccessible."
+    REMINDER_RESOURCES_READY=false
+  else
+    SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" --filter='state=ENABLED' --format='value(name)' 2>/dev/null || true)"
+    if [ -z "$SMTP_SECRET_VERSION" ]; then
+      echo "WARNING: SMTP secret '${SECRET_SMTP_CONFIG}' has no visible enabled version."
+      REMINDER_RESOURCES_READY=false
+    fi
+  fi
+fi
+
+if [ "$REMINDER_RESOURCES_READY" = "true" ]; then
+  REMINDER_JOB_SECRETS="DATABASE_URL=${SECRET_DB_URL}:latest,SMTP_CONFIG_JSON=${SECRET_SMTP_CONFIG}:latest"
+  if run_cmd gcloud run jobs update "$REMINDER_JOB_NAME" \
+    --image "$IMAGE_URI" \
+    --region "$REGION" \
+    --service-account "$SA_EMAIL" \
+    --set-cloudsql-instances "$SQL_CONN_NAME" \
+    --set-secrets "$REMINDER_JOB_SECRETS" \
+    --set-env-vars "NODE_ENV=production,TZ=Asia/Bangkok" \
+    --command "node" \
+    --args "dist/workers/reminderJob.js" \
+    --max-retries 0 \
+    --task-timeout 300s \
+    --project "$PROJECT_ID"; then
+    SCHEDULER_URI="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/${REMINDER_JOB_NAME}:run"
+    if ! run_cmd gcloud scheduler jobs update http "$SCHEDULER_JOB_NAME" \
+      --location "$REGION" \
+      --schedule "*/5 * * * *" \
+      --time-zone "Etc/UTC" \
+      --uri "$SCHEDULER_URI" \
+      --http-method POST \
+      --message-body "{}" \
+      --oauth-service-account "$SCHEDULER_SA_EMAIL" \
+      --oauth-token-scope "https://www.googleapis.com/auth/cloud-platform" \
+      --max-retry-attempts 3 \
+      --min-backoff 60s \
+      --max-backoff 300s \
+      --project "$PROJECT_ID"; then
+      echo "WARNING: Scheduler job '${SCHEDULER_JOB_NAME}' could not be updated; continuing with the main service deployment."
+    fi
+  else
+    echo "WARNING: Reminder Job '${REMINDER_JOB_NAME}' could not be updated; continuing with the main service deployment."
+  fi
+else
+  echo 'WARNING: Reminder worker update skipped; continuing with the main service deployment.'
+fi
+
 # ==============================================================================
-# 11. Deploy Cloud Run Service
+# 12. Deploy Cloud Run Service
 #     CHANGE ME: --port must equal the port in the Dockerfile (3000); tune
 #                --memory / --cpu / --max-instances for your app.
 #     ⚠️ --allow-unauthenticated makes the service public (needed for the demo).

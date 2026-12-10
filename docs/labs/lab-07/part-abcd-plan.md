@@ -1,7 +1,7 @@
 # Lab 07 — Execution Plan (Parts A–D)
 ## Appointly: Allow a 45-minute `fixedStartIntervalMinutes` (MNT-LAB7-01)
 
-> **Status:** ✅ STEPS 0–6 COMPLETE — implementation and tests are pushed to [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41). The PR is ready for final `Kamonnatt23` review and merge at the Step 7 ⛔ gate; `test-and-docker` passed on implementation head `ff02ec4`. No merge has been performed.
+> **Status:** ✅ STEPS 0–12 COMPLETE — [PR #42](https://github.com/Piink7878/appointly-clinic-scheduling/pull/42) merged to `main` via merge commit `8963357`; migration and deployment succeeded, and post-deploy smoke checks a–f passed with the original interval restored to `15`. The user approved Steps 10–11; the 22-page PDF passed pagination, secret-hygiene, and §5 audits. LEB2 submission remains for the user.
 > **Prepared:** 2026-11-27 | **Due:** 2026-11-29 23:59 (Asia/Bangkok) | **Repo:** `Piink7878/appointly-clinic-scheduling`
 > **Spec:** `cpe334_lab_7_software_maintenance_metrics_and_release_readiness.md` (§3 work, §4 PDF, §5 checklist)
 > **Supersedes:** the first draft of this file. It assumed *"no SQL CHECK constraint exists → code-only change"*. That is **false** (see §1.2) and would have produced a `500` on deploy. Corrected here.
@@ -66,7 +66,7 @@
 | Q3 | Instructor/TA approval | ✅ **Not required.** Team is allowed to decide scope. Approval is recorded in the Issue as **"Team/self-approved (Piink7878 + Kamonnatt23), 2026-11-27 — no instructor/TA approval required for this lab"**. The ⛔ TA gate is **removed**; only the teammate contract-review gate remains. |
 | Q4 | Release tag | ✅ **No tag.** The release is identified by the `main` merge-commit SHA (EV-07-019) + Cloud Run revision. |
 | Q5 | Prod admin credentials | ✅ **Never stored** (not in files, git, logs, PDF, or my context). At Step 9 I give you the exact script/commands; you run them yourself or export the credentials as **one-off shell env vars** for that terminal session only, and paste back only the redacted output. |
-| Q6 | Contribution split + AI-use declaration (Part D) | ⬜ **Still open** — not needed until Step 11. I draft only facts visible in git/PRs; you confirm. |
+| Q6 | Contribution split + AI-use declaration (Part D) | ✅ User confirmed the EV-07-040 draft; included in the final PDF. |
 
 ---
 
@@ -167,14 +167,14 @@
 ### Step 7 — PR to `staging` → ⛔ review/merge (Part B)
 - [x] Push the completed branch, update PR #41 body with Issue #40, contract/RED/implementation SHAs, version table, and GREEN/regression summaries; mark PR ready for review.
 - [x] Verify `git log --oneline --reverse staging..HEAD` order = contract/review → RED → RED-out → implementation → GREEN/regression; the final progress-log-only commit does not change this functional order.
-- [ ] ⛔ Teammate **substantive** review (not just "LGTM"); CI `test-and-docker` green; **merge commit** (not squash). Record PR #, merge SHA, CI run ID + counts (EV-07-017).
+- [x] `Kamonnatt23` substantive review, green `test-and-docker`, and merge commit (not squash) recorded for PR #41 (EV-07-017).
 
 ### Step 8 — Release PR `staging → main` → ⛔ deploy (Part B)
-- [ ] Open release PR (title `release: allow 45-minute interval (MNT-LAB7-01)`); scope statement: only maintenance change + Lab 6 docs; list any unrelated commits.
-- [ ] ⛔ Teammate approval (1 required) + CI green → merge; `Deploy demo` workflow runs: tests → image → **migration job** → service update → smoke. Record release PR #, main SHA, workflow run ID, migration-job outcome, Cloud Run revision (EV-07-018..020).
-- [ ] If deploy/migration fails → STOP, do not retry blindly; use rollback in §3.8.
+- [x] Open release PR #42 with the planned title and scope statement; identify `4c3b5d5` as the intervening Lab 6 documentation-only update (EV-07-018).
+- [x] `Kamonnatt23` approval and green CI recorded; PR #42 merged to `main` via merge commit. `Deploy demo` succeeded, including migration and built-in smoke test (EV-07-019..020).
+- [x] Migration and deployment succeeded; rollback was not required. If a later deployment or migration fails, STOP and use rollback in §3.8.
 
-### Step 9 — Post-deploy checks on the live URL (Part B)  — evidence `EV-07-021a…e`
+### Step 9 — Post-deploy checks on the live URL (Part B)  — evidence `EV-07-021a–f`
 | ID | Action (synthetic admin) | Expected |
 | :-: | :--- | :--- |
 | a | GET `/api/v1/settings/public` → record original value | `15` |
@@ -183,9 +183,9 @@
 | d | **Preserved:** PATCH `7` | `400` |
 | e | **Preserved access:** PATCH as DOCTOR → `403`; anonymous → `401` | 403 / 401 |
 | f | **Cleanup:** PATCH back to `15`, re-GET proves `15` | 15 |
-Each row: time, action, expected/actual, revision. Credentials never recorded.
+Each row: time, action, expected/actual, revision. The check-c browser UI screenshot is explicitly **Manual**; credentials are never recorded. See `evidence/ev-07-021-smoke/ev-07-021-results.md`.
 
-**Credential handling (Q5):** I will provide `docs/labs/lab-07/evidence/ev-07-021-smoke/smoke.ps1` (committed, contains **no** secrets) that reads `$env:SMOKE_URL`, `$env:SMOKE_ADMIN_EMAIL`, `$env:SMOKE_ADMIN_PASSWORD`, `$env:SMOKE_DOCTOR_EMAIL`, `$env:SMOKE_DOCTOR_PASSWORD`. You set them in your own terminal (`$env:SMOKE_ADMIN_PASSWORD = Read-Host -MaskInput` or typed once; they vanish when the terminal closes), run the script, and paste back the output. The script prints status codes/values only (never cookies, tokens or passwords), logs in via `curl`/`Invoke-RestMethod` with a cookie jar in `$env:TEMP`, deletes the jar at the end, and always runs step **f (restore to the recorded value)** in a `finally` block even if an earlier check fails.
+**Credential handling (Q5):** The local `docs/labs/lab-07/evidence/ev-07-021-smoke/smoke.ps1` contains **no** secrets and reads `$env:SMOKE_URL`, `$env:SMOKE_ADMIN_EMAIL`, `$env:SMOKE_ADMIN_PASSWORD`, `$env:SMOKE_DOCTOR_EMAIL`, and `$env:SMOKE_DOCTOR_PASSWORD`. Set them only in your own terminal using the commands provided with the handoff; the script uses in-memory cookie sessions, never prints or persists cookies, tokens, or passwords, and reports only HTTP statuses and interval values. It pauses after check **c** so you can capture the Admin Settings screenshot while 45 minutes is active. Its `finally` block attempts check **f** (restore the interval recorded by check **a**) even if an earlier check fails. Return only the redacted output and screenshot.
 
 ### Step 10 — Part C metrics (collect **after** deploy; snapshot time stamped)
 Window = Issue creation → release deploy. Every value gets a source table embedded in the PDF.
@@ -198,22 +198,23 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | M4 | UAT defect status at snapshot (open/closed DEF-AP-01/02/03 etc., definition of "resolved") | Issues + Lab 6 docs | list |
 | M5 | CI runs on `staging`/`main`/`maint/*` in window (success/fail/cancelled, run IDs) | Actions API | run table |
 
-- [ ] Derived % show numerator/denominator. No invented activity; zero is fine if sourced.
-- [ ] Interpretation ≤ 100 words: one *evidence-based* risk + action + owner/milestone (drafted only after the numbers exist; counted with `wc -w`).
+- [x] Five metrics have compact reconcilable source tables; derived percentages show numerator/denominator. No activity is inferred; zero is reported where the source supports it.
+- [x] Interpretation is an evidence-based risk + action + owner/milestone, 69 words (EV-07-035; under the 100-word limit).
 
 ### Step 11 — Part D readiness + retrospective
-- [ ] Checklist: deployed version, defects by severity/status (DEF-AP-01 known minor limitation stays listed), test results incl. skipped, technical debt table (e.g. SDS `CHECK > 0` wording drift F7; Sprint 2 slot generation must support 45 / `BR-013`; Playwright e2e not run locally if so), config/secrets (none changed), run instructions (no change; migration auto-applied), smoke status.
-- [ ] Verdict **READY / NOT READY** for *maintained Sprint 1 scope* only, with reasons; honest about failures.
-- [ ] Retrospective: 3 answers × 1–2 sentences, tied to observed work (written after execution, not before).
-- [ ] Contribution table, AI-use declaration, known limitations (Q6).
+- [x] Checklist covers deployed version, defect severity/status (including DEF-AP-01), test results and skips, technical debt (including resolved SDS wording drift, BR-013 follow-up, and local Playwright gap), configuration/secrets, run instructions, migration, and smoke status.
+- [x] Draft verdict is **READY** for the *maintained Sprint 1 scope* only, with evidence and limitations.
+- [x] Three retrospective answers are 1–2 sentences each and tied to observed work.
+- [x] Contribution table, AI-use declaration, and known limitations are in EV-07-040.
 
 ### Step 12 — PDF `reports/lab-07/Appointly-Lab7-Maintenance-Report.pdf`
-- [ ] Reuse the Lab 6 pipeline (`reports/lab-06/source`: `build.mjs`, `style.css`, markdown → HTML → Playwright PDF, two-pass TOC). Copy to `reports/lab-07/source/`; content in `content/` (cover, A, B, C, D, appendices).
-- [ ] Cover: both students + IDs, theme, baseline/pre-change/release SHAs, repo + deployed URL/revision, contents table (Parts A–D, page ranges, evidence IDs).
-- [ ] Embed (no external-link-only evidence): old/new contract excerpts, impact table, teammate review text, RED/GREEN output, code diff, regression counts, PR review + CI text, deploy + smoke evidence, metrics source tables.
-- [ ] **Redact** passwords/tokens; check with grep for `ChangeMe` and JWT-like strings before finalising.
-- [ ] Render check: open PDF, verify page count/TOC page numbers/readability of every figure.
-- [ ] Final run through spec §5 checklist (§8 below). ⛔ You submit to LEB2.
+- [x] Reuse the Lab 6 pipeline (`reports/lab-06/source`: `build.mjs`, `style.css`, markdown → HTML → Playwright PDF, two-pass TOC), copied/adapted under `reports/lab-07/source/`; all report sections are included.
+- [x] Cover includes both students + IDs, theme, baseline/pre-change/release SHAs, repo + deployed URL/revision; contents table lists Parts A–D with page ranges and evidence IDs.
+- [x] Embedded assessed evidence: old/new contract excerpts, impact table, teammate review text, RED/GREEN output, code diff, regression counts, PR reviews + CI, deploy + smoke evidence, and metrics source tables.
+- [x] Credential hygiene scan: 0 matches in included report-content Markdown and extracted PDF for the known seed-password marker, bearer/JWT-like token patterns, password assignments, or cookie-value assignments; the pre-existing synthetic test-fixture value was not reproduced.
+- [x] Render check: 23-page PDF. Independent `pypdf` extraction verified ranges (A 5–9, B 10–16, C 17–19, D 20–22, Appendix 23); check-c screenshot is embedded on page 16. The builder's optional `pdftotext` was unavailable.
+- [x] Final Lab 7 §5 checklist: **PASS (6/6 rows)**. Final sources/PDF secret audit: 0 matches. EV-07-035 is exactly 69 whitespace-delimited words. PDF SHA-256: `64bb21eb14a616c03d848d1294cd7168c9092985d269aa38eb4a2442e35f14be`.
+- [ ] ⛔ User submits the PDF to LEB2; no submission was made by the agent.
 
 ---
 
@@ -239,10 +240,14 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | EV-07-012 | Implementation commit(s) | git |
 | EV-07-013 | GREEN output | `evidence/ev-07-013-green-*.txt` |
 | EV-07-015/016 | Full server / client regression | `evidence/ev-07-015-*.txt` |
-| EV-07-017/018 | Staging PR / Release PR (+ review text, CI) | GitHub → copied to PDF |
-| EV-07-019/020 | Main SHA / Cloud Run revision | git / GCP |
+| EV-07-017 | Staging PR #41 review, CI, and merge | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), CI run `46178612215` |
+| EV-07-018 | Release PR #42 approval review text | `evidence/ev-07-018-release-review.md` |
+| EV-07-019 | Main merge SHA and `Deploy demo` run | `evidence/ev-07-019-release-merge.md` |
+| EV-07-020 | Migration outcome and Cloud Run revision | `evidence/ev-07-020-deploy.md` |
 | EV-07-021a–f | Post-deploy checks | `evidence/ev-07-021-smoke/` |
-| EV-07-030… | Metrics source tables | `evidence/metrics/` |
+| EV-07-021 | Redacted post-deploy results and expected/actual table | `evidence/ev-07-021-smoke/ev-07-021-results.md` |
+| EV-07-030–035 | Part C metrics, source tables, and counted interpretation | `evidence/metrics/ev-07-030-part-c-metrics.md` |
+| EV-07-040 | Part D readiness and retrospective draft | `evidence/ev-07-040-part-d-readiness-retro.md` |
 
 (All under `docs/labs/lab-07/evidence/`.)
 
@@ -268,13 +273,13 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 
 ## 8. Spec §5 submission checklist (final gate)
 
-- [ ] Request changes Sprint 1 behaviour; old/new rule precise; baseline + pre-change versions identified
-- [ ] Impact analysis, revised contract and review precede implementation in history (`git log --reverse` pasted in PDF)
-- [ ] Meaningful RED on old code → GREEN; relevant regression still covered
-- [ ] Review, CI, release version, deployment checks = one traceable chain
-- [ ] Five metrics reconcilable from embedded sources; interpretation ≤ 100 words
-- [ ] Readiness stated for maintained Sprint 1 scope; 3 retrospective answers; everything inside one PDF
-- [ ] No secrets in PDF/git; failures/skips disclosed
+- [x] Request changes Sprint 1 behaviour; old/new rule precise; baseline + pre-change versions identified
+- [x] Impact analysis, revised contract and review precede implementation in history (`git log --reverse` pasted in PDF)
+- [x] Meaningful RED on old code → GREEN; relevant regression still covered
+- [x] Review, CI, release version, deployment checks = one traceable chain
+- [x] Five metrics reconcilable from embedded sources; interpretation ≤ 100 words
+- [x] Readiness stated for maintained Sprint 1 scope; 3 retrospective answers; everything inside one PDF
+- [x] No credential values in the PDF or new report assets; pre-existing synthetic test-fixture value not reproduced; failures/skips disclosed
 
 ---
 
@@ -285,15 +290,15 @@ Window = Issue creation → release deploy. Every value gets a source table embe
 | 0 Pre-flight + baseline | ✅ | 2026-11-27 22:52 | `ev-07-000-baseline-{server,client}.txt`, `ev-07-001`, `ev-07-002` | Clean tracked tree (`staging`=`4c3b5d5`), DB up to date, server 25/548 pass, client 10/320 pass, branch `maint/40-allow-45min-interval` created |
 | 1 Issue | ✅ | 2026-11-27 22:52 | [Issue #40](https://github.com/Piink7878/appointly-clinic-scheduling/issues/40) | Created `maint: allow 45-minute fixed start interval (MNT-LAB7-01)` (`lab7`, `maintenance`) with team/self-approval recorded |
 | 2 Impact analysis | ✅ | 2026-11-27 22:53 | `docs/labs/lab-07/impact-analysis.md` | Mapped exact SRS IDs, 6 dimensions (callers/validation/RBAC/persistence/history/migrations), and must-remain-unchanged matrix |
-| 3 Contract + ⛔ teammate review (`Kamonnatt23`) | ✅ | 2026-11-28 23:50 | `7ad1241`, `67dba80`, `6fbed34`, `evidence/contract-review.md`, [Draft PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), [Approval](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41#pullrequestreview-6091178665) | `Kamonnatt23` approved `67dba80`; the contract review evidence was recorded before Step 4. PR #41 remains a draft. |
+| 3 Contract + ⛔ teammate review (`Kamonnatt23`) | ✅ | 2026-11-28 23:50 | `7ad1241`, `67dba80`, `6fbed34`, `evidence/contract-review.md`, [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), [Approval](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41#pullrequestreview-6091178665) | `Kamonnatt23` approved `67dba80`; the contract review evidence was recorded before Step 4. PR #41 was later marked ready, reviewed, and merged to `staging` in Step 7. |
 | 4 RED | ✅ | 2026-11-29 00:13 | `0feee13`, `ed59f69`, `ev-07-009-red-{server,client}.txt` | Server: expected R1–R5 fail (including DB CHECK violation), P1–P4 pass (5 failed / 16 passed). Client: the new 45 acceptance and option expectations fail (3 failed / 38 passed). Implementation remains unchanged. |
 | 5 Implementation | ✅ | 2026-11-29 00:29 | `4530170`, `0423c08`, `ev-07-011-{migrate,lint,tsc}.txt`, `code-diff.patch` | Server validator and DB CHECK migration plus client options implemented in separate commits; migration applied; Prisma validation, lint, and server typecheck passed. |
 | 6 GREEN + regression | ✅ | 2026-11-29 00:34 | `75c000d`, `ev-07-013-green-{server,client}.txt`, `ev-07-015-{server,server-rerun,login-timing-retry,client,client-build}.txt`, `ev-07-015-pollution-*.txt` | Focused tests green; full suites 569 server / 322 client pass; client build passes; DB restored to 15. First server run had one timing-sensitive login test failure, then isolated retry and full rerun passed. Playwright not run (no disposable `_test` DB). |
-| 7 Staging PR ⛔ | ⛔ | 2026-11-29 00:38 | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41) | Completed branch pushed and PR marked ready; body includes implementation and evidence. Stop here for `Kamonnatt23`'s substantive implementation review and CI; do not merge until the gate passes. Merge-commit (not squash) remains required. |
-| 8 Release PR + deploy ⛔ | ⬜ | | | |
-| 9 Post-deploy checks | ⬜ | | | |
-| 10 Metrics | ⬜ | | | |
-| 11 Readiness + retro | ⬜ | | | |
-| 12 PDF | ⬜ | | | |
+| 7 Staging PR | ✅ | 2026-11-29 02:15 | [PR #41](https://github.com/Piink7878/appointly-clinic-scheduling/pull/41), merge `047c9e105dc311c09a32c18d57dee36b6959d91e`, CI run `46178612215` | `Kamonnatt23` approved the implementation; `test-and-docker` passed on `898cad8`. Merged to `staging` with a merge commit (not squash). |
+| 8 Release PR + deploy | ✅ | 2026-11-29 02:58 | [PR #42](https://github.com/Piink7878/appointly-clinic-scheduling/pull/42), `89633578fc0a2a1c88e997a4150db5d3bc36981e`, workflow run `46183627671`, `ev-07-018..020` | `Kamonnatt23` approved at 02:54:42; merged by merge commit at 02:54:55. `Deploy demo` succeeded; migration execution `s96ba5182-migrate-h522b` completed successfully; Cloud Run revision `s96ba5182-00007-6g2` serves 100% of traffic. |
+| 9 Post-deploy checks | ✅ | 2026-11-29 03:50 | `evidence/ev-07-021-smoke/ev-07-021-results.md`, `ev-07-021c-admin-settings-45.png`, revision `s96ba5182-00007-6g2` | User-reported checks a–f passed: baseline 15, saved/read 45, invalid 7 rejected, DOCTOR 403, anonymous 401, and cleanup restored/verified 15. The UI screenshot for c is labeled Manual; no credentials are included. |
+| 10 Metrics | ✅ | 2026-11-29 04:38 | `evidence/metrics/ev-07-030-part-c-metrics.md`, EV-07-030–035 | Five source-backed metrics retained; Issue #40 is CLOSED at `2026-11-28T21:12:44Z`, after the window, so M1 remains 0; PR #43 was closed without merge. The revised 69-word interpretation is included in the PDF. |
+| 11 Readiness + retro | ✅ | 2026-11-29 04:01 | `evidence/ev-07-040-part-d-readiness-retro.md` | User approved READY for maintained Sprint 1 scope only, including debt/defects, limitations, contributions, AI-use, and retrospective answers; included in the PDF. |
+| 12 PDF | ✅ | 2026-11-29 04:43 +07 | `reports/lab-07/Appointly-Lab7-Maintenance-Report.pdf`, SHA-256 `64bb21eb14a616c03d848d1294cd7168c9092985d269aa38eb4a2442e35f14be` | 23 pages; TOC ranges independently verified (A 5–9, B 10–16, C 17–19, D 20–22, Appendix 23); screenshot on page 16; EV-07-035 is 69 words; source/PDF secret scans 0 matches; §5 PASS 6/6. LEB2 submission remains the user's action. |
 
 *End of plan — MNT-LAB7-01, 2026-11-27.*

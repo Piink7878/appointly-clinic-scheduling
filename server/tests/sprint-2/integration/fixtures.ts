@@ -13,7 +13,7 @@ export const ADMIN_EMAIL = 'admin@appointly.local';
 export interface Fixture {
   tag: string; timezone: string; cutoffHours: number;
   doctorId: string; doctorUserId: string; doctorEmail: string;
-  otherDoctorId: string;
+  otherDoctorId: string; otherDoctorEmail: string;
   serviceId: string; inactiveServiceId: string;
   patientA: { patientId: string; userId: string; email: string };
   patientB: { patientId: string; userId: string; email: string };
@@ -64,7 +64,7 @@ export async function createFixture(): Promise<Fixture> {
 
   return {
     tag, timezone: setting.timezone, cutoffHours: setting.cancellationCutoffHours,
-    doctorId: doctor.doctorId, doctorUserId: du.userId, doctorEmail: du.email, otherDoctorId: doctor2.doctorId,
+    doctorId: doctor.doctorId, doctorUserId: du.userId, doctorEmail: du.email, otherDoctorId: doctor2.doctorId, otherDoctorEmail: du2.email,
     serviceId: service.serviceId, inactiveServiceId: inactive.serviceId,
     patientA: { patientId: pa.patientId, userId: pu1.userId, email: pu1.email },
     patientB: { patientId: pb.patientId, userId: pu2.userId, email: pu2.email },

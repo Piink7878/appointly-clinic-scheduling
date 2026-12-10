@@ -41,7 +41,7 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 
 | Feature ID | Feature Name | Module(s) | Target Sprint |
 | :--- | :--- | :--- | :--- |
-| **F-001** | Authentication & Role Management | M01 | Sprint 1 (Core Auth/RBAC); Sprint 2 (Self-Reg, Password change); Sprint 3 (Password reset, CHG-004) |
+| **F-001** | Authentication & Role Management | M01 | Sprint 1 (Core Auth/RBAC); Sprint 2 (Self-Reg, Password change); Sprint 3 password reset (CHG-004, not implemented) |
 | **F-002** | Patient Profile Management | M02 | Sprint 1 (Profile/Directory); Sprint 2 (Account Status Toggle) |
 | **F-003** | Doctor Profile Management | M03 | Sprint 1 |
 | **F-004** | Medical Service Catalog | M04 | Sprint 1 |
@@ -334,7 +334,7 @@ The Appointly MVP comprises 19 features spanning all 8 modules defined in SRS Ve
 | **FR-002** | M01 | F-001 | Sprint 1 (`AC-F001-01` / `STS-S1-001`) |
 | **FR-003** | M01 | F-001 | Sprint 1 (`AC-F001-03` / `STS-S1-003`) |
 | **FR-004** | M01 | F-001, F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
-| **FR-005** | M01 | F-001 | Sprint 2 change (`AC-F001-07`, `-08` / `STS-S2-018`); Sprint 3 reset (CHG-004) |
+| **FR-005** | M01 | F-001 | PARTIAL: Sprint 2 password change (`AC-F001-07`, `-08` / `STS-S2-018`); Sprint 3 password reset (CHG-004) not implemented |
 | **FR-006** | M02 | F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
 | **FR-007** | M02 | F-002 | Sprint 1 (`AC-F002-01` / `STS-S1-004`) |
 | **FR-008** | M02 | F-002 | Sprint 1 (Directory) & Sprint 2 (Status Toggle) |

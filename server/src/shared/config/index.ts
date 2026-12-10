@@ -21,6 +21,7 @@ const envSchema = z.object({
   CLINIC_DEFAULT_TIMEZONE: z.string().optional(),
   SEED_ADMIN_EMAIL: z.string().email().default('admin@appointly.local'),
   SEED_DEFAULT_PASSWORD: z.string().default('ChangeMe123!'),
+  SMTP_CONFIG_JSON: z.string().min(1).optional(),
   // Brute-force protection for POST /auth/login (SDS 7.1)
   LOGIN_RATE_LIMIT_MAX_PER_ACCOUNT: z.coerce.number().int().min(1).default(10),
   LOGIN_RATE_LIMIT_MAX_PER_IP: z.coerce.number().int().min(1).default(100),
@@ -54,6 +55,7 @@ const rawEnv = {
   CLINIC_DEFAULT_TIMEZONE: process.env.CLINIC_DEFAULT_TIMEZONE,
   SEED_ADMIN_EMAIL: process.env.SEED_ADMIN_EMAIL || 'admin@appointly.local',
   SEED_DEFAULT_PASSWORD: process.env.SEED_DEFAULT_PASSWORD || 'ChangeMe123!',
+  SMTP_CONFIG_JSON: process.env.SMTP_CONFIG_JSON,
   LOGIN_RATE_LIMIT_MAX_PER_ACCOUNT: process.env.LOGIN_RATE_LIMIT_MAX_PER_ACCOUNT,
   LOGIN_RATE_LIMIT_MAX_PER_IP: process.env.LOGIN_RATE_LIMIT_MAX_PER_IP,
   LOGIN_RATE_LIMIT_WINDOW_MINUTES: process.env.LOGIN_RATE_LIMIT_WINDOW_MINUTES,
@@ -82,6 +84,7 @@ export const config = {
   clinicTimezone: env.CLINIC_TIMEZONE,
   seedAdminEmail: env.SEED_ADMIN_EMAIL,
   seedDefaultPassword: env.SEED_DEFAULT_PASSWORD,
+  smtpConfigJson: env.SMTP_CONFIG_JSON,
   trustProxy: env.TRUST_PROXY,
   loginRateLimit: {
     maxPerAccount: env.LOGIN_RATE_LIMIT_MAX_PER_ACCOUNT,

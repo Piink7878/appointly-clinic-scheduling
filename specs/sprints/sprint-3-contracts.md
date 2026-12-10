@@ -2,7 +2,7 @@
 
 * **Product Name:** Appointly — Clinic Appointment & Scheduling Management System
 * **Sprint Scope:** Sprint 3 — Notifications & Clinic Insights: `F-016`, `F-017`, `F-018`, `F-019`
-* **Document Version:** 0.4 (implementation, review, and verification update)
+* **Document Version:** 0.5 (implementation verification and shared-environment limitation)
 * **Reference Documents:** SRS v1.1, Feature Inventory v1.1, System-Level SDS v1.1, Sprint 2 Contracts v0.2
 
 ## Document & Contract Version History
@@ -13,6 +13,7 @@
 | **v0.2** | 2026-12-10 | Appointly Team | F-018/F-019 dashboard and report UI completed; added API+DB coverage for dashboard scoping, report aggregation, invalid ranges, and role restrictions. |
 | **v0.3** | 2026-12-10 | Appointly Team | Implemented notification outbox, authenticated patient inbox, SMTP worker/retry policy, and Cloud Run Job/Scheduler deployment updates; recorded external provisioning gates. |
 | **v0.4** | 2026-12-11 | Appointly Team | Made reminder resources mandatory for releases, standardized mark-read responses, handled malformed email tasks, added inbox pagination, and clarified that password reset is not delivered. |
+| **v0.5** | 2026-12-11 | Appointly Team | Superseded the temporary required-resource release gate: restored migration/service-only deployment because the shared course environment has no provisioned Reminder Job or Cloud Scheduler; recorded that live email/reminders are unavailable there. |
 
 ---
 
@@ -35,13 +36,13 @@
 * **Data (implemented):** `Notification(notification_id, user_id FK, appointment_id FK NULL, channel ENUM(IN_APP, EMAIL), kind ENUM(BOOKED, RESCHEDULED, CANCELLED, REMINDER, PASSWORD_RESET), status ENUM(PENDING, SENDING, SENT, FAILED, UNCERTAIN), deduplication_key UNIQUE, payload, attempts, next_attempt_at, claimed_at, sent_at, read_at, last_error, created_at)`. `PASSWORD_RESET` is a reserved enum value only; no reset flow or email is implemented.
 * **API (implemented):** `GET /api/v1/notifications` (own, paged), `PATCH /api/v1/notifications/:id/read` (own only; foreign id → `404`, consistent safe response shape). The patient portal exposes these records at `/patient/notifications` and loads older entries in 50-item pages.
 * **Workflow:** Booking, rescheduling, cancellation, and due reminders enqueue both channels inside the event transaction. The worker claims email rows atomically; in-app rows are readable immediately.
-* **Status:** server/client code and PostgreSQL integration tests implemented; SMTP is tested with a fake transport. Live SMTP and deployment remain gated on TA/team provisioning (see the deployment runbook).
+* **Status:** Notification outbox, API, patient UI, worker, and SMTP adapter are implemented and verified with unit/client/PostgreSQL integration tests. SMTP tests use a fake transport; live delivery is not verified because the shared course environment does not provide the Reminder Job, Scheduler, or configured SMTP secret.
 
 ### 1.2 F-017 Notification Delivery & Reminders
 * **Requirements:** FR-040, FR-041; NFR-016, NFR-017, NFR-018, NFR-027.
 * **Rule:** a reminder is due when the appointment is `CONFIRMED`, has no in-app reminder yet, has not started, and `start − now ≤ reminderLeadHours` (boundary inclusive). The worker rechecks eligibility under the doctor's calendar lock before enqueueing.
 * **Retry:** explicit SMTP rejection waits 5 minutes after attempt 1 and 10 minutes after attempt 2; attempt 3 is terminal (`FAILED`). A network/ambiguous result becomes `UNCERTAIN` and is held for manual review without automatic retry. Stale claims also become `UNCERTAIN`.
-* **Status:** worker, table, SMTP adapter, retries, and separate Cloud Run Job/Scheduler update path are implemented and covered by unit/DB tests. Releases fail before the main service update when required Job, Scheduler, SMTP Secret/version, or Job update is unavailable. Actual cloud provisioning and live SMTP delivery remain pending.
+* **Status:** reminder policy, worker, table, SMTP adapter, and retry handling are implemented and covered by unit/DB tests. The shared course environment has not provisioned `s96ba5182-reminder` or `s96ba5182-reminder-schedule`, and students cannot create these resources. The release pipeline therefore deploys only the migration job and main service; scheduled reminder execution and live email delivery are not deployed or verified in that environment. Provisioning is an external team/TA dependency.
 
 ### 1.3 F-018 Clinic Dashboard
 * **Requirements:** FR-042, FR-043, FR-044, FR-046 (doctor view); NFR-019, NFR-022.
@@ -97,7 +98,7 @@
 
 ## 4. Sprint 3 Definition of Done
 
-1. F-016..F-019 implementation is present; F-016/F-017 still require externally provisioned SMTP secret, Cloud Run Job, Scheduler identity/resource, and job-scoped invocation permission before production delivery is verified.
+1. F-016/F-017 application code and tests are implemented; live worker delivery/reminders are not available in the shared course environment because the Reminder Job and Scheduler are not provisioned and students cannot create them. The current release pipeline deploys only the migration job and main service.
 2. Acceptance criteria have targeted unit and PostgreSQL tests; live SMTP delivery is **not run** until credentials and cloud resources are provisioned.
 3. Password reset is not implemented and is not claimed as satisfying FR-005; CHG-004 remains outside this release.
 4. Deployment, post-deploy smoke, final report, and submission evidence remain pending for the final delivery gate.

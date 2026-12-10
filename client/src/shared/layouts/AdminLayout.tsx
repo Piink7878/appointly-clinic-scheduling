@@ -8,9 +8,11 @@
 import React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ShieldCheck, LogOut, Users, Briefcase, Calendar, Settings, UserCheck } from 'lucide-react';
+import { ShieldCheck, LogOut, Users, Briefcase, Calendar, Settings, UserCheck, LayoutDashboard, FileText } from 'lucide-react';
 
 const NAV_ITEMS = [
+  { to: '/admin/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/admin/reports', label: 'Reports', Icon: FileText },
   { to: '/admin/doctors', label: 'Doctors', Icon: UserCheck },
   { to: '/admin/services', label: 'Services', Icon: Briefcase },
   { to: '/admin/schedules', label: 'Schedules', Icon: Calendar },

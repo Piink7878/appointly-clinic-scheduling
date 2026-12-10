@@ -2,7 +2,7 @@
 
 * **Product Name:** Appointly — Clinic Appointment & Scheduling Management System
 * **Sprint Scope:** Sprint 3 — Notifications & Clinic Insights: `F-016`, `F-017`, `F-018`, `F-019`
-* **Document Version:** 0.1 (contract baseline; written before the Sprint 3 code that exists in the repository)
+* **Document Version:** 0.2 (implementation and verification update)
 * **Reference Documents:** SRS v1.1, Feature Inventory v1.1, System-Level SDS v1.1, Sprint 2 Contracts v0.2
 
 ## Document & Contract Version History
@@ -10,6 +10,7 @@
 | Version | Date | Author(s) | Summary |
 | :--- | :--- | :--- | :--- |
 | **v0.1** | 2026-12-05 | Appointly Team | Contracts, acceptance criteria, STS and DoD for F-016..F-019. Also carries the Sprint 3 half of **CHG-004** (password reset by e-mail, FR-005). |
+| **v0.2** | 2026-12-10 | Appointly Team | F-018/F-019 dashboard and report UI completed; added API+DB coverage for dashboard scoping, report aggregation, invalid ranges, and role restrictions. |
 
 ---
 
@@ -43,14 +44,14 @@
 ### 1.3 F-018 Clinic Dashboard
 * **Requirements:** FR-042, FR-043, FR-044, FR-046 (doctor view); NFR-019, NFR-022.
 * **API (implemented):** `GET /api/v1/admin/dashboard` (ADMIN) and `GET /api/v1/doctors/me/dashboard` (DOCTOR) → `{ today, timezone, todaySummary{ total, byStatus, noShowRate, cancellationRate, byDoctor, byService }, upcoming[10] }`; the doctor variant is restricted to that doctor's appointments. Patient → `403`, anonymous → `401`.
-* **UI:** **planned** (cards + upcoming list).
-* **Status:** API **implemented**, API integration test **written, not run**; UI **planned**.
+* **UI (implemented):** Admin dashboard at `/admin/dashboard` shows today's totals/statuses, appointment rates, doctor/service breakdowns, and upcoming confirmed appointments. Doctor dashboard at `/doctor/appointments` shows the authenticated doctor's upcoming appointments and today's summary.
+* **Status:** API, role scoping, UI, client tests, and API+DB integration tests **implemented and executed**; see `client/tests/sprint-3/insights.test.tsx` and `server/tests/sprint-3/integration/reports.test.ts`.
 
 ### 1.4 F-019 Appointment Reports
 * **Requirements:** FR-045; NFR-009, NFR-019, NFR-022, NFR-027.
 * **API (implemented):** `GET /api/v1/admin/reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` (ADMIN). `from > to` → `400`; non-existent date → `400`; range > 366 days → `400`. Dates are clinic-local calendar days, both ends inclusive.
-* **UI:** **planned** (date pickers + table). **CSV export** is a *Could* item and is planned only if time allows.
-* **Status:** API **implemented**; arithmetic **unit-tested**; API integration test **planned**.
+* **UI (implemented):** Admin date-range report at `/admin/reports` displays totals by status, doctor, and service, plus no-show/cancellation rates and clinic timezone. CSV export remains a *Could* item and is not included.
+* **Status:** API, range validation, aggregation, UI, client tests, and API+DB integration tests **implemented and executed**; see `client/tests/sprint-3/insights.test.tsx` and `server/tests/sprint-3/integration/reports.test.ts`.
 
 ### 1.5 CHG-004 Password reset (FR-005, second half)
 * `POST /auth/forgot-password`, `POST /auth/reset-password` with a single-use, expiring token (planned). Depends on F-016/F-017 dispatcher. **Needs team/instructor approval** because it moves a Sprint 2 baseline item to Sprint 3.
@@ -83,8 +84,8 @@
 | STS-S3-001 | Unit | AC-F017-01, -02 | 7 reminder-due cases (boundary, +1 min, started, 3 terminal statuses, already sent, 48 h lead) | as AC | `server/tests/sprint-3/unit/reminderPolicy.test.ts` | **executed – pass** |
 | STS-S3-002 | Unit | AC-F017-03 | Backoff 1..9 attempts, invalid counts, started/cancelled | 5 min, 10 min, `null`; `RangeError` | same | **executed – pass** |
 | STS-S3-003 | Unit | AC-F019-03, AC-F018-03 | empty, mixed, rounding, grouping and tie-breaking | as AC | `server/tests/sprint-3/unit/reportAggregate.test.ts` | **executed – pass** |
-| STS-S3-004 | API+DB | AC-F018-01, -02 | Seeded appointments, three roles | counts, scoping, 403 | `server/tests/sprint-3/integration/reports.test.ts` | **planned** |
-| STS-S3-005 | API+DB | AC-F019-01, -02 | Ranges incl. invalid | totals, 400, 403 | same | **planned** |
+| STS-S3-004 | API+DB | AC-F018-01, -02 | Persisted appointments, admin and two doctors | clinic counts, doctor scoping, role rejection | `server/tests/sprint-3/integration/reports.test.ts` | **executed - pass (2 tests)** |
+| STS-S3-005 | API+DB | AC-F019-01, -02 | Persisted records and valid/invalid ranges, admin and patient | totals, validation 400s, role rejection | same | **executed - pass (2 tests)** |
 | STS-S3-006 | API+DB | AC-F016-01..03 | Booking with provider stub failing | appointment confirmed, row `FAILED` then retried | `…/notifications.test.ts` | **planned** |
 
 ---

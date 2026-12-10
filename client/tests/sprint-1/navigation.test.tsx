@@ -24,8 +24,8 @@ const USERS: Record<UserRole, UserProfile> = {
 /** The menu every role must see — one entry per Sprint 1 page. */
 const MENU: Record<UserRole, string[]> = {
   PATIENT: ['/patient/services', '/patient/doctors', '/patient/appointments', '/patient/profile'],
-  DOCTOR: ['/doctor/schedule', '/doctor/appointments'],
-  ADMIN: ['/admin/doctors', '/admin/services', '/admin/schedules', '/admin/settings', '/admin/patients'],
+  DOCTOR: ['/doctor/appointments', '/doctor/schedule'],
+  ADMIN: ['/admin/dashboard', '/admin/reports', '/admin/doctors', '/admin/services', '/admin/schedules', '/admin/settings', '/admin/patients'],
 };
 
 const ROLES = Object.keys(USERS) as UserRole[];
@@ -47,6 +47,20 @@ function stubNetwork() {
       if (path.startsWith('/admin/patients')) return respond({ items: [], total: 0, page: 1, limit: 20 });
       if (path.startsWith('/settings/public'))
         return respond({ clinicName: 'Appointly Clinic', timezone: 'Asia/Bangkok', fixedStartIntervalMinutes: 15, cancellationCutoffHours: 24 });
+      if (path === '/admin/dashboard' || path === '/doctors/me/dashboard')
+        return respond({
+          today: '2030-01-10',
+          timezone: 'Asia/Bangkok',
+          todaySummary: {
+            total: 0,
+            byStatus: { CONFIRMED: 0, COMPLETED: 0, CANCELLED: 0, NO_SHOW: 0 },
+            noShowRate: null,
+            cancellationRate: null,
+            byDoctor: [],
+            byService: [],
+          },
+          upcoming: [],
+        });
       if (path.startsWith('/doctors/me/schedule') || /^\/admin\/doctors\/[^/]+\/schedule/.test(path))
         return respond({ weeklySchedules: [], exceptions: [] });
       if (path.startsWith('/doctors') || path.startsWith('/services')) return respond([]);
@@ -168,15 +182,19 @@ describe('public and fallback routes', () => {
   });
 });
 
-describe('placeholder entries are honest', () => {
-  it.each([
-    // PATIENT /patient/appointments is a real page since Sprint 2 (tests/sprint-2/appointments.test.tsx).
-    ['DOCTOR', '/doctor/appointments'],
-  ] as const)('%s %s says it is coming soon instead of showing unrelated content', async (role, href) => {
-    visit(href, role);
+describe('Sprint 3 insight pages', () => {
+  it('doctor appointments route displays its real dashboard instead of a placeholder', async () => {
+    visit('/doctor/appointments', 'DOCTOR');
     expect(await screen.findByRole('heading', { name: 'My Appointments' })).toBeDefined();
-    expect(screen.getByText('Coming soon')).toBeDefined();
-    expect(screen.queryByText(/Sprint 1 Feature/)).toBeNull();
+    expect(await screen.findByText('There are no upcoming appointments.')).toBeDefined();
+    expect(screen.queryByText('Coming soon')).toBeNull();
+  });
+
+  it('admin root and navigation expose dashboard and reports pages', async () => {
+    visit('/admin', 'ADMIN');
+    await expectSettledAt('/admin/dashboard');
+    expect(await screen.findByRole('heading', { name: 'Clinic Dashboard' })).toBeDefined();
+    expect(screen.getAllByRole('link', { name: 'Reports' }).every((link) => link.getAttribute('href') === '/admin/reports')).toBe(true);
   });
 });
 

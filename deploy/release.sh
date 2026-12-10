@@ -5,8 +5,10 @@
 # WHAT THIS SCRIPT DOES
 #   Update pre-provisioned resources only. Does not create SQL, IAM or secrets.
 #   (Create those once with deploy/deploy.sh.)
-#   Normal release : verify image -> run migration job -> update service.
-#   Rollback       : verify image -> update service (NO migration, NO seed).
+#   Normal release : validate all resources -> verify image -> migrate ->
+#                    update reminder job -> update service.
+#   Rollback       : validate all resources -> verify image -> update reminder
+#                    job and service (NO migration, NO seed).
 #
 # INPUT (environment variables)
 #   PROJECT_ID, REGION, IMAGE_TAG   required (IMAGE_TAG = full 40-char commit SHA)
@@ -53,6 +55,7 @@ SERVICE_NAME="${SERVICE_NAME:-s96ba5182}"
 MIGRATE_JOB_NAME="${MIGRATE_JOB_NAME:-s96ba5182-migrate}"
 REMINDER_JOB_NAME="${REMINDER_JOB_NAME:-s96ba5182-reminder}"
 SMTP_SECRET_NAME="${SMTP_SECRET_NAME:-s96ba5182-app-secret-3}"
+SCHEDULER_JOB_NAME="${SCHEDULER_JOB_NAME:-s96ba5182-reminder-schedule}"
 ROLLBACK="${ROLLBACK:-false}"
 RESET_ADMIN_PASSWORD="${RESET_ADMIN_PASSWORD:-false}"
 [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid image tag.' >&2; exit 1; }
@@ -60,7 +63,28 @@ RESET_ADMIN_PASSWORD="${RESET_ADMIN_PASSWORD:-false}"
 [[ "$RESET_ADMIN_PASSWORD" == true || "$RESET_ADMIN_PASSWORD" == false ]] || { echo 'Invalid RESET_ADMIN_PASSWORD (use true or false).' >&2; exit 1; }
 
 # ------------------------------------------------------------------------------
-# 2. Find the image and pin it by digest
+# 2. Validate every required notification resource before starting the release.
+#    These checks must not be downgraded to warnings: the API and reminder Job
+#    are released as one versioned unit.
+# ------------------------------------------------------------------------------
+gcloud run jobs describe "$REMINDER_JOB_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(metadata.name)' >/dev/null \
+  || { echo "ERROR: Required Reminder Job '$REMINDER_JOB_NAME' is missing or inaccessible; release aborted." >&2; exit 1; }
+SCHEDULER_URI="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/${REMINDER_JOB_NAME}:run"
+SCHEDULER_STATE="$(gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project="$PROJECT_ID" --location="$REGION" --format='value(state)')" \
+  || { echo "ERROR: Required Scheduler job '$SCHEDULER_JOB_NAME' is missing or inaccessible; release aborted." >&2; exit 1; }
+SCHEDULER_TARGET_URI="$(gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project="$PROJECT_ID" --location="$REGION" --format='value(httpTarget.uri)')" \
+  || { echo "ERROR: Cannot inspect target of required Scheduler job '$SCHEDULER_JOB_NAME'; release aborted." >&2; exit 1; }
+[[ "$SCHEDULER_STATE" == ENABLED && "$SCHEDULER_TARGET_URI" == "$SCHEDULER_URI" ]] \
+  || { echo "ERROR: Required Scheduler job '$SCHEDULER_JOB_NAME' must be enabled and target '$SCHEDULER_URI'; release aborted." >&2; exit 1; }
+gcloud secrets describe "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --format='value(name)' >/dev/null \
+  || { echo "ERROR: Required SMTP secret '$SMTP_SECRET_NAME' is missing or inaccessible; release aborted." >&2; exit 1; }
+SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --filter='state=ENABLED' --format='value(name)')" \
+  || { echo "ERROR: Cannot inspect enabled versions of required SMTP secret '$SMTP_SECRET_NAME'; release aborted." >&2; exit 1; }
+[[ -n "$SMTP_SECRET_VERSION" ]] \
+  || { echo "ERROR: Required SMTP secret '$SMTP_SECRET_NAME' has no enabled version; release aborted." >&2; exit 1; }
+
+# ------------------------------------------------------------------------------
+# 3. Find the image and pin it by digest
 #    CHANGE ME: `s96ba5182/toktickit` = <Artifact Registry repo>/<image name>.
 # ------------------------------------------------------------------------------
 IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/s96ba5182/s96ba5182:$IMAGE_TAG"
@@ -69,7 +93,7 @@ DIGEST_IMAGE="$(gcloud artifacts docker images describe "$IMAGE" --project="$PRO
 [[ "$DIGEST_IMAGE" == "$REGION-docker.pkg.dev/$PROJECT_ID/s96ba5182/s96ba5182@sha256:"* ]] || { echo 'Image digest not found.' >&2; exit 1; }
 
 # ------------------------------------------------------------------------------
-# 3. Database migration (normal release only; `--wait` blocks until it finishes)
+# 4. Database migration (normal release only; `--wait` blocks until it finishes)
 #    ⭐ IMPORTANT: a failure here aborts the release (set -e) — service untouched.
 # ------------------------------------------------------------------------------
 if [[ "$ROLLBACK" == false ]]; then
@@ -82,45 +106,24 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 4. Update the separate reminder worker to the same immutable image digest.
-#    Job command, database access, SMTP secret binding, and retry policy persist.
-#    These resources are optional during rollout; their absence must not block
-#    the main service release.
+# 5. Update the required reminder worker to the same immutable image digest.
+#    A failure aborts before the main service is changed.
 # ------------------------------------------------------------------------------
-REMINDER_UPDATE_READY=true
-if ! gcloud run jobs describe "$REMINDER_JOB_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(metadata.name)' >/dev/null 2>&1; then
-  echo "WARNING: Reminder Job '$REMINDER_JOB_NAME' is missing or inaccessible; skipping its image update."
-  REMINDER_UPDATE_READY=false
-fi
-
-if ! gcloud secrets describe "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --format='value(name)' >/dev/null 2>&1; then
-  echo "WARNING: SMTP secret '$SMTP_SECRET_NAME' is missing or inaccessible; skipping the reminder Job image update."
-  REMINDER_UPDATE_READY=false
-else
-  SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SMTP_SECRET_NAME" --project="$PROJECT_ID" --filter='state=ENABLED' --format='value(name)' 2>/dev/null || true)"
-  if [[ -z "$SMTP_SECRET_VERSION" ]]; then
-    echo "WARNING: SMTP secret '$SMTP_SECRET_NAME' has no visible enabled version; skipping the reminder Job image update."
-    REMINDER_UPDATE_READY=false
-  fi
-fi
-
-if [[ "$REMINDER_UPDATE_READY" == true ]]; then
-  if ! gcloud run jobs update "$REMINDER_JOB_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet; then
-    echo "WARNING: Reminder Job '$REMINDER_JOB_NAME' could not be updated; continuing with the main service release."
-  fi
-else
-  echo 'WARNING: Reminder worker update skipped; continuing with the main service release.'
-fi
+gcloud run jobs update "$REMINDER_JOB_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet
+UPDATED_REMINDER_IMAGE="$(gcloud run jobs describe "$REMINDER_JOB_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(template.template.containers[0].image)')" \
+  || { echo "ERROR: Could not verify the updated Reminder Job '$REMINDER_JOB_NAME'; release aborted." >&2; exit 1; }
+[[ "$UPDATED_REMINDER_IMAGE" == "$DIGEST_IMAGE" ]] \
+  || { echo "ERROR: Reminder Job '$REMINDER_JOB_NAME' is not running the release image; release aborted." >&2; exit 1; }
 
 # ------------------------------------------------------------------------------
-# 5. Point the Cloud Run service at the image and send it 100% of traffic
+# 6. Point the Cloud Run service at the image and send it 100% of traffic
 # ------------------------------------------------------------------------------
 gcloud run services update "$SERVICE_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet
 # Restore 100% traffic to the new latest revision even if it was previously pinned.
 gcloud run services update-traffic "$SERVICE_NAME" --to-latest --project="$PROJECT_ID" --region="$REGION" --quiet
 
 # ------------------------------------------------------------------------------
-# 6. Report the URL (and hand it to the next workflow steps via GITHUB_ENV)
+# 7. Report the URL (and hand it to the next workflow steps via GITHUB_ENV)
 # ------------------------------------------------------------------------------
 SERVICE_URL="$(gcloud run services describe "$SERVICE_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
 echo "Service URL: $SERVICE_URL"

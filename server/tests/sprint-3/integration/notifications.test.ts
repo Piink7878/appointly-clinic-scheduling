@@ -70,10 +70,51 @@ describe('Notification outbox and patient inbox (F-016, F-017)', () => {
     const notificationId = inbox.body.data.items[0].notificationId as string;
     expect((await request(app).get('/api/v1/notifications').set('Cookie', otherPatient)).body.data.total).toBe(0);
     expect((await request(app).patch(`/api/v1/notifications/${notificationId}/read`).set('Cookie', otherPatient)).status).toBe(404);
-    expect((await request(app).patch(`/api/v1/notifications/${notificationId}/read`).set('Cookie', patient)).status).toBe(200);
+    const firstRead = await request(app).patch(`/api/v1/notifications/${notificationId}/read`).set('Cookie', patient);
+    expect(firstRead.status).toBe(200);
+    expect(Object.keys(firstRead.body.data).sort()).toEqual([
+      'appointmentId',
+      'createdAt',
+      'kind',
+      'notificationId',
+      'payload',
+      'readAt',
+    ]);
+    const repeatedRead = await request(app).patch(`/api/v1/notifications/${notificationId}/read`).set('Cookie', patient);
+    expect(repeatedRead.status).toBe(200);
+    expect(repeatedRead.body.data).toEqual(firstRead.body.data);
 
     const updatedInbox = await request(app).get('/api/v1/notifications').set('Cookie', patient);
     expect(updatedInbox.body.data.unreadCount).toBe(2);
+  });
+
+  it('marks malformed email data terminal so the worker cannot reclaim it', async () => {
+    const appointmentId = await bookAppointment(await futureDate(13), '09:00');
+    const email = await prisma.notification.findFirstOrThrow({
+      where: { appointmentId, channel: 'EMAIL' },
+      select: { notificationId: true },
+    });
+    await prisma.notification.update({
+      where: { notificationId: email.notificationId },
+      data: { status: 'SENDING', attempts: 1, payload: {}, claimedAt: new Date() },
+    });
+
+    const repository = new PrismaNotificationRepository(prisma);
+    await repository.markEmailFailure(
+      email.notificationId,
+      null,
+      false,
+      'Email could not be constructed from notification data.',
+      true
+    );
+
+    const failed = await prisma.notification.findUniqueOrThrow({
+      where: { notificationId: email.notificationId },
+      select: { status: true, attempts: true, nextAttemptAt: true, claimedAt: true },
+    });
+    expect(failed).toEqual({ status: 'FAILED', attempts: 3, nextAttemptAt: null, claimedAt: null });
+    const claimed = await repository.claimEmailBatch(new Date(), 1000);
+    expect(claimed.some((task) => task.notificationId === email.notificationId)).toBe(false);
   });
 
   it('creates one due reminder and suppresses its email if the appointment is no longer eligible', async () => {

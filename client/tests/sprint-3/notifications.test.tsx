@@ -67,4 +67,24 @@ describe('NotificationsPage', () => {
     await waitFor(() => expect(listNotifications).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('No notifications yet.')).toBeDefined();
   });
+
+  it('loads the next page of older notifications', async () => {
+    const olderNotification = {
+      ...unreadNotification,
+      notificationId: 'notification-2',
+      kind: 'REMINDER' as const,
+      createdAt: '2030-01-08T10:00:00.000Z',
+    };
+    vi.mocked(listNotifications)
+      .mockResolvedValueOnce({ ...notificationList, total: 2 })
+      .mockResolvedValueOnce({ ...notificationList, items: [olderNotification], page: 2, total: 2 });
+
+    render(<NotificationsPage />);
+    expect(await screen.findByText('Appointment confirmed')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more notifications' }));
+
+    expect(await screen.findByText('Appointment reminder')).toBeDefined();
+    expect(listNotifications).toHaveBeenNthCalledWith(2, 2);
+    expect(screen.queryByRole('button', { name: 'Load more notifications' })).toBeNull();
+  });
 });

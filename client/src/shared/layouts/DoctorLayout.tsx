@@ -11,8 +11,8 @@ import { useAuth } from '../context/AuthContext';
 import { Stethoscope, LogOut, Clock, CalendarCheck } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/doctor/schedule', label: 'Schedule Manager', Icon: Clock },
   { to: '/doctor/appointments', label: 'My Appointments', Icon: CalendarCheck },
+  { to: '/doctor/schedule', label: 'Schedule Manager', Icon: Clock },
 ];
 
 export const DoctorLayout: React.FC = () => {

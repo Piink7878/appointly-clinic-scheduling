@@ -117,6 +117,8 @@ Before deploying the reminder Job, the team/TA must provision the following outs
 2. Pre-create `s96ba5182-reminder`, `s96ba5182-reminder-schedule`, and the dedicated service account `s96ba5182-scheduler@cpe-se-course-2026.iam.gserviceaccount.com`. Grant that Scheduler identity `roles/run.invoker` on the reminder Job only, and allow the deployer identity to update the pre-created Job and Scheduler resource. The Job runtime identity must be able to read `s96ba5182-app-secret-3`.
 3. Ensure the Cloud Scheduler API and its Google-managed service agent are enabled and intact. The Scheduler HTTP target is `https://run.googleapis.com/v2/projects/cpe-se-course-2026/locations/asia-southeast1/jobs/s96ba5182-reminder:run`, using an OAuth token (Google APIs require OAuth, not OIDC), `POST`, `{}`, and `*/5 * * * *` in `Etc/UTC`.
 
+These are required release resources, not optional enhancements. Before resolving the image or running migrations, `deploy/release.sh` verifies the Reminder Job, an enabled Scheduler job targeting that Reminder Job, the SMTP Secret, and an enabled Secret version. Missing or inaccessible resources abort the release before the main service is changed. The reminder Job update is also a required step; the script reads back its configured image and aborts unless it matches the release digest. Any update or verification failure aborts before updating the service. `deploy/deploy.sh` applies the same requirement before building or migrating and does not continue if either the Reminder Job or Scheduler update fails.
+
 The deployment scripts only update these pre-created resources and do not create service accounts, IAM bindings, or secrets. Refer to [Cloud Run scheduled jobs](https://cloud.google.com/run/docs/triggering/using-scheduler), [Cloud Scheduler HTTP authentication](https://cloud.google.com/scheduler/docs/http-target-auth), and [Cloud Run IAM roles](https://cloud.google.com/run/docs/reference/iam/roles) for the platform requirements.
 
 ---
@@ -138,7 +140,7 @@ The repository integrates two automated GitHub Actions workflows:
    * Authenticates using **Workload Identity Federation (OIDC)** through `s96ba5182-deployer`.
    * Builds and pushes the Docker container to Artifact Registry tagged with commit SHA.
    * Executes the Cloud Run migration job (`s96ba5182-migrate`).
-   * Updates the separate reminder Job (`s96ba5182-reminder`) to the same immutable image digest; its preconfigured Scheduler invokes it every five minutes.
+   * Validates the reminder Job, Scheduler, and enabled SMTP Secret version before migration; then updates the reminder Job (`s96ba5182-reminder`) to the same immutable image digest. Any missing resource or failed update aborts the release before the main service update.
    * Updates Cloud Run service (`s96ba5182`) to route traffic to the new revision.
    * Runs smoke test (`deploy/smoke_test.py`) against the live public URL (`/api/health`, `/api/ready`, `/`, `/api/v1/settings/public`).
 
@@ -161,7 +163,7 @@ The GitHub repository must configure an environment named `demo` restricted to b
 
 In the Shared Course Project, `deploy/deploy.sh` is configured as **update-only**:
 * It updates pre-existing resources (`gcloud run services update`, `gcloud run jobs update`, `gcloud scheduler jobs update http`).
-* If the optional reminder Job, Scheduler resource, SMTP secret, or an enabled secret version is missing or inaccessible, it prints a warning and skips the reminder-worker update; the main service deployment can continue.
+* The reminder Job, Scheduler resource, SMTP Secret, and an enabled SMTP Secret version are required. The script validates them before building or migrating; any missing/inaccessible resource or failed Job/Scheduler update aborts the deployment before updating the main service.
 * It does **not** create or alter Cloud SQL instances, IAM policies, or new secrets.
 * **Default Safety Mode:** `DRY_RUN=1` is enabled by default to prevent accidental deployments.
 

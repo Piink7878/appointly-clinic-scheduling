@@ -4,6 +4,15 @@ import { AppError } from '../../shared/middleware/errorHandler';
 
 type NotificationTx = Prisma.TransactionClient;
 
+const notificationResponseSelect = {
+  notificationId: true,
+  appointmentId: true,
+  kind: true,
+  payload: true,
+  readAt: true,
+  createdAt: true,
+} satisfies Prisma.NotificationSelect;
+
 export interface AppointmentNotificationInput {
   userId: string;
   appointmentId: string;
@@ -79,21 +88,14 @@ export class NotificationService {
 
   async markRead(userId: string, notificationId: string) {
     const where = { notificationId, userId, channel: 'IN_APP' as const };
-    const existing = await prisma.notification.findFirst({ where });
+    const existing = await prisma.notification.findFirst({ where, select: notificationResponseSelect });
     if (!existing) throw AppError.notFound('Notification not found.', 'NOTIFICATION_NOT_FOUND');
     if (existing.readAt) return existing;
 
     return prisma.notification.update({
       where: { notificationId },
       data: { readAt: new Date() },
-      select: {
-        notificationId: true,
-        appointmentId: true,
-        kind: true,
-        payload: true,
-        readAt: true,
-        createdAt: true,
-      },
+      select: notificationResponseSelect,
     });
   }
 }

@@ -26,12 +26,20 @@ export interface NotificationRepository {
   suppressIneligibleReminders(now: Date): Promise<number>;
   claimEmailBatch(now: Date, limit: number): Promise<EmailDeliveryTask[]>;
   markEmailSent(notificationId: string, sentAt: Date): Promise<void>;
-  markEmailFailure(notificationId: string, nextAttemptAt: Date | null, uncertain: boolean, lastError: string): Promise<void>;
+  markEmailFailure(
+    notificationId: string,
+    nextAttemptAt: Date | null,
+    uncertain: boolean,
+    lastError: string,
+    terminal?: boolean
+  ): Promise<void>;
 }
 
 export interface EmailAdapter {
   send(message: OutboundEmail): Promise<void>;
 }
+
+class UnsupportedNotificationKindError extends Error {}
 
 export interface NotificationRunSummary {
   staleClaims: number;
@@ -201,7 +209,13 @@ export class PrismaNotificationRepository implements NotificationRepository {
     if (result.count !== 1) throw new Error('The claimed email notification changed state before it could be marked SENT.');
   }
 
-  async markEmailFailure(notificationId: string, nextAttemptAt: Date | null, uncertain: boolean, lastError: string): Promise<void> {
+  async markEmailFailure(
+    notificationId: string,
+    nextAttemptAt: Date | null,
+    uncertain: boolean,
+    lastError: string,
+    terminal = false
+  ): Promise<void> {
     const result = await this.database.notification.updateMany({
       where: { notificationId, channel: 'EMAIL', status: 'SENDING' },
       data: {
@@ -209,6 +223,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
         claimedAt: null,
         nextAttemptAt,
         lastError,
+        ...(terminal ? { attempts: MAX_REMINDER_ATTEMPTS } : {}),
       },
     });
     if (result.count !== 1) throw new Error('The claimed email notification changed state before failure could be recorded.');
@@ -246,7 +261,7 @@ function buildEmail(task: EmailDeliveryTask): OutboundEmail {
       text = `Reminder: your ${payload.serviceName} appointment with ${payload.doctorName} is scheduled for ${when}.`;
       break;
     case 'PASSWORD_RESET':
-      throw new Error('Password-reset email requires the approved reset-token workflow and is not an appointment notification.');
+      throw new UnsupportedNotificationKindError('Password-reset email requires the approved reset-token workflow.');
   }
 
   return {
@@ -282,7 +297,24 @@ export class NotificationWorker {
     };
 
     for (const task of tasks) {
-      const email = buildEmail(task);
+      let email: OutboundEmail;
+      try {
+        email = buildEmail(task);
+      } catch (error) {
+        if (!(error instanceof z.ZodError) && !(error instanceof RangeError) && !(error instanceof UnsupportedNotificationKindError)) {
+          throw error;
+        }
+        await this.repository.markEmailFailure(
+          task.notificationId,
+          null,
+          false,
+          'Email could not be constructed from notification data.',
+          true
+        );
+        summary.exhausted += 1;
+        continue;
+      }
+
       try {
         await this.emailAdapter.send(email);
       } catch (error) {

@@ -152,9 +152,24 @@ JOB_SECRETS="DATABASE_URL=${SECRET_DB_URL}:latest,ADMIN_PASSWORD=${SECRET_ADMIN_
 if [ "$SEED_DEMO_DATA" = "true" ]; then
   JOB_SECRETS="${JOB_SECRETS},DEMO_USER_PASSWORD=${SECRET_DEMO_PASS}:latest"
 fi
+SCHEDULER_URI="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/${REMINDER_JOB_NAME}:run"
 if [ "$DRY_RUN" != "1" ]; then
   gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" >/dev/null
   gcloud run jobs describe "$MIGRATE_JOB_NAME" --project "$PROJECT_ID" --region "$REGION" >/dev/null
+  gcloud run jobs describe "$REMINDER_JOB_NAME" --project "$PROJECT_ID" --region "$REGION" >/dev/null \
+    || { echo "ERROR: Required Reminder Job '${REMINDER_JOB_NAME}' is missing or inaccessible; deployment aborted." >&2; exit 1; }
+  SCHEDULER_STATE="$(gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project "$PROJECT_ID" --location "$REGION" --format='value(state)')" \
+    || { echo "ERROR: Required Scheduler job '${SCHEDULER_JOB_NAME}' is missing or inaccessible; deployment aborted." >&2; exit 1; }
+  SCHEDULER_TARGET_URI="$(gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project "$PROJECT_ID" --location "$REGION" --format='value(httpTarget.uri)')" \
+    || { echo "ERROR: Cannot inspect target of required Scheduler job '${SCHEDULER_JOB_NAME}'; deployment aborted." >&2; exit 1; }
+  [ "$SCHEDULER_STATE" = "ENABLED" ] && [ "$SCHEDULER_TARGET_URI" = "$SCHEDULER_URI" ] \
+    || { echo "ERROR: Required Scheduler job '${SCHEDULER_JOB_NAME}' must be enabled and target '${SCHEDULER_URI}'; deployment aborted." >&2; exit 1; }
+  gcloud secrets describe "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" >/dev/null \
+    || { echo "ERROR: Required SMTP secret '${SECRET_SMTP_CONFIG}' is missing or inaccessible; deployment aborted." >&2; exit 1; }
+  SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" --filter='state=ENABLED' --format='value(name)')" \
+    || { echo "ERROR: Cannot inspect enabled versions of required SMTP secret '${SECRET_SMTP_CONFIG}'; deployment aborted." >&2; exit 1; }
+  [ -n "$SMTP_SECRET_VERSION" ] \
+    || { echo "ERROR: Required SMTP secret '${SECRET_SMTP_CONFIG}' has no enabled version; deployment aborted." >&2; exit 1; }
 fi
 # 9. Build & Push Unified Container Image via Cloud Build
 #    Builds the root Dockerfile (run this script from the repo root).
@@ -203,69 +218,44 @@ if ! run_cmd gcloud run jobs execute "$MIGRATE_JOB_NAME" \
 fi
 
 # ============================================================================
-# 11. Update the separate notification worker job and its existing Scheduler
-#     trigger. These resources and the Scheduler identity are provisioned by
-#     the Course Portal/TA; this script does not create resources or IAM.
-#     Missing resources/secrets only skip this optional worker update.
+# 11. Update the required notification worker job and its existing Scheduler
+#     trigger. Their existence, SMTP secret, and enabled secret version were
+#     validated before building or migrating. Update failures abort deployment.
 # ============================================================================
-REMINDER_RESOURCES_READY=true
+REMINDER_JOB_SECRETS="DATABASE_URL=${SECRET_DB_URL}:latest,SMTP_CONFIG_JSON=${SECRET_SMTP_CONFIG}:latest"
+run_cmd gcloud run jobs update "$REMINDER_JOB_NAME" \
+  --image "$IMAGE_URI" \
+  --region "$REGION" \
+  --service-account "$SA_EMAIL" \
+  --set-cloudsql-instances "$SQL_CONN_NAME" \
+  --set-secrets "$REMINDER_JOB_SECRETS" \
+  --set-env-vars "NODE_ENV=production,TZ=Asia/Bangkok" \
+  --command "node" \
+  --args "dist/workers/reminderJob.js" \
+  --max-retries 0 \
+  --task-timeout 300s \
+  --project "$PROJECT_ID"
+
 if [ "$DRY_RUN" != "1" ]; then
-  if ! gcloud run jobs describe "$REMINDER_JOB_NAME" --project "$PROJECT_ID" --region "$REGION" >/dev/null 2>&1; then
-    echo "WARNING: Reminder Job '${REMINDER_JOB_NAME}' is missing or inaccessible."
-    REMINDER_RESOURCES_READY=false
-  fi
-  if ! gcloud scheduler jobs describe "$SCHEDULER_JOB_NAME" --project "$PROJECT_ID" --location "$REGION" >/dev/null 2>&1; then
-    echo "WARNING: Scheduler job '${SCHEDULER_JOB_NAME}' is missing or inaccessible."
-    REMINDER_RESOURCES_READY=false
-  fi
-  if ! gcloud secrets describe "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" >/dev/null 2>&1; then
-    echo "WARNING: SMTP secret '${SECRET_SMTP_CONFIG}' is missing or inaccessible."
-    REMINDER_RESOURCES_READY=false
-  else
-    SMTP_SECRET_VERSION="$(gcloud secrets versions list "$SECRET_SMTP_CONFIG" --project "$PROJECT_ID" --filter='state=ENABLED' --format='value(name)' 2>/dev/null || true)"
-    if [ -z "$SMTP_SECRET_VERSION" ]; then
-      echo "WARNING: SMTP secret '${SECRET_SMTP_CONFIG}' has no visible enabled version."
-      REMINDER_RESOURCES_READY=false
-    fi
-  fi
+  UPDATED_REMINDER_IMAGE="$(gcloud run jobs describe "$REMINDER_JOB_NAME" --project "$PROJECT_ID" --region "$REGION" --format='value(template.template.containers[0].image)')" \
+    || { echo "ERROR: Could not verify the updated Reminder Job '${REMINDER_JOB_NAME}'; deployment aborted." >&2; exit 1; }
+  [ "$UPDATED_REMINDER_IMAGE" = "$IMAGE_URI" ] \
+    || { echo "ERROR: Reminder Job '${REMINDER_JOB_NAME}' is not running the deployment image; deployment aborted." >&2; exit 1; }
 fi
 
-if [ "$REMINDER_RESOURCES_READY" = "true" ]; then
-  REMINDER_JOB_SECRETS="DATABASE_URL=${SECRET_DB_URL}:latest,SMTP_CONFIG_JSON=${SECRET_SMTP_CONFIG}:latest"
-  if run_cmd gcloud run jobs update "$REMINDER_JOB_NAME" \
-    --image "$IMAGE_URI" \
-    --region "$REGION" \
-    --service-account "$SA_EMAIL" \
-    --set-cloudsql-instances "$SQL_CONN_NAME" \
-    --set-secrets "$REMINDER_JOB_SECRETS" \
-    --set-env-vars "NODE_ENV=production,TZ=Asia/Bangkok" \
-    --command "node" \
-    --args "dist/workers/reminderJob.js" \
-    --max-retries 0 \
-    --task-timeout 300s \
-    --project "$PROJECT_ID"; then
-    SCHEDULER_URI="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/jobs/${REMINDER_JOB_NAME}:run"
-    if ! run_cmd gcloud scheduler jobs update http "$SCHEDULER_JOB_NAME" \
-      --location "$REGION" \
-      --schedule "*/5 * * * *" \
-      --time-zone "Etc/UTC" \
-      --uri "$SCHEDULER_URI" \
-      --http-method POST \
-      --message-body "{}" \
-      --oauth-service-account "$SCHEDULER_SA_EMAIL" \
-      --oauth-token-scope "https://www.googleapis.com/auth/cloud-platform" \
-      --max-retry-attempts 3 \
-      --min-backoff 60s \
-      --max-backoff 300s \
-      --project "$PROJECT_ID"; then
-      echo "WARNING: Scheduler job '${SCHEDULER_JOB_NAME}' could not be updated; continuing with the main service deployment."
-    fi
-  else
-    echo "WARNING: Reminder Job '${REMINDER_JOB_NAME}' could not be updated; continuing with the main service deployment."
-  fi
-else
-  echo 'WARNING: Reminder worker update skipped; continuing with the main service deployment.'
-fi
+run_cmd gcloud scheduler jobs update http "$SCHEDULER_JOB_NAME" \
+  --location "$REGION" \
+  --schedule "*/5 * * * *" \
+  --time-zone "Etc/UTC" \
+  --uri "$SCHEDULER_URI" \
+  --http-method POST \
+  --message-body "{}" \
+  --oauth-service-account "$SCHEDULER_SA_EMAIL" \
+  --oauth-token-scope "https://www.googleapis.com/auth/cloud-platform" \
+  --max-retry-attempts 3 \
+  --min-backoff 60s \
+  --max-backoff 300s \
+  --project "$PROJECT_ID"
 
 # ==============================================================================
 # 12. Deploy Cloud Run Service

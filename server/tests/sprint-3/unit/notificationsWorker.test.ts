@@ -10,13 +10,13 @@ import { SmtpDeliveryError } from '../../../src/modules/notifications/smtp';
 
 const now = new Date('2026-12-10T09:00:00.000Z');
 
-function task(attempts: number): EmailDeliveryTask {
+function task(attempts: number, kind: EmailDeliveryTask['kind'] = 'BOOKED'): EmailDeliveryTask {
   const notification: Notification = {
     notificationId: '00000000-0000-4000-8000-000000000001',
     userId: '00000000-0000-4000-8000-000000000002',
     appointmentId: '00000000-0000-4000-8000-000000000003',
     channel: 'EMAIL',
-    kind: 'BOOKED',
+    kind,
     status: 'SENDING',
     deduplicationKey: 'appointment:test:BOOKED:EMAIL',
     payload: {
@@ -38,16 +38,31 @@ function task(attempts: number): EmailDeliveryTask {
 
 class FakeRepository implements NotificationRepository {
   task: EmailDeliveryTask | null = null;
-  failure?: { nextAttemptAt: Date | null; uncertain: boolean; lastError: string };
+  additionalTasks: EmailDeliveryTask[] = [];
+  failure?: { nextAttemptAt: Date | null; uncertain: boolean; lastError: string; terminal: boolean };
+  failureCalls: Array<{ notificationId: string; nextAttemptAt: Date | null; uncertain: boolean; lastError: string; terminal: boolean }> = [];
+  sentIds: string[] = [];
   sentAt?: Date;
 
   async markStaleSendingAsUncertain(): Promise<number> { return 0; }
   async enqueueDueReminders(): Promise<number> { return 0; }
   async suppressIneligibleReminders(): Promise<number> { return 0; }
-  async claimEmailBatch(): Promise<EmailDeliveryTask[]> { return this.task ? [this.task] : []; }
-  async markEmailSent(_notificationId: string, sentAt: Date): Promise<void> { this.sentAt = sentAt; }
-  async markEmailFailure(_notificationId: string, nextAttemptAt: Date | null, uncertain: boolean, lastError: string): Promise<void> {
-    this.failure = { nextAttemptAt, uncertain, lastError };
+  async claimEmailBatch(): Promise<EmailDeliveryTask[]> {
+    return [...(this.task ? [this.task] : []), ...this.additionalTasks];
+  }
+  async markEmailSent(notificationId: string, sentAt: Date): Promise<void> {
+    this.sentIds.push(notificationId);
+    this.sentAt = sentAt;
+  }
+  async markEmailFailure(
+    notificationId: string,
+    nextAttemptAt: Date | null,
+    uncertain: boolean,
+    lastError: string,
+    terminal = false
+  ): Promise<void> {
+    this.failure = { nextAttemptAt, uncertain, lastError, terminal };
+    this.failureCalls.push({ notificationId, nextAttemptAt, uncertain, lastError, terminal });
   }
 }
 
@@ -110,5 +125,30 @@ describe('NotificationWorker', () => {
     expect(repository.failure?.nextAttemptAt).toBeNull();
     expect(repository.failure?.uncertain).toBe(true);
     expect(result.uncertain).toBe(1);
+  });
+
+  it('fails malformed and unsupported notifications without stopping the rest of the batch', async () => {
+    const repository = new FakeRepository();
+    const malformed = task(1);
+    malformed.payload = {};
+    const unsupported = task(1, 'PASSWORD_RESET');
+    const valid = task(1);
+    repository.task = malformed;
+    repository.additionalTasks = [unsupported, valid];
+    const delivered: string[] = [];
+    const adapter: EmailAdapter = {
+      send: async (message) => { delivered.push(message.messageId); },
+    };
+
+    const result = await new NotificationWorker(repository, adapter).run(now);
+
+    expect(repository.failureCalls.map((failure) => failure.notificationId)).toEqual([
+      malformed.notificationId,
+      unsupported.notificationId,
+    ]);
+    expect(repository.failureCalls.every((failure) => failure.nextAttemptAt === null && !failure.uncertain && failure.terminal)).toBe(true);
+    expect(repository.sentIds).toEqual([valid.notificationId]);
+    expect(delivered).toEqual([`<${valid.notificationId}@appointly.local>`]);
+    expect(result).toMatchObject({ claimed: 3, sent: 1, exhausted: 2 });
   });
 });

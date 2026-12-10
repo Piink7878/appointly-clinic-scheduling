@@ -6,9 +6,9 @@ export const getRoleLandingPath = (role: UserRole): string => {
     case 'PATIENT':
       return '/patient/services';
     case 'DOCTOR':
-      return '/doctor/schedule';
+      return '/doctor/appointments';
     case 'ADMIN':
-      return '/admin/doctors';
+      return '/admin/dashboard';
     default:
       return '/';
   }

@@ -35,6 +35,8 @@ Appointly deploys to Google Cloud Platform under the centralized **Shared Course
      (Prisma migrate deploy & seed)
 ```
 
+> **Shared-course environment limitation:** The project has not provisioned the `s96ba5182-reminder` Cloud Run Job or `s96ba5182-reminder-schedule` Cloud Scheduler job. Student accounts cannot create these resources. The notification worker and scheduler-trigger design are implemented in application code, but they are not deployed or running in this environment. The current release pipeline intentionally updates only the migration job and main service; it does not inspect or update reminder resources or the SMTP secret.
+
 ### Pre-provisioned Course Resources
 
 The following infrastructure components are created and managed by the Course Portal:
@@ -43,9 +45,12 @@ The following infrastructure components are created and managed by the Course Po
 | :--- | :--- | :--- |
 | **Cloud Run Service** | `s96ba5182` | Unified container serving React SPA static files and Express REST API on port `3000` (`min-instances=0`, `max-instances=1`) |
 | **Cloud Run Migration Job** | `s96ba5182-migrate` | Runs database schema migrations (`npx prisma migrate deploy`) and idempotent data seeding (`npm run prisma:seed`) prior to traffic routing |
+| **Cloud Run Reminder Job** | `s96ba5182-reminder` | **Not provisioned** in the shared course environment; students cannot create it. The application worker entry point is implemented but is not deployed there. |
+| **Cloud Scheduler Job** | `s96ba5182-reminder-schedule` | **Not provisioned** in the shared course environment; the reminder worker is therefore not scheduled. |
 | **Cloud SQL for PostgreSQL 16** | `s96ba5182-pg` | Instance connection: `cpe-se-course-2026:asia-southeast1:s96ba5182-pg`<br>Database: `s96ba5182`, User: `s96ba5182` |
 | **Artifact Registry** | `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s96ba5182/s96ba5182` | Dedicated container repository for immutable Docker images tagged with Git commit SHA |
 | **Runtime Service Account** | `s96ba5182-runner@cpe-se-course-2026.iam.gserviceaccount.com` | Least-privilege identity used by Cloud Run service and migration job to access Cloud SQL and Secret Manager |
+| **Scheduler Service Account** | `s96ba5182-scheduler@cpe-se-course-2026.iam.gserviceaccount.com` | Dedicated Scheduler identity; requires `roles/run.invoker` on `s96ba5182-reminder` only |
 | **Deployer Service Account** | `s96ba5182-deployer@cpe-se-course-2026.iam.gserviceaccount.com` | Identity assumed by GitHub Actions via Workload Identity Federation (WIF) to push images and update Cloud Run |
 | **Core Secrets** | `s96ba5182-database-url`<br>`s96ba5182-admin-password`<br>`s96ba5182-demo-password` | Pre-created secrets in Secret Manager with read access bound to `s96ba5182-runner` |
 | **App Secret Slots** | `s96ba5182-app-secret-1` ถึง `5` | 5 pre-created application secret slots for custom application secrets (e.g., JWT tokens) |
@@ -70,6 +75,7 @@ Runtime configuration is strictly separated between environment variables and en
 | `DEMO_USER_PASSWORD` | **Secret** | `s96ba5182-demo-password:latest` | Dedicated test/demo accounts password (active when `SEED_DEMO_DATA=true`) |
 | `JWT_ACCESS_SECRET` | **Secret** | `s96ba5182-app-secret-1:latest` | Cryptographic secret for signing 15-minute Access Tokens |
 | `JWT_REFRESH_SECRET` | **Secret** | `s96ba5182-app-secret-2:latest` | Cryptographic secret for signing 7-day Refresh Tokens |
+| `SMTP_CONFIG_JSON` | **Secret** | `s96ba5182-app-secret-3:latest` | Intended SMTP host, port, username, password, and sender address for the reminder worker; live secret binding/delivery is not provisioned or verified in the shared course environment |
 | `SEED_DEMO_DATA` | Variable | `false` (or `true` with `--demo`) | Controls whether synthetic demo accounts are seeded |
 | `ADMIN_PASSWORD_RESET` | Variable | `false` | One-shot admin password hash rotation flag |
 
@@ -92,6 +98,25 @@ openssl rand -hex 32 | gcloud secrets versions add s96ba5182-app-secret-1 --data
 # Generate and add JWT Refresh Token secret
 openssl rand -hex 32 | gcloud secrets versions add s96ba5182-app-secret-2 --data-file=- --project cpe-se-course-2026
 ```
+
+### 2.3 SMTP Secret and Scheduler Provisioning
+
+The notification outbox, API, patient UI, worker, and SMTP adapter are implemented and covered by unit/integration tests. Live email delivery and scheduled reminder execution cannot be verified in the shared course environment because students cannot provision the missing resources. Enabling these operations requires the team/TA to provision them outside this repository:
+
+1. Add a version to `s96ba5182-app-secret-3` containing one JSON object with `host`, `port`, `username`, `password`, and `from`; `secure` is optional (defaults to `true` for port 465). Example shape only:
+
+   ```json
+   {"host":"smtp.example.test","port":587,"username":"<smtp-user>","password":"<smtp-password>","from":"appointments@example.test"}
+   ```
+
+   Do not put SMTP values in Git, deployment arguments, logs, or the submission PDF. The secret is injected as `SMTP_CONFIG_JSON` into the reminder Job at runtime.
+
+2. Pre-create `s96ba5182-reminder`, `s96ba5182-reminder-schedule`, and the dedicated service account `s96ba5182-scheduler@cpe-se-course-2026.iam.gserviceaccount.com`. Grant that Scheduler identity `roles/run.invoker` on the reminder Job only, and allow the deployer identity to update the pre-created Job and Scheduler resource. The Job runtime identity must be able to read `s96ba5182-app-secret-3`.
+3. Ensure the Cloud Scheduler API and its Google-managed service agent are enabled and intact. The Scheduler HTTP target is `https://run.googleapis.com/v2/projects/cpe-se-course-2026/locations/asia-southeast1/jobs/s96ba5182-reminder:run`, using an OAuth token (Google APIs require OAuth, not OIDC), `POST`, `{}`, and `*/5 * * * *` in `Etc/UTC`.
+
+The above provisioning steps describe a future setup if the course environment makes these resources available. They are currently absent, and the release scripts deliberately do not check or update them. The current pipeline continues to deploy the migration job and main service without claiming that reminder execution or live email delivery is active. If the resources are provisioned later, their deployment and IAM configuration must be reviewed and verified before enabling scheduled delivery.
+
+The deployment scripts only update these pre-created resources and do not create service accounts, IAM bindings, or secrets. Refer to [Cloud Run scheduled jobs](https://cloud.google.com/run/docs/triggering/using-scheduler), [Cloud Scheduler HTTP authentication](https://cloud.google.com/scheduler/docs/http-target-auth), and [Cloud Run IAM roles](https://cloud.google.com/run/docs/reference/iam/roles) for the platform requirements.
 
 ---
 
@@ -133,7 +158,8 @@ The GitHub repository must configure an environment named `demo` restricted to b
 ### 4.1 First Deploy & Manual Deployment (`deploy/deploy.sh`)
 
 In the Shared Course Project, `deploy/deploy.sh` is configured as **update-only**:
-* It updates pre-existing resources (`gcloud run services update`, `gcloud run jobs update`).
+* It updates the pre-existing migration job and main service (`gcloud run jobs update/execute`, `gcloud run services update`).
+* It does not inspect or update a reminder Job, Scheduler resource, or SMTP Secret. These resources are not provisioned in the shared course environment, so notification email delivery and scheduled reminders are not live there.
 * It does **not** create or alter Cloud SQL instances, IAM policies, or new secrets.
 * **Default Safety Mode:** `DRY_RUN=1` is enabled by default to prevent accidental deployments.
 
@@ -155,6 +181,8 @@ Upon successful deployment, the script displays:
 * Health Check: `/api/health`
 * Readiness Check: `/api/ready`
 * Admin Email: `admin@appointly.local` (password stored safely in `s96ba5182-admin-password`)
+
+Live notification delivery remains unavailable until the team/TA has supplied the SMTP secret version, pre-created the reminder Job and Scheduler resource, granted the job-scoped Scheduler invoker permission, and authorized the deployer to update these resources. The main web service can still be released while those optional resources are missing, but the reminder Job will remain stale or inactive until provisioning is complete. After provisioning, it uses the same immutable image digest as the service and migration Job. Each invocation atomically claims email rows in PostgreSQL; overlapping or retried Scheduler requests cannot claim the same row, and ambiguous SMTP outcomes are marked for manual review rather than resent.
 
 ### 4.2 Automated Rollback Procedure
 

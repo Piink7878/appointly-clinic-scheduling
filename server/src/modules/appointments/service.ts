@@ -7,7 +7,7 @@
 // ==============================================================================
 
 import { randomUUID } from 'node:crypto';
-import { Prisma, type Appointment } from '@prisma/client';
+import { Prisma, type Appointment, type AppointmentHistory } from '@prisma/client';
 import { prisma } from '../../shared/database';
 import { AppError } from '../../shared/middleware/errorHandler';
 import { type AuthUserPayload } from '../../shared/types';
@@ -15,6 +15,7 @@ import { isValidUuid } from '../../shared/utils/uuid';
 import { toZonedDateString, zonedLocalToUtc, addDaysToDateString } from '../../shared/utils/timezone';
 import { classifyRequestedStart, computeAvailableSlots, type AvailabilityParams, type StartRejection } from './slotEngine';
 import { assertConfirmed, assertStatusUpdateAllowed, decideCutoff, isExclusionViolation, isSameBookingRequest } from './policy';
+import { enqueueAppointmentNotifications } from '../notifications/service';
 import type {
   AvailabilityQueryInput, CancelAppointmentInput, CreateAppointmentInput,
   ListAppointmentsQueryInput, RescheduleAppointmentInput, UpdateAppointmentStatusInput,
@@ -119,8 +120,8 @@ export class AppointmentService {
     if (!verdict.ok) throw REJECTION_ERRORS[verdict.reason]();
   }
 
-  private async recordHistory(tx: Tx, data: Prisma.AppointmentHistoryUncheckedCreateInput): Promise<void> {
-    await tx.appointmentHistory.create({ data });
+  private async recordHistory(tx: Tx, data: Prisma.AppointmentHistoryUncheckedCreateInput): Promise<AppointmentHistory> {
+    return tx.appointmentHistory.create({ data });
   }
 
   /** Resolves who the actor may see; anything not visible is reported as 404 (anti-enumeration, BR-028). */
@@ -209,6 +210,17 @@ export class AppointmentService {
           appointmentId: appt.appointmentId, action: 'CREATED', actorUserId: actor.userId, actorRole: actor.role,
           toStatus: 'CONFIRMED', newStart: appt.startDatetime,
         });
+        const patient = await tx.patient.findUniqueOrThrow({ where: { patientId: appt.patientId }, select: { userId: true } });
+        await enqueueAppointmentNotifications(tx, {
+          userId: patient.userId,
+          appointmentId: appt.appointmentId,
+          kind: 'BOOKED',
+          eventKey: `appointment:${appt.appointmentId}:created`,
+          serviceName: appt.serviceNameSnapshot,
+          doctorName: appt.doctor.fullName,
+          timezone: policy.timezone,
+          startDatetime: appt.startDatetime,
+        });
         return appt;
       });
       return { replayed: false, appointment: created };
@@ -251,9 +263,20 @@ export class AppointmentService {
           data: { startDatetime: input.startDatetime, endDatetime: new Date(input.startDatetime.getTime() + fresh.durationMinutesSnapshot * 60_000) },
           include: appointmentInclude,
         });
-        await this.recordHistory(tx, {
+        const history = await this.recordHistory(tx, {
           appointmentId, action: cutoff.overrideUsed ? 'ADMIN_OVERRIDE' : 'RESCHEDULED', actorUserId: actor.userId, actorRole: actor.role,
           fromStatus: 'CONFIRMED', toStatus: 'CONFIRMED', oldStart: fresh.startDatetime, newStart: input.startDatetime, reason: cutoff.overrideReason,
+        });
+        await enqueueAppointmentNotifications(tx, {
+          userId: current.patient.userId,
+          appointmentId,
+          kind: 'RESCHEDULED',
+          eventKey: `appointment:${appointmentId}:history:${history.historyId}`,
+          serviceName: updated.serviceNameSnapshot,
+          doctorName: current.doctor.fullName,
+          timezone: policy.timezone,
+          startDatetime: updated.startDatetime,
+          previousStartDatetime: fresh.startDatetime,
         });
         return updated;
       });
@@ -273,9 +296,19 @@ export class AppointmentService {
       assertConfirmed(fresh.status);
       const cutoff = decideCutoff({ role: actor.role, now, start: fresh.startDatetime, cutoffHours: policy.cutoffHours, overrideReason: input.overrideReason });
       const updated = await tx.appointment.update({ where: { appointmentId }, data: { status: 'CANCELLED' }, include: appointmentInclude });
-      await this.recordHistory(tx, {
+      const history = await this.recordHistory(tx, {
         appointmentId, action: cutoff.overrideUsed ? 'ADMIN_OVERRIDE' : 'CANCELLED', actorUserId: actor.userId, actorRole: actor.role,
         fromStatus: 'CONFIRMED', toStatus: 'CANCELLED', oldStart: fresh.startDatetime, reason: cutoff.overrideReason,
+      });
+      await enqueueAppointmentNotifications(tx, {
+        userId: current.patient.userId,
+        appointmentId,
+        kind: 'CANCELLED',
+        eventKey: `appointment:${appointmentId}:history:${history.historyId}`,
+        serviceName: updated.serviceNameSnapshot,
+        doctorName: current.doctor.fullName,
+        timezone: policy.timezone,
+        startDatetime: fresh.startDatetime,
       });
       return updated;
     });

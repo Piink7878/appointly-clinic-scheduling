@@ -11,7 +11,6 @@ import { MainLayout, PatientLayout, DoctorLayout, AdminLayout } from '../shared/
 import { ProtectedRoute } from '../shared/components/ProtectedRoute';
 import { LoginPage } from '../modules/auth/LoginPage';
 import { UnauthorizedPage } from '../shared/components/UnauthorizedPage';
-import { ComingSoonPage } from '../shared/components/ComingSoonPage';
 import { PatientProfilePage } from '../modules/patients/PatientProfilePage';
 import { AdminPatientsPage } from '../modules/patients/AdminPatientsPage';
 import { DoctorScheduleManagerPage } from '../modules/schedules/DoctorScheduleManagerPage';
@@ -23,6 +22,9 @@ import { AdminSchedulesPage } from '../modules/schedules/AdminSchedulesPage';
 import { AdminSettingsPage } from '../modules/settings/AdminSettingsPage';
 import { BookingPage } from '../modules/appointments/BookingPage';
 import { MyAppointmentsPage } from '../modules/appointments/MyAppointmentsPage';
+import { NotificationsPage } from '../modules/notifications/NotificationsPage';
+import { DashboardPage } from '../modules/reports/DashboardPage';
+import { AdminReportsPage } from '../modules/reports/AdminReportsPage';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -71,6 +73,7 @@ export const AppRouter: React.FC = () => {
             <Route path="services" element={<PatientServiceCatalogPage />} />
             <Route path="doctors" element={<PatientDoctorsPage />} />
             <Route path="appointments" element={<MyAppointmentsPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="book" element={<BookingPage />} />
             <Route path="profile" element={<PatientProfilePage />} />
           </Route>
@@ -81,19 +84,9 @@ export const AppRouter: React.FC = () => {
         {/* ------------------------------------------------------------------ */}
         <Route element={<ProtectedRoute allowedRoles={['DOCTOR']} />}>
           <Route path="/doctor" element={<DoctorLayout />}>
-            <Route index element={<Navigate to="/doctor/schedule" replace />} />
+            <Route index element={<Navigate to="/doctor/appointments" replace />} />
             <Route path="schedule" element={<DoctorScheduleManagerPage />} />
-            <Route
-              path="appointments"
-              element={
-                <ComingSoonPage
-                  title="My Appointments"
-                  description="Your daily and weekly appointment dashboard arrives in the next release."
-                  backTo="/doctor/schedule"
-                  backLabel="Open my schedule"
-                />
-              }
-            />
+            <Route path="appointments" element={<DashboardPage role="DOCTOR" />} />
           </Route>
         </Route>
 
@@ -102,7 +95,9 @@ export const AppRouter: React.FC = () => {
         {/* ------------------------------------------------------------------ */}
         <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Navigate to="/admin/doctors" replace />} />
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage role="ADMIN" />} />
+            <Route path="reports" element={<AdminReportsPage />} />
             <Route path="doctors" element={<AdminDoctorsPage />} />
             <Route path="services" element={<AdminServicesPage />} />
             <Route path="schedules" element={<AdminSchedulesPage />} />
